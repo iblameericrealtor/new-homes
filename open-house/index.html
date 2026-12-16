@@ -57,6 +57,25 @@ html.fs-lock .qnav{display:none}
 .hero .ad,.hero .pr{white-space:nowrap}
 @media (max-width:340px){.hero .dot{display:none}.hero .pr{display:block}}
 .intro{margin:-6px 0 0;color:var(--muted);font-size:.9rem}
+
+/* CHIPS-V2 fixed-size filter rows: nothing reflows when a chip is tapped */
+.legend{display:flex;flex-direction:column;gap:7px}
+.legend .lrow.r1{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:359px){.legend .lrow.r1{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend .lrow.r1 .chip{justify-content:center;min-width:0;width:100%;font-size:.8rem;padding:6px 6px;gap:6px;border-width:1.5px;white-space:nowrap}
+.legend .chip[data-k]::after,.legend .chip[data-k][aria-pressed="true"]::after{content:none}
+.legend .chip[data-k] .sw{position:relative;width:13px;height:13px;flex:none;box-sizing:border-box}
+.legend .chip[data-k][aria-pressed="true"] .sw{background:#fff!important;border:0!important;border-radius:50%;box-shadow:none}
+.legend .chip[data-k][aria-pressed="true"] .sw::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 10px/1 var(--body);color:var(--cc)}
+.legend .chip[data-k],.legend .chip[data-k]:active{transform:none;transition:background .12s,color .12s}
+.legend .chip[data-k][aria-pressed="true"]{box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.legend .lrow.r2{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.legend .r2 .szlab{font-size:.74rem;margin:0}
+.legend .szk{font-size:.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}
+.legend .szk i{display:inline-block;width:14px;height:10px;border:2px solid;border-radius:3px;background:var(--active-bg);vertical-align:-1px}
+.mapbox.fs .fsbar .legend{flex-direction:column;overflow:visible}
+.mapbox.fs .fsbar .legend .lrow.r2{display:none}
+.mapbox.fs .fsbar .legend .lrow.r1 .chip{padding:5px 4px;font-size:.76rem}
 </style>
 <title>Eric's Latest Open House CompMap</title>
 <meta name="description" content="Comps, prices and a payment calculator for Eric Cuahuizo's latest open house.">
@@ -341,7 +360,7 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
     <div class="sc-facts">3 bd · 2 ba · 1,870 sqft · Pool · $382/sqft</div>
     <div class="sc-oh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Open house Fri, Dec 18 &amp; Sat, Dec 19 · 12–2:30 PM</div>
   </header>
-  <p class="intro">The Cove, Cathedral City · sold Jun–Dec 2026, pending and active listings. The map opens on this home and the top 5 comps. Tap Sold price, Asking price or Pending to see just those homes, tap it again to see every home.</p>
+  <p class="intro">The Cove, Cathedral City · sold Jun–Dec 2026, pending and active listings. The map opens on this home and the top 5 comps. Tap Sold, Asking or Pending to see just those homes, tap it again to see every home.</p>
 
   <section class="summary" aria-label="Summary">
     <div class="stats">
@@ -355,17 +374,17 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
   </section>
 
   <div class="legend" role="group" aria-label="Show on map">
-    <span class="szlab shl">Tap to show:</span>
-    <button class="chip" id="f-top" aria-pressed="true" data-k="top"><span class="sw top"></span>Top 5 comps only</button>
-    <button class="chip" id="f-sold" aria-pressed="true" data-k="sold"><span class="sw sold"></span>Sold price</button>
-    <button class="chip" id="f-active" aria-pressed="true" data-k="active"><span class="sw active"></span>Asking price</button>
-    <button class="chip" id="f-pending" aria-pressed="true" data-k="pending"><span class="sw pending"></span>Pending</button>
-    <span class="chip key" style="cursor:default"><span class="sw subject"></span>Subject</span>
-    <span class="szlab">Find a better fit:</span>
-    <button class="chip" id="f-smaller" aria-pressed="false" data-z="smaller"><span class="sw smaller"></span>Smaller</button>
-    <button class="chip" id="f-bigger" aria-pressed="false" data-z="bigger"><span class="sw bigger"></span>Bigger</button>
+    <div class="lrow r1">
+      <button class="chip" id="f-top" aria-pressed="true" data-k="top"><span class="sw top"></span>Top 5</button>
+      <button class="chip" id="f-sold" aria-pressed="true" data-k="sold"><span class="sw sold"></span>Sold</button>
+      <button class="chip" id="f-active" aria-pressed="true" data-k="active"><span class="sw active"></span>Asking</button>
+      <button class="chip" id="f-pending" aria-pressed="true" data-k="pending"><span class="sw pending"></span>Pending</button>
+    </div>
+    <div class="lrow r2"><span class="szlab">Better fit:</span>
+      <button class="chip" id="f-smaller" aria-pressed="false" data-z="smaller"><span class="sw smaller"></span>Smaller</button>
+      <button class="chip" id="f-bigger" aria-pressed="false" data-z="bigger"><span class="sw bigger"></span>Bigger</button>
+      <span class="szk"><i style="border-color:var(--small)"></i>Under 1,683 sf · <i style="border-color:var(--big)"></i>Over 2,057 sf</span></div>
   </div>
-  <p class="sizekey"><i style="border-color:var(--small)"></i>Under 1,683 sf &nbsp;·&nbsp; <i style="border-color:var(--big)"></i>Over 2,057 sf &nbsp;·&nbsp; no outline = similar</p>
 
     <section class="xcard bud" id="sec-budget" aria-labelledby="budh">
     <div class="bt"><h2 id="budh">What else does this buy?</h2><b id="bud-v">Any price</b></div>
