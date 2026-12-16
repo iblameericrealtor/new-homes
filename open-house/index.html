@@ -396,6 +396,12 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
 .lhb .chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .15s;flex:none;margin:0 2px 0 4px}
 .lhb[aria-expanded="true"] .chev{transform:rotate(-135deg)}
 .list.folded{display:none!important}
+
+/* SOCIAL1-V1 socials on one line */
+.socials{flex-wrap:nowrap;gap:clamp(4px,1.4vw,8px)}
+.socials a{flex:0 1 auto;min-width:0;gap:clamp(3px,1.2vw,6px);padding:0 clamp(6px,2.4vw,14px);font-size:clamp(.6rem,3.35vw,.84rem);white-space:nowrap}
+.socials svg{flex:none;width:clamp(15px,4.4vw,18px);height:clamp(15px,4.4vw,18px)}
+@media(max-width:340px){.socials a{font-size:3.15vw;padding:0 5px;gap:3px}.socials svg{width:14px;height:14px}}
 </style>
 
 <div class="wrap">
