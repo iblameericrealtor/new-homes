@@ -44,6 +44,20 @@ html.fs-lock .qnav{display:none}
 .cmp .payh td{padding-top:12px;font-weight:700;color:var(--fg)!important;border-bottom:0}
 .cmp tr.ptot td{font-weight:800;color:var(--fg)}
 .cmp .pnote{font-size:.74rem;color:var(--muted);padding:8px 14px 0;line-height:1.35}
+
+/* HERO-V1: one teal card at the top (title + home + Zillow + open house), Dec 16 2026 */
+.hero{background:#2f6f6b;color:#fff;border-radius:14px;padding:14px 15px 13px;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 12px rgba(47,111,107,.25)}
+.hero .hk{font:700 .7rem var(--body);letter-spacing:.07em;text-transform:uppercase;color:#cfe6e3}
+.hero .sc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero h1.sc-main{margin:0;font-family:var(--display);font-weight:800;font-size:1.38rem;line-height:1.18;letter-spacing:-.005em;font-variant-numeric:tabular-nums;min-width:0;text-wrap:balance;color:#fff}
+.hero .sc-z{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:#fff;color:#006aff;font:700 .85rem var(--body);text-decoration:none;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.hero .sc-facts{font:600 .92rem var(--body);font-variant-numeric:tabular-nums;color:#fff}
+.hero .sc-oh{display:flex;align-items:center;gap:7px;margin-top:3px;background:rgba(255,255,255,.14);border-radius:9px;padding:6px 9px;font:600 .86rem/1.3 var(--body);color:#fff}
+.hero .sc-oh svg{width:17px;height:17px;flex:none;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero .hasof{font:600 .7rem var(--body);letter-spacing:.05em;text-transform:uppercase;color:#cfe6e3;margin-top:2px}
+.hero .ad,.hero .pr{white-space:nowrap}
+@media (max-width:370px){.hero .dot{display:none}.hero .pr{display:block}}
+.intro{margin:-4px 0 0;color:var(--muted);font-size:.92rem}
 </style>
 <title>Eric's Latest Open House CompMap</title>
 <meta name="description" content="Comps, prices and a payment calculator for Eric Cuahuizo's latest open house.">
@@ -322,19 +336,16 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
 </style>
 
 <div class="wrap">
-  <header>
-    <span class="kick">Eric's open house · Fri, Dec 18 &amp; Sat, Dec 19, 2026 · 12–2:30 PM</span>
-    <h1>Comps around 68570 J St</h1>
-    <span class="asof">Data as of Tue, Dec 15, 2026</span>
-    <p>The Cove, Cathedral City · sold Jun–Dec 2026, pending and active listings. The map opens on this home and the top 5 comps. Tap Sold price, Asking price or Pending to see just those homes, tap it again to see every home.</p>
+  <header class="hero" aria-label="This home">
+    <span class="hk">Eric's open house · comps around this home</span>
+    <div class="sc-top"><h1 class="sc-main"><span class="ad">68570 J St</span><span class="dot"> · </span><span class="pr">$715,100</span></h1><a class="sc-z" href="https://www.zillow.com/homes/68570-J-St-Cathedral-City-CA-92234_rb/" target="_blank" rel="noopener" aria-label="See 68570 J St on Zillow">Zillow ↗</a></div>
+    <div class="sc-facts">3 bd · 2 ba · 1,870 sqft · Pool · $382/sqft</div>
+    <div class="sc-oh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Open house Fri, Dec 18 &amp; Sat, Dec 19 · 12–2:30 PM</div>
+    <span class="hasof">Data as of Tue, Dec 15, 2026</span>
   </header>
+  <p class="intro">The Cove, Cathedral City · sold Jun–Dec 2026, pending and active listings. The map opens on this home and the top 5 comps. Tap Sold price, Asking price or Pending to see just those homes, tap it again to see every home.</p>
 
   <section class="summary" aria-label="Summary">
-    <div class="subjectcard">
-      <div class="sc-top"><span class="sc-main">68570 J St · $715,100</span><a class="sc-z" href="https://www.zillow.com/homes/68570-J-St-Cathedral-City-CA-92234_rb/" target="_blank" rel="noopener" aria-label="See 68570 J St on Zillow">Zillow ↗</a></div>
-      <div class="sc-facts">3 bd · 2 ba · 1,870 sqft · Pool · $382/sqft</div>
-      <div class="sc-oh">Open house Fri, Dec 18 &amp; Sat, Dec 19 · 12–2:30 PM</div>
-    </div>
     <div class="stats">
       <button type="button" data-x="top5" class="tapx stat"><span class="k">Top 5 comps avg</span><span class="v">$418<small>/sqft</small></span></button>
       <button type="button" data-x="all" class="tapx stat"><span class="k">All 15 sales avg</span><span class="v">$431<small>/sqft</small></span></button>
