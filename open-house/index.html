@@ -1,4 +1,50 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* CROWD-V1: map crowding, gestures, full screen, colored chips, showing + payment compare */
+#map{touch-action:pan-y;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
+#map.zoomed{touch-action:pan-y;cursor:default}
+#map.pan{cursor:grab}
+.mapwrap .pop.top{right:58px}
+.mapbox.fs .pop{max-width:440px}
+.mapwrap{overflow:hidden;background:var(--map);-webkit-touch-callout:none}
+.mapwrap .tag.short text{font-family:Inter,system-ui,sans-serif}
+.mhint{font:600 .76rem/1.3 var(--body);color:var(--muted);padding:6px 12px;border-top:1px solid var(--line);background:var(--panel)}
+.mhint::before{content:"🔍 ";}
+.mnudge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,28,25,.86);color:#fff;font:600 .85rem/1.35 var(--body);padding:10px 14px;border-radius:12px;text-align:center;max-width:78%;pointer-events:none;opacity:0;transition:opacity .2s}
+.mnudge.on{opacity:1}
+.mhint[hidden],.mnudge[hidden]{display:none}
+.zoomctl .fsb{display:flex;align-items:center;justify-content:center}
+.zoomctl .fsb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fsbar{display:none}
+.mapbox.fs{position:fixed;inset:0;z-index:2000;border:0;border-radius:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--panel);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overscroll-behavior:none}
+.mapbox.fs .fsbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.mapbox.fs .fsbar .legend{flex:1;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 3px;min-width:0}
+.mapbox.fs .fsbar .legend::-webkit-scrollbar{display:none}
+.mapbox.fs .fsbar .legend>*{flex:none}
+.fsdone{order:2;flex:none;border:0;border-radius:999px;background:var(--subject);color:var(--subject-fg);font:700 .85rem var(--body);padding:8px 14px;cursor:pointer}
+.mapbox.fs .mapwrap{flex:1;min-height:0}
+.mapbox.fs #map{width:100%;height:100%;touch-action:none}
+.mapbox.fs .note{display:none}
+html.fs-lock,html.fs-lock body{overflow:hidden!important;overscroll-behavior:none}
+html.fs-lock .qnav{display:none}
+/* filter chips: colored by type so they read as buttons; solid fill = showing only that type */
+.legend .chip[data-k]{opacity:1;border:2px solid var(--cc);background:var(--cbg);color:var(--ct);box-shadow:0 1px 2px rgba(0,0,0,.12);transition:background .15s,color .15s}
+.legend .chip[data-k][aria-pressed="false"]{opacity:1}
+.legend .chip[data-k][aria-pressed="true"]{background:var(--cc);color:var(--con);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.legend .chip[data-k][aria-pressed="true"]::after{content:"✓";font-weight:800;margin-left:1px}
+.legend .chip[data-k][aria-pressed="true"] .sw{box-shadow:0 0 0 1.5px #fff}
+.legend .chip[data-k]:active{transform:scale(.97)}
+#f-top{--cc:#e0a32a;--cbg:#fff6e2;--ct:#7a5200;--con:#3a2700}
+#f-sold{--cc:var(--sold);--cbg:#eef1ef;--ct:var(--sold);--con:#fff}
+#f-active{--cc:var(--active);--cbg:var(--active-bg);--ct:var(--active);--con:#fff}
+#f-pending{--cc:var(--pend);--cbg:var(--pend-bg);--ct:var(--pend);--con:#fff}
+.legend .chip.key{border-color:transparent;background:transparent;box-shadow:none;padding-left:4px;padding-right:4px}
+.legend .shl{margin-left:0}
+/* tap card: request a showing (public) + payment compare */
+.pop .pshow{display:block;text-align:center;margin-top:6px;background:var(--subject);color:var(--subject-fg)!important;border-radius:10px;padding:9px 12px;font:700 .9rem var(--body);text-decoration:none}
+.cmp .payh td{padding-top:12px;font-weight:700;color:var(--fg)!important;border-bottom:0}
+.cmp tr.ptot td{font-weight:800;color:var(--fg)}
+.cmp .pnote{font-size:.74rem;color:var(--muted);padding:8px 14px 0;line-height:1.35}
+</style>
 <title>Eric's Latest Open House CompMap</title>
 <meta name="description" content="Comps, prices and a payment calculator for Eric Cuahuizo's latest open house.">
 <meta name="theme-color" content="#ffffff">
@@ -300,11 +346,12 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
   </section>
 
   <div class="legend" role="group" aria-label="Show on map">
+    <span class="szlab shl">Tap to show:</span>
     <button class="chip" id="f-top" aria-pressed="true" data-k="top"><span class="sw top"></span>Top 5 comps only</button>
     <button class="chip" id="f-sold" aria-pressed="true" data-k="sold"><span class="sw sold"></span>Sold price</button>
     <button class="chip" id="f-active" aria-pressed="true" data-k="active"><span class="sw active"></span>Asking price</button>
     <button class="chip" id="f-pending" aria-pressed="true" data-k="pending"><span class="sw pending"></span>Pending</button>
-    <span class="chip" style="cursor:default"><span class="sw subject"></span>Subject</span>
+    <span class="chip key" style="cursor:default"><span class="sw subject"></span>Subject</span>
     <span class="szlab">Find a better fit:</span>
     <button class="chip" id="f-smaller" aria-pressed="false" data-z="smaller"><span class="sw smaller"></span>Smaller</button>
     <button class="chip" id="f-bigger" aria-pressed="false" data-z="bigger"><span class="sw bigger"></span>Bigger</button>
@@ -317,16 +364,20 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
     <div class="bt bf"><span class="bc" id="bud-c">Slide to your budget</span><button type="button" class="clr" id="bud-clr" hidden>Show all</button></div>
   </section>
   <div class="mapbox" id="sec-map" style="scroll-margin-top:12px">
+    <div class="fsbar" id="fsbar"><button type="button" class="fsdone" id="fsdone">Done</button></div>
     <div class="mapwrap">
       <svg id="map" role="img" aria-label="Map of comparable homes around 68570 J St with price tags"></svg>
+      <div class="mnudge" id="mnudge" hidden>Use two fingers to move the map, or tap <b>⛶</b> for full screen</div>
       <div class="zoomctl">
+        <button id="zfs" class="fsb" aria-label="Full screen map" aria-pressed="false"></button>
         <button id="zin" aria-label="Zoom in">+</button>
         <button id="zout" aria-label="Zoom out">−</button>
         <button id="zreset" class="rs" aria-label="Reset map">Reset</button>
       </div>
       <div class="pop" id="pop" hidden></div>
     </div>
-    <div class="note">Streets and pin locations come from US Census map data. Land colors (green parks and golf, blue washes, sand desert, lighter neighborhoods) come from OpenStreetMap contributors via Overture Maps. Rings show ¼, ½ and 1 mile from the subject. North is up. Pinch or use + and − to zoom, drag to move. Tap any tag for details, Google Maps and Zillow.</div>
+    <div class="mhint" id="mhint">Tap any tag or dot for details.</div>
+    <div class="note">Streets and pin locations come from US Census map data. Land colors (green parks and golf, blue washes, sand desert, lighter neighborhoods) come from OpenStreetMap contributors via Overture Maps. Rings show ¼, ½ and 1 mile from the subject. North is up. Pinch with two fingers or use + and − to zoom, and two fingers move the map. Tap ⛶ for full screen, where one finger moves it. When it gets crowded, tags shrink to just the price; zoom in for the full tags. Tap any tag or dot for details, Google Maps and Zillow.</div>
   </div>
 
     <section class="xcard" id="sec-pulse" aria-labelledby="pulh">
@@ -351,7 +402,7 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
   </section>
   <section class="calc" id="sec-calc" aria-labelledby="calch">
     <h2 id="calch">Monthly payment estimate</h2>
-    <p class="sub">Starts at this home's list price. Change any number to see your payment.</p>
+    <p class="sub">Starts at this home's list price. Change any number to see your payment. Tap <b>Compare</b> on any home to see both payments side by side.</p>
     <div class="cg">
       <label>Price<input id="c-price" type="text" inputmode="numeric" value="715,100"></label>
       <label>Down payment %<input id="c-down" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="10"></label>
@@ -432,21 +483,21 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
 (()=>{
   const $=id=>document.getElementById(id);
   const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,""));return isFinite(n)?n:0;};
-  const usd=n=>"$"+Math.round(n).toLocaleString("en-US");
+  const usd=n=>"$"+Math.round(n+1e-7).toLocaleString("en-US");
   document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const t=$(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}));
   const ids=["c-price","c-down","c-rate","c-term","c-tax","c-ins","c-hoa","c-mr"];
   function calc(){
     const price=num($("c-price").value),down=Math.min(100,num($("c-down").value)),rate=num($("c-rate").value)/100/12,n=num($("c-term").value)*12;
-    const loan=price*(1-down/100);
+    const loan=price*(100-down)/100;
     const pi=rate>0?loan*rate/(1-Math.pow(1+rate,-n)):loan/n;
     const tax=price*num($("c-tax").value)/100/12,ins=num($("c-ins").value)/12,hoa=num($("c-hoa").value),mr=num($("c-mr").value)/12;
     const pmi=down<20?loan*0.005/12:0;
-    $("c-total").textContent=usd(pi+tax+ins+hoa+mr+pmi);
+    $("c-total").textContent=usd([pi,tax,ins,hoa,mr,pmi].reduce((a,v)=>a+Math.round(v+1e-7),0));
     const rows=[["Principal + interest",pi],["Property tax",tax],["Home insurance",ins]];
     if(pmi)rows.push(["Mortgage insurance (est.)",pmi]);
     if(hoa)rows.push(["HOA",hoa]);
     if(mr)rows.push(["Mello-Roos",mr]);
-    $("c-brk").innerHTML=rows.map(r=>`<span>${r[0]}</span><span>${usd(r[1])}</span>`).join("")+`<span>Down payment</span><span>${usd(price-loan)}</span><span>Loan amount</span><span>${usd(loan)}</span>`;
+    $("c-brk").innerHTML=rows.map(r=>`<span>${r[0]}</span><span>${usd(r[1])}</span>`).join("")+`<span>Down payment</span><span>${usd(price*down/100)}</span><span>Loan amount</span><span>${usd(loan)}</span>`;
   }
   ids.forEach(i=>{const e=$(i);if(e){e.addEventListener("input",calc);e.addEventListener("change",calc);}});
   ["c-price","c-ins","c-hoa","c-mr"].forEach(i=>{const e=$(i);if(e)e.addEventListener("blur",()=>{e.value=num(e.value).toLocaleString("en-US");});});
@@ -530,7 +581,10 @@ const H=Math.round((BOX.n-BOX.s)*MY*sc);
 const P = m => [(m[0]+(S.lon-BOX.w)*MX)*sc, (m[1]+(BOX.n-S.lat)*MY)*sc];
 const LL = (lon,lat) => P(toM({lon,lat}));
 const svg=document.getElementById("map");
-svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+// CROWD-V1 viewport (VW x VH) can differ from the world box (W x H) in full screen
+let VW=W, VH=H, FS=false;
+const setVB=()=>svg.setAttribute("viewBox",`0 0 ${VW.toFixed(2)} ${VH.toFixed(2)}`);
+setVB();
 const NS="http://www.w3.org/2000/svg";
 const el=(t,a,parent=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);parent.appendChild(e);return e;};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -540,9 +594,9 @@ const Pz=m=>{const p=P(m);return [(p[0]-view.x)*view.z,(p[1]-view.y)*view.z];};
 const LLz=(lon,lat)=>Pz(toM({lon,lat}));
 function draw(){
   svg.innerHTML="";
-  svg.classList.toggle("zoomed",view.z>1.01);
+  svg.classList.toggle("pan",canPan());
   const C={map:css("--map"),street:css("--street"),hwy:css("--hwy"),stext:css("--stext"),ring:css("--ring"),muted:css("--muted"),sold:css("--sold"),soldfg:css("--sold-fg"),act:css("--active"),actbg:css("--active-bg"),pend:css("--pend"),pendbg:css("--pend-bg"),sub:css("--subject"),subfg:css("--subject-fg"),panel:css("--panel"),hi:css("--hi"),line:css("--line")};
-  el("rect",{x:0,y:0,width:W,height:H,fill:C.map});
+  el("rect",{x:0,y:0,width:VW,height:VH,fill:C.map});
   // LANDTINT-DRAW soft land-use tints (Overture Maps / OpenStreetMap), under the streets
   const LT=["scrub","resid","comm","school","park","golf","golfg","bunker","wash","water"].map(k=>css("--"+k));
   const gLT=el("g",{"fill-rule":"evenodd"});
@@ -558,7 +612,7 @@ function draw(){
   STREETS.forEach(([n,pts])=>{ const hwy=/Hwy/.test(n), maj=!hwy&&MAJOR.test(n);
     el("polyline",{points:pts.map(p=>LLz(p[0],p[1]).join(",")).join(" "),stroke:hwy?C.hwy:maj?css("--major"):C.street,"stroke-width":sw(n)},gS); });
   // area names (parks, golf, washes), small and quiet
-  LANDLBL.forEach(([k,n,lon,lat])=>{ const [x,y]=LLz(lon,lat); if(x<30||x>W-30||y<14||y>H-14) return;
+  LANDLBL.forEach(([k,n,lon,lat])=>{ const [x,y]=LLz(lon,lat); if(x<30||x>VW-30||y<14||y>VH-14) return;
     const t=el("text",{x,y,"text-anchor":"middle","font-size":8.5+Math.min(view.z-1,2)*0.7,"font-style":"italic","font-weight":600,fill:(k==="wash"||k==="water")?css("--lbl-water"):css("--lbl-park"),"font-family":"Inter,system-ui,sans-serif",opacity:.85});
     t.textContent=n; });
   // one label per street, on its longest straight stretch
@@ -569,7 +623,7 @@ function draw(){
   Object.entries(bestSeg).forEach(([n,s])=>{ const hwy=/Hwy/.test(n); const fs=(hwy?9.5:8)+Math.min(view.z-1,2)*0.8; const tw=n.length*fs*0.55;
     if(s.L<tw+6) return; let ang=Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0])*180/Math.PI; if(ang>90)ang-=180; if(ang<-90)ang+=180;
     const mx=(s.a[0]+s.b[0])/2, my=(s.a[1]+s.b[1])/2;
-    if(mx<4||mx>W-4||my<4||my>H-4) return;
+    if(mx<4||mx>VW-4||my<4||my>VH-4) return;
     const t=el("text",{x:mx,y:my+fs*0.34,"text-anchor":"middle","font-size":fs,"font-weight":600,fill:C.stext,transform:`rotate(${ang.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)})`,"font-family":"Inter,system-ui,sans-serif"},gN);
     t.textContent=n; });
   const [sx,sy]=Pz([0,0]);
@@ -579,63 +633,87 @@ function draw(){
     const ly=sy-r+12; if(ly>8) { const t=el("text",{x:sx+4,y:ly,"font-size":10,fill:C.muted,"font-weight":600}); t.textContent=l; }
   });
   // north arrow + scale bar
-  const na=el("g",{transform:`translate(${W-26},26)`});
+  const na=el("g",{transform:`translate(${VW-26},26)`});
   el("path",{d:"M0,-14 L7,6 L0,2 L-7,6 Z",fill:C.muted},na);
   const nt=el("text",{x:0,y:20,"text-anchor":"middle","font-size":10,"font-weight":700,fill:C.muted},na); nt.textContent="N";
-  let bmi=.25, bl="¼ mile"; if(0.25*1609.34*sc*view.z>W*.45){bmi=.125;bl="⅛ mile";} if(0.125*1609.34*sc*view.z>W*.45){bmi=1/16;bl="330 ft";}
+  let bmi=.25, bl="¼ mile"; if(0.25*1609.34*sc*view.z>Math.min(VW,W)*.45){bmi=.125;bl="⅛ mile";} if(0.125*1609.34*sc*view.z>Math.min(VW,W)*.45){bmi=1/16;bl="330 ft";}
   const bar=bmi*1609.34*sc*view.z;
-  el("line",{x1:14,y1:H-16,x2:14+bar,y2:H-16,stroke:C.muted,"stroke-width":2});
-  el("line",{x1:14,y1:H-20,x2:14,y2:H-12,stroke:C.muted,"stroke-width":2});
-  el("line",{x1:14+bar,y1:H-20,x2:14+bar,y2:H-12,stroke:C.muted,"stroke-width":2});
-  const st=el("text",{x:14,y:H-24,"font-size":10,"font-weight":600,fill:C.muted}); st.textContent=bl;
+  el("line",{x1:14,y1:VH-16,x2:14+bar,y2:VH-16,stroke:C.muted,"stroke-width":2});
+  el("line",{x1:14,y1:VH-20,x2:14,y2:VH-12,stroke:C.muted,"stroke-width":2});
+  el("line",{x1:14+bar,y1:VH-20,x2:14+bar,y2:VH-12,stroke:C.muted,"stroke-width":2});
+  const st=el("text",{x:14,y:VH-24,"font-size":10,"font-weight":600,fill:C.muted}); st.textContent=bl;
 
   const shown=D.filter(o=>(!window.BUDGET||o.p<=window.BUDGET)&&(filters.size?(o.k==="active"&&szOf(o)===filters.size):filters.top?o.best:filters[o.k]));
   const items=[{...S,k:"subject",label:"SUBJECT $715K",l2:"1,870 sf · $382/sf"}].concat(shown.slice().sort((a,b)=>(b.best||0)-(a.best||0)).map(o=>({...o,label:o.k==="sold"?short(o.p)+" · "+o.d.split(" ")[0]:o.k==="pending"?short(o.p)+" pending":short(o.p)+" asking",l2:o.sf.toLocaleString("en-US")+" sf · $"+Math.round(o.p/o.sf)+"/sf"})));
+  // CROWD-V1 tags: subject + selected first, then top comps, then nearest. Full tags when there is room,
+  // short price pills when crowded, a plain dot (still tappable) when even a pill would overlap.
+  const pri=o=>o.k==="subject"?0:o.a===sel?1:o.best?2:3;
+  items.sort((a,b)=>pri(a)-pri(b)||(a.k==="subject"?0:miles(a))-(b.k==="subject"?0:miles(b)));
   const allDots=items.map(o=>Pz(toM(o)));
-  const keep=allDots.map(([x,y])=>x>-10&&x<W+10&&y>-10&&y<H+10);
-  const its=items.filter((o,i)=>keep[i]); items.length=0; its.forEach(o=>items.push(o));
-  const placed=[]; const dots=allDots.filter((d,i)=>keep[i]);
-  const hit=(r)=>placed.some(q=>r.x<q.x+q.w+3&&r.x+r.w+3>q.x&&r.y<q.y+q.h+3&&r.y+r.h+3>q.y)
-     || dots.some(([x,y])=>x>r.x-6&&x<r.x+r.w+6&&y>r.y-6&&y<r.y+r.h+6)
-     || r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>H-2;
-  const dirs=[[0,-1],[1,0],[-1,0],[0,1],[.75,-.75],[-.75,-.75],[.75,.75],[-.75,.75]];
+  const keep=allDots.map(([x,y])=>x>-10&&x<VW+10&&y>-10&&y<VH+10);
+  const its=items.filter((o,i)=>keep[i]); const dots=allDots.filter((d,i)=>keep[i]);
+  const kpx=VW/Math.max(1,svg.clientWidth||W);
+  const TS=Math.max(1,Math.min(1.35,kpx/1.2)); // small phones: keep tag text at least ~10px
+  const placed=[];
+  // keep tags clear of the zoom buttons and the hint pill
+  const zc=document.querySelector(".zoomctl"); if(zc&&svg.clientWidth){ const wr=svg.parentNode.getBoundingClientRect(), r=zc.getBoundingClientRect(); placed.push({x:(r.left-wr.left-4)*kpx,y:(r.top-wr.top-4)*kpx,w:(r.width+8)*kpx,h:(r.height+8)*kpx,res:1}); }
+  const dense=its.length*4300*2.6>VW*VH;
+  const clash=r=>r.x<2||r.y<2||r.x+r.w>VW-2||r.y+r.h>VH-2
+     || placed.some(q=>r.x<q.x+q.w+3&&r.x+r.w+3>q.x&&r.y<q.y+q.h+3&&r.y+r.h+3>q.y)
+     || dots.some(([x,y])=>x>r.x-5&&x<r.x+r.w+5&&y>r.y-5&&y<r.y+r.h+5);
+  const D16=[]; for(let i=0;i<16;i++){ const t=-Math.PI/2+i*Math.PI/8; D16.push([Math.cos(t),Math.sin(t)]); }
+  const spot=(x,y,w,h,steps,force)=>{ let bestR=null,bestS=Infinity;
+    for(const d of steps){ for(const [ux,uy] of D16){ const cx=x+ux*(d*.6+w/2), cy=y+uy*(d+h/2); const r={x:cx-w/2,y:cy-h/2,w,h};
+      if(!clash(r)) return r;
+      if(force){ let sc2=d*2; placed.forEach(q=>{ if(q.res) return; const ox=Math.min(r.x+r.w,q.x+q.w)-Math.max(r.x,q.x), oy=Math.min(r.y+r.h,q.y+q.h)-Math.max(r.y,q.y); if(ox>0&&oy>0) sc2+=ox*oy; });
+        if(r.x<2||r.y<2||r.x+r.w>VW-2||r.y+r.h>VH-2) sc2+=1e6; if(sc2<bestS){bestS=sc2;bestR=r;} } } }
+    return bestR; };
   const gL=el("g",{}), gD=el("g",{}), gT=el("g",{});
-  items.forEach((o,i)=>{
+  const SZC={smaller:css("--small"),bigger:css("--big")};
+  let nDot=0, nShort=0;
+  its.forEach((o,i)=>{
     const [x,y]=dots[i];
-    const fs=o.k==="subject"?12.5:11.5, fs2=fs-2, w=Math.max(o.label.length*fs*0.6,o.l2.length*fs2*0.56)+14, h=fs+fs2+13;
-    const over=(r)=>{ let s=0; placed.forEach(q=>{ const ox=Math.min(r.x+r.w,q.x+q.w)-Math.max(r.x,q.x), oy=Math.min(r.y+r.h,q.y+q.h)-Math.max(r.y,q.y); if(ox>0&&oy>0) s+=ox*oy; });
-      if(r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>H-2) s+=1e6; return s; };
-    let best=null, bestS=Infinity, bestD=0;
-    const D16=[]; for(let i=0;i<16;i++){ const t=-Math.PI/2+i*Math.PI/8; D16.push([Math.cos(t),Math.sin(t)]); }
-    outer: for(const d of [14,26,40,56,74,94,116,140]){ for(const [ux,uy] of D16){
-      const cx=x+ux*(d*.6+w/2), cy=y+uy*(d+h/2);
-      const r={x:cx-w/2,y:cy-h/2,w,h};
-      if(!hit(r)){best=r;break outer;}
-      const s=over(r)+d*2; if(s<bestS){bestS=s;bestD=r;}
-    } }
-    if(!best) best=bestD;
-    placed.push(best);
-    const fill=o.k==="subject"?C.sub:o.k==="sold"?C.sold:o.k==="pending"?C.pendbg:C.actbg;
-    const tf=o.k==="subject"?C.subfg:o.k==="sold"?C.soldfg:o.k==="pending"?C.pend:C.act;
-    const bx=Math.max(best.x,Math.min(x,best.x+best.w)), by=Math.max(best.y,Math.min(y,best.y+best.h));
-    el("line",{x1:x,y1:y,x2:bx,y2:by,stroke:o.k==="subject"?C.sub:o.k==="sold"?C.sold:o.k==="pending"?C.pend:C.act,"stroke-width":1.2,opacity:.8},gL);
-    const g=el("g",{class:"tag","data-a":o.a,tabindex:o.k==="subject"?-1:0,role:"button","aria-label":o.a+" "+(o.p?fmt(o.p):"")},gT);
-    const isOn = sel===o.a;
-    const zc=szOf(o), SZC={smaller:css("--small"),bigger:css("--big")};
-    if(zc) el("rect",{x:best.x-2.5,y:best.y-2.5,width:w+5,height:h+5,rx:7,fill:"none",stroke:SZC[zc],"stroke-width":3.5},g);
-    el("rect",{x:best.x,y:best.y,width:w,height:h,rx:5,fill,stroke:isOn?C.hi:(o.k==="active"?C.act:o.k==="pending"?C.pend:fill),"stroke-width":isOn?3:1.5},g);
-    const t=el("text",{x:best.x+w/2,y:best.y+5+fs*0.85,"text-anchor":"middle","font-size":fs,"font-weight":700,fill:tf},g); t.textContent=o.label;
-    const t2=el("text",{x:best.x+w/2,y:best.y+h-6,"text-anchor":"middle","font-size":fs2,"font-weight":500,fill:tf,opacity:.85,"font-family":"Inter,system-ui,sans-serif"},g); t2.textContent=o.l2;
-    if(o.best){ el("circle",{cx:best.x+w,cy:best.y,r:4.5,fill:C.hi,stroke:C.panel,"stroke-width":1.5},g); }
-    g.style.cursor="pointer";
-    g.addEventListener("click",e=>{ if(dragged) return; e.stopPropagation(); select(o.a,false); });
-    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(o.a,false);}});
-    // dot
+    const isOn=sel===o.a, forced=o.k==="subject"||isOn;
+    const fs=(o.k==="subject"?12.5:11.5)*TS, fs2=fs-2*TS, w=Math.max(o.label.length*fs*0.6,o.l2.length*fs2*0.56)+14*TS, h=fs+fs2+13*TS;
+    const cl=o.k==="subject"?"SUBJECT":short(o.p), cfs=12*TS, cw=cl.length*cfs*0.6+12*TS, ch=cfs+9*TS;
+    let best=null, compact=false;
+    if(forced||!dense) best=spot(x,y,w,h,[14,26,40,56,74,94],false);
+    if(!best&&!forced){ best=spot(x,y,cw,ch,[7,14,24,36,50],false); compact=!!best; }
+    if(!best&&forced) best=spot(x,y,w,h,[14,26,40,56,74,94,116,140],true);
+    const zcl=szOf(o);
+    const dotC=o.k==="sold"?C.sold:o.k==="pending"?C.pend:C.act;
+    const pick=e=>{ if(dragged) return; e.stopPropagation(); select(o.a,false); };
+    if(best){
+      placed.push(best); if(compact) nShort++;
+      const fill=o.k==="subject"?C.sub:o.k==="sold"?C.sold:o.k==="pending"?C.pendbg:C.actbg;
+      const tf=o.k==="subject"?C.subfg:o.k==="sold"?C.soldfg:o.k==="pending"?C.pend:C.act;
+      const bx=Math.max(best.x,Math.min(x,best.x+best.w)), by=Math.max(best.y,Math.min(y,best.y+best.h));
+      el("line",{x1:x,y1:y,x2:bx,y2:by,stroke:o.k==="subject"?C.sub:dotC,"stroke-width":1.2,opacity:.8},gL);
+      const g=el("g",{class:"tag"+(compact?" short":""),"data-a":o.a,tabindex:o.k==="subject"?-1:0,role:"button","aria-label":o.a+" "+(o.p?fmt(o.p):"")},gT);
+      const bw=compact?cw:w, bh=compact?ch:h, rx=compact?bh/2:5;
+      if(zcl) el("rect",{x:best.x-(compact?2:2.5),y:best.y-(compact?2:2.5),width:bw+(compact?4:5),height:bh+(compact?4:5),rx:rx+2,fill:"none",stroke:SZC[zcl],"stroke-width":compact?2.6:3.5},g);
+      el("rect",{x:best.x,y:best.y,width:bw,height:bh,rx,fill,stroke:isOn?C.hi:(o.k==="active"?C.act:o.k==="pending"?C.pend:fill),"stroke-width":isOn?3:1.5},g);
+      if(compact){ const t=el("text",{x:best.x+bw/2,y:best.y+bh/2+cfs*0.36,"text-anchor":"middle","font-size":cfs,"font-weight":700,fill:tf},g); t.textContent=cl; }
+      else {
+        const t=el("text",{x:best.x+w/2,y:best.y+5+fs*0.85,"text-anchor":"middle","font-size":fs,"font-weight":700,fill:tf},g); t.textContent=o.label;
+        const t2=el("text",{x:best.x+w/2,y:best.y+h-6,"text-anchor":"middle","font-size":fs2,"font-weight":500,fill:tf,opacity:.85,"font-family":"Inter,system-ui,sans-serif"},g); t2.textContent=o.l2; }
+      if(o.best){ el("circle",{cx:best.x+bw,cy:best.y,r:compact?3.8:4.5,fill:C.hi,stroke:C.panel,"stroke-width":1.5},g); }
+      g.style.cursor="pointer";
+      g.addEventListener("click",pick);
+      g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(o.a,false);}});
+    } else nDot++;
+    // dot (bigger invisible tap target so label-less dots can still be tapped)
     if(o.k==="subject"){
       el("circle",{cx:x,cy:y,r:9,fill:C.sub,stroke:C.panel,"stroke-width":2.5},gD);
       el("circle",{cx:x,cy:y,r:3,fill:C.panel},gD);
-    } else el("circle",{cx:x,cy:y,r:isOn?7:4.5,fill:o.k==="sold"?C.sold:o.k==="pending"?C.pend:C.act,stroke:isOn?C.hi:(zc?SZC[zc]:C.panel),"stroke-width":zc&&!isOn?2.5:2},gD);
+    } else {
+      el("circle",{cx:x,cy:y,r:isOn?7:(best?4.5:5.5),fill:dotC,stroke:isOn?C.hi:(zcl?SZC[zcl]:C.panel),"stroke-width":zcl&&!isOn?2.5:2},gD);
+      const hz=el("circle",{cx:x,cy:y,r:12,fill:"transparent",class:"dhit"},gD); hz.style.cursor="pointer"; hz.addEventListener("click",pick);
+    }
   });
+  const hint=document.getElementById("mhint");
+  if(hint){ hint.textContent=nDot?("Crowded here, so tags show just the price and "+nDot+(nDot===1?" home is a dot":" homes are dots")+". Zoom in or tap any dot."):nShort?"Crowded here, so tags show just the price. Zoom in for sqft and $/sqft.":"Tap any tag or dot for details."; hint.hidden=false; }
+  drawnView={...view}; svg.style.transform="";
 }
 
 let filters={top:true,sold:true,active:true,pending:true,size:null}, sel=null;
@@ -648,7 +726,7 @@ function select(a,scroll){
   if(o&&filters.size&&szOf(o)!==filters.size){ filters.size=null; filters.top=false; filters.sold=filters.active=filters.pending=true; syncChips(); }
   if(o&&filters.top&&!o.best){ filters.top=false; filters.sold=filters.active=filters.pending=true; syncChips(); }
   if(o&&!filters.top&&!filters[o.k]){ filters[o.k]=true; document.getElementById("f-"+o.k).setAttribute("aria-pressed","true"); }
-  if(sel&&view.z>1){ const [px,py]=P(toM(o||S)); view.x=px-W/2/view.z; view.y=py-H*.62/view.z; clampView(); }
+  if(sel&&view.z>1){ const [px,py]=P(toM(o||S)); view.x=px-VW/2/view.z; view.y=py-VH*.62/view.z; clampView(); }
   draw(); showPop();
   document.querySelectorAll(".item").forEach(it=>it.classList.toggle("on",it.dataset.a===sel));
   if(scroll&&sel){ const it=document.querySelector(`.item[data-a="${sel}"]`); it&&it.scrollIntoView({block:"nearest",behavior:"smooth"}); }
@@ -689,12 +767,14 @@ function showPop(){
    ${cxHtml(o)}
    
    ${cmp}
+   ${o.k==="active"?`<a class="pshow" href="${showSms(o)}">Request a showing</a>`:""}
    <div class="pl"><a href="${gmap(o.a)}" target="_blank" rel="noopener">Google Maps</a>${o.k==="subject"?"":'<button type="button" class="pact">'+popAct(o).label+'</button>'}<a href="${zillow(o.a)}" target="_blank" rel="noopener">Zillow</a></div>`;
   pop.querySelector(".x").addEventListener("click",()=>{ select(sel,false); });
   const pa=pop.querySelector(".pact"); if(pa) pa.addEventListener("click",()=>popAct(o).run());
-  const [, py]=Pz(toM(o)); pop.classList.toggle("top", py>H*0.5);
+  const [, py]=Pz(toM(o)); pop.classList.toggle("top", py>VH*0.5);
   pop.hidden=false;
 }
+const showSms=o=>"sms:+17607663369?&body="+encodeURIComponent("Hi Eric, I saw your CompMap for 68570 J St. I'd like to see "+o.a+", Cathedral City (asking "+fmt(o.p)+"). When can I tour it?");
 const gmap=a=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a+", Cathedral City, CA 92234");
 
 const zillow=a=>"https://www.zillow.com/homes/"+(a+" Cathedral City CA 92234").replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"-")+"_rb/";
@@ -741,6 +821,27 @@ function explainSTL(){
 }
 const XP={top5:explainTop5,all:explainAll,stl:explainSTL};
 document.querySelectorAll(".tapx[data-x]").forEach(b=>b.addEventListener("click",()=>XP[b.dataset.x]()));
+
+// CROWD-V1 payment comparison: same formula and inputs as the payment calculator
+function payOf(price){ const g=id=>{ const e=document.getElementById(id); const n=e?parseFloat(String(e.value).replace(/[^0-9.]/g,"")):0; return isFinite(n)?n:0; };
+  const down=Math.min(100,g("c-down")), rt=g("c-rate"), r=rt/100/12, yrs=g("c-term")||30, n=yrs*12, loan=price*(100-down)/100, R=v=>Math.round(v+1e-7);
+  const pi=r>0?loan*r/(1-Math.pow(1+r,-n)):loan/n;
+  const L={pi:R(pi),tax:R(price*g("c-tax")/1200),ins:R(g("c-ins")/12),pmi:R(down<20?loan*0.005/12:0),hoa:R(g("c-hoa")),mr:R(g("c-mr")/12)};
+  L.tot=L.pi+L.tax+L.ins+L.pmi+L.hoa+L.mr; return {...L,down,rt,yrs,taxp:g("c-tax"),insy:g("c-ins"),cash:R(price*down/100)}; }
+function payRows(o){ const a=payOf(SUB.p), b=payOf(o.p), u=v=>"$"+v.toLocaleString("en-US"), r=[];
+  const lab=o.k==="sold"?"at its sold price":"at its asking price";
+  r.push(['<span class="payh">Monthly payment</span>','<span class="d">at list price</span>','<span class="d">'+lab+'</span>']);
+  r.push(["Principal + interest",u(a.pi),u(b.pi)]);
+  r.push(["Property tax",u(a.tax),u(b.tax)]);
+  r.push(["Home insurance",u(a.ins),u(b.ins)]);
+  if(a.pmi||b.pmi) r.push(["Mortgage insurance (est.)",u(a.pmi),u(b.pmi)]);
+  if(a.hoa||b.hoa) r.push(["HOA",u(a.hoa),u(b.hoa)]);
+  if(a.mr||b.mr) r.push(["Mello-Roos",u(a.mr),u(b.mr)]);
+  const dd=b.tot-a.tot;
+  r.push(['<b>Total per month</b>','<b>'+u(a.tot)+'</b>','<b>'+u(b.tot)+'</b><span class="d">'+(dd===0?"same":(dd>0?"+":"−")+u(Math.abs(dd))+" a month")+'</span>']);
+  r.push(["Down payment",u(a.cash),u(b.cash)]);
+  const note=`Both use your payment calculator: ${a.down}% down, ${a.rt}% rate, ${a.yrs}-year loan, ${a.taxp}% property tax, $${a.insy.toLocaleString("en-US")}/yr insurance${a.hoa?", $"+a.hoa+"/mo HOA":""}${a.mr?", Mello-Roos":""}${a.pmi||b.pmi?", mortgage insurance 0.5% a year under 20% down":""}. Change any of them in the calculator. Each line is rounded to the dollar and the total adds them up. Estimate only, not a loan offer. Check each home's real HOA, Mello-Roos and insurance.`;
+  return {rows:r,note}; }
 function openCompare(o){
   const d=document.getElementById("cmpd"), sp=Math.round(SUB.p/SUB.sf), cp=Math.round(o.p/o.sf);
   const df=(a,b,u,pre="")=>{ const x=a-b; return x===0?"same":(x>0?"+":"−")+pre+Math.abs(x).toLocaleString("en-US")+u; };
@@ -754,8 +855,9 @@ function openCompare(o){
     ["Distance","—",miles(o).toFixed(2)+" mi away"]];
   if(o.n&&o.k!=="sold") rows.push(["Notes","Pool, carport",o.n]);
   rows.push(...cxRows(o));
+  const PR=payRows(o); const pstart=rows.length; rows.push(...PR.rows);
   document.getElementById("cmpt").textContent="68570 J St vs "+o.a;
-  document.getElementById("cmpb").innerHTML='<table><thead><tr><th></th><th class="sj">This home</th><th>'+o.a+'</th></tr></thead><tbody>'+rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>").join("")+"</tbody></table>";
+  document.getElementById("cmpb").innerHTML='<table><thead><tr><th></th><th class="sj">This home</th><th>'+o.a+'</th></tr></thead><tbody>'+rows.map((r,i)=>"<tr"+(i===pstart?' class="payh"':i===rows.length-2?' class="ptot"':"")+"><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>").join("")+"</tbody></table>"+'<p class="pnote">'+PR.note+'</p>';
   document.getElementById("cmpf").textContent="Side by side from public records and listing data. "+CXNOTE+" Not an appraisal.";
   d.showModal();
 }
@@ -796,26 +898,95 @@ document.querySelectorAll(".chip[data-z]").forEach(c=>c.addEventListener("click"
   if(sel&&filters.size){ const o=D.find(x=>x.a===sel); if(!o||szOf(o)!==filters.size){ sel=null; showPop(); document.querySelectorAll(".item").forEach(it=>it.classList.remove("on")); } }
   syncChips(); draw();
 }));
-function clampView(){ view.z=Math.max(1,Math.min(6,view.z)); view.x=Math.max(0,Math.min(W-W/view.z,view.x)); view.y=Math.max(0,Math.min(H-H/view.z,view.y)); }
-function zoomAt(f,cx,cy){ // cx,cy in svg viewBox units
-  const wx=view.x+cx/view.z, wy=view.y+cy/view.z; view.z*=f; clampView(); view.x=wx-cx/view.z; view.y=wy-cy/view.z; clampView(); draw(); if(sel) showPop(); }
-const toSvg=(e)=>{ const r=svg.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]; };
-const focusPt=()=>{ const o=sel===S.a?S:D.find(x=>x.a===sel); if(!o) return [W/2,H/2]; return Pz(toM(o)); };
-document.getElementById("zin").addEventListener("click",()=>{ const [x,y]=focusPt(); zoomAt(1.6,x,y); if(sel){ const [px,py]=P(toM(sel===S.a?S:D.find(q=>q.a===sel))); view.x=px-W/2/view.z; view.y=py-H*.62/view.z; clampView(); draw(); showPop(); } });
+// CROWD-V1 zoom + gestures. In the page: one finger scrolls the page, two fingers pinch/move the map.
+// Full screen: one finger moves the map. During a gesture the drawn map is moved with a GPU transform,
+// then redrawn crisp when the fingers pause or lift (no redraw on every finger move).
+let drawnView={...view};
+const zMax=()=>6*Math.max(1,VW/W,VH/H);
+function clampZ(){ view.z=Math.max(1,Math.min(zMax(),view.z)); }
+function clampXY(){ const vw=VW/view.z, vh=VH/view.z;
+  view.x=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,view.x));
+  view.y=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,view.y)); }
+function clampView(){ clampZ(); clampXY(); }
+const canPan=()=>FS||VW/view.z<W-0.5||VH/view.z<H-0.5;
+function liveApply(){ const k=svg.clientWidth/VW, s=view.z/drawnView.z;
+  const tx=(drawnView.x-view.x)*view.z*k, ty=(drawnView.y-view.y)*view.z*k;
+  svg.style.transform=`translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${s.toFixed(5)})`; }
+let idleT=0;
+function settle(now){ clearTimeout(idleT); if(now){ draw(); if(sel) showPop(); svg.classList.toggle("pan",canPan()); return; } idleT=setTimeout(()=>settle(true),160); }
+function zoomAt(f,cx,cy,live){ // cx,cy in svg viewBox units
+  const wx=view.x+cx/view.z, wy=view.y+cy/view.z; view.z*=f; clampZ(); view.x=wx-cx/view.z; view.y=wy-cy/view.z; clampXY();
+  if(live){ liveApply(); settle(false); } else settle(true); }
+const wrapEl=svg.parentNode;
+const toSvg=(e)=>{ const r=wrapEl.getBoundingClientRect(), u=VW/(svg.clientWidth||r.width); return [(e.clientX-r.left)*u,(e.clientY-r.top)*u]; };
+const focusPt=()=>{ const o=sel===S.a?S:D.find(x=>x.a===sel); if(!o) return [VW/2,VH/2]; return Pz(toM(o)); };
+document.getElementById("zin").addEventListener("click",()=>{ const [x,y]=focusPt(); zoomAt(1.6,x,y); if(sel){ const [px,py]=P(toM(sel===S.a?S:D.find(q=>q.a===sel))); view.x=px-VW/2/view.z; view.y=py-VH*.62/view.z; clampView(); settle(true); } });
 document.getElementById("zout").addEventListener("click",()=>{ const [x,y]=focusPt(); zoomAt(1/1.6,x,y); });
-document.getElementById("zreset").addEventListener("click",()=>{ view={z:1,x:0,y:0}; draw(); });
-const ptrs=new Map(); let dragged=false, start=null, pinch=null;
-svg.addEventListener("pointerdown",e=>{ ptrs.set(e.pointerId,toSvg(e)); dragged=false; start=toSvg(e);
-  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:view.z}; }
-  if(view.z>1.01||ptrs.size===2){ try{svg.setPointerCapture(e.pointerId);}catch(_){} } });
-svg.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)) return; const p=toSvg(e), prev=ptrs.get(e.pointerId); ptrs.set(e.pointerId,p);
-  if(ptrs.size===2&&pinch){ const [a,b]=[...ptrs.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
-    const f=(pinch.z*d/pinch.d)/view.z; if(Math.abs(f-1)>.01){ dragged=true; zoomAt(f,mx,my); } return; }
-  if(view.z>1.01&&ptrs.size===1){ if(Math.hypot(p[0]-start[0],p[1]-start[1])>4) dragged=true; if(dragged){ view.x-=(p[0]-prev[0])/view.z; view.y-=(p[1]-prev[1])/view.z; clampView(); draw(); } } });
-const endPtr=e=>{ ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; setTimeout(()=>{ if(!ptrs.size) dragged=false; },0); };
-svg.addEventListener("pointerup",endPtr); svg.addEventListener("pointercancel",endPtr);
-svg.addEventListener("wheel",e=>{ if(!(e.ctrlKey||view.z>1.01)) return; e.preventDefault(); const [x,y]=toSvg(e); zoomAt(e.deltaY<0?1.15:1/1.15,x,y); },{passive:false});
+function resetView(){ view={z:FS?Math.min(Math.max(VW/W,VH/H),1.6):1,x:0,y:0}; clampZ(); const vw=VW/view.z, vh=VH/view.z, [sx0,sy0]=P([0,0]); view.x=FS?sx0-vw/2:0; view.y=FS?sy0-vh/2:0; clampXY(); }
+document.getElementById("zreset").addEventListener("click",()=>{ resetView(); settle(true); });
+let dragged=false, G=null, M=null;
+const mid=p=>p.length>1?[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]:p[0];
+const dist=p=>Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
+const tpts=e=>[...e.touches].slice(0,2).map(t=>toSvg(t));
+function gStart(pts){ G={pts,c0:mid(pts),d0:pts.length>1?dist(pts):0,v0:{...view},n:pts.length}; }
+function gMove(pts){ const c=mid(pts);
+  if(G.n>1&&pts.length>1&&G.d0>0){ view.z=G.v0.z*dist(pts)/G.d0; clampZ(); }
+  const wx=G.v0.x+G.c0[0]/G.v0.z, wy=G.v0.y+G.c0[1]/G.v0.z; view.x=wx-c[0]/view.z; view.y=wy-c[1]/view.z; clampXY();
+  if(!dragged&&(Math.hypot(c[0]-G.c0[0],c[1]-G.c0[1])>5*VW/(svg.clientWidth||VW)||Math.abs(view.z-G.v0.z)>.01)) dragged=true;
+  if(dragged){ liveApply(); settle(false); } }
+let hintT=0; function nudge(){ const h=document.getElementById("mnudge"); if(!h) return; const t=Date.now(); if(t-hintT<2500) return; hintT=t; h.hidden=false; h.classList.add("on"); setTimeout(()=>{h.classList.remove("on"); setTimeout(()=>h.hidden=true,250);},1800); }
+// touch listeners go on the touched element itself: if a redraw replaces it mid-gesture, the browser keeps
+// sending that finger's events to the old element, so the gesture never gets lost.
+const tTargets=new Set();
+function tMove(e){
+  if(!G) return;
+  e.preventDefault();
+  const pts=tpts(e); if(pts.length!==G.n){ const d=dragged; gStart(pts); dragged=d; return; }
+  gMove(pts); }
+function tEnd(e){ if(!G) return; if(e.touches.length){ if(FS||e.touches.length>=2) gStart(tpts(e)); else { G=null; if(dragged) settle(true); } return; }
+  G=null; tTargets.forEach(t=>{ t.removeEventListener("touchmove",tMove); t.removeEventListener("touchend",tEnd); t.removeEventListener("touchcancel",tEnd); }); tTargets.clear();
+  if(dragged) settle(true); }
+svg.addEventListener("touchstart",e=>{ if(e.touches.length===1) dragged=false;
+  const t=e.target; if(!tTargets.has(t)){ tTargets.add(t); t.addEventListener("touchmove",tMove,{passive:false}); t.addEventListener("touchend",tEnd); t.addEventListener("touchcancel",tEnd); }
+  if(e.touches.length>=2){ e.preventDefault(); gStart(tpts(e)); }
+  else if(FS) gStart(tpts(e)); else G=null; },{passive:false});
+svg.addEventListener("touchmove",e=>{ if(!G&&!FS&&e.touches.length===1&&canPan()) nudge(); },{passive:true});
+["gesturestart","gesturechange","gestureend"].forEach(t=>wrapEl.addEventListener(t,e=>{ e.preventDefault();
+  if(G||!e.scale) return; // iPhone/iPad pinch is handled by the touch code; this is desktop Safari trackpad pinch
+  if(t==="gesturestart"){ wrapEl._gz=view.z; return; }
+  const [x,y]=toSvg(e), f=(wrapEl._gz*e.scale)/view.z; zoomAt(f,x,y,t==="gesturechange"); },{passive:false}));
+svg.addEventListener("pointerdown",e=>{ if(e.pointerType!=="mouse"||e.button!==0) return; dragged=false; M={p:toSvg(e),v0:{...view}}; });
+window.addEventListener("pointermove",e=>{ if(!M||e.pointerType!=="mouse") return; const p=toSvg(e), dx=p[0]-M.p[0], dy=p[1]-M.p[1];
+  if(!dragged&&Math.hypot(dx,dy)<4*VW/(svg.clientWidth||VW)) return; if(!canPan()) return; dragged=true;
+  view.x=M.v0.x-dx/view.z; view.y=M.v0.y-dy/view.z; clampXY(); liveApply(); settle(false); });
+window.addEventListener("pointerup",e=>{ if(!M) return; M=null; if(dragged) settle(true); });
+svg.addEventListener("wheel",e=>{ if(!(e.ctrlKey||FS)){ if(canPan()) nudge(); return; } e.preventDefault(); const [x,y]=toSvg(e);
+  const f=Math.min(2,Math.max(.5,Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0025)))); zoomAt(f,x,y,true); },{passive:false});
 svg.addEventListener("dblclick",e=>{ const [x,y]=toSvg(e); zoomAt(2,x,y); });
+// ---- full screen map (works on iPhone too: a fixed overlay, not the browser Fullscreen API)
+const mapBox=document.getElementById("sec-map"), legendEl=document.querySelector(".legend"), fsBtn=document.getElementById("zfs");
+let fsHome=null, fsY=0;
+function sizeVB(){ if(FS){ const r=wrapEl.getBoundingClientRect(); const u=Math.max(W/r.width,H/r.height); VW=r.width*u; VH=r.height*u; } else { VW=W; VH=H; } setVB(); }
+function setFS(on){ if(on===FS) return;
+  const pxPerW=(svg.clientWidth||W)/VW; // keep about the same on-screen scale
+  const cx=view.x+VW/2/view.z, cy=view.y+VH/2/view.z, zPx=view.z*pxPerW;
+  FS=on;
+  if(on){ fsY=scrollY; fsHome=legendEl.nextSibling; document.getElementById("fsbar").prepend(legendEl); mapBox.classList.add("fs"); document.documentElement.classList.add("fs-lock"); }
+  else { mapBox.classList.remove("fs"); document.documentElement.classList.remove("fs-lock"); fsHome.parentNode.insertBefore(legendEl,fsHome); }
+  fsBtn.setAttribute("aria-pressed",on); fsBtn.setAttribute("aria-label",on?"Exit full screen":"Full screen map"); fsBtn.innerHTML=on?FS_OUT:FS_IN;
+  sizeVB();
+  const npx=(svg.clientWidth||W)/VW; view.z=zPx/npx; if(on) view.z=Math.max(view.z,Math.min(Math.max(VW/W,VH/H),1.6)); clampZ();
+  view.x=cx-VW/2/view.z; view.y=cy-VH/2/view.z; clampXY();
+  if(!on) scrollTo(0,fsY);
+  settle(true); }
+const FS_IN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const FS_OUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+fsBtn.innerHTML=FS_IN;
+fsBtn.addEventListener("click",()=>setFS(!FS));
+document.getElementById("fsdone").addEventListener("click",()=>setFS(false));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&FS&&!document.querySelector("dialog[open]")) setFS(false); });
+let rzT=0; window.addEventListener("resize",()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(FS){ const cx=view.x+VW/2/view.z, cy=view.y+VH/2/view.z; sizeVB(); clampZ(); view.x=cx-VW/2/view.z; view.y=cy-VH/2/view.z; clampXY(); } settle(true); },120); });
+svg.classList.toggle("pan",canPan());
 
 // ---------- $/sqft vs size scatter
 function chart(){
