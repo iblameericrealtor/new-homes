@@ -88,6 +88,15 @@ html.fs-lock .qnav{display:none}
 .legend .r2 .chip[data-z][aria-pressed="true"] small{opacity:.9}
 @media (max-width:379px){.legend .r2 .szlab{display:none}.legend .lrow.r2{grid-template-columns:1fr 1fr}}
 .mapbox.fs .fsbar .legend .t5x{display:none}
+
+/* NOTE-V1 collapsed map help */
+.mapbox .mnote{padding:0!important;border-top:1px solid var(--line)}
+.mnote summary{list-style:none;display:flex;align-items:center;gap:7px;padding:7px 12px;cursor:pointer;font:600 .76rem var(--body);color:var(--active);white-space:nowrap;min-width:0}
+.mnote summary::-webkit-details-marker{display:none}
+.mnote .ni{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;font:800 .66rem/1 Georgia,serif;font-style:italic;flex:none}
+.mnote .nc{margin-left:auto;font-weight:500;font-size:.62rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mnote[open] summary{padding-bottom:2px}
+.mnote .nb{padding:4px 12px 10px;font-size:.8rem;color:var(--muted)}
 </style>
 <title>Eric's Latest Open House CompMap</title>
 <meta name="description" content="Comps, prices and a payment calculator for Eric Cuahuizo's latest open house.">
@@ -416,7 +425,7 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
       <div class="pop" id="pop" hidden></div>
     </div>
     <div class="mhint" id="mhint">Tap any tag or dot for details.</div>
-    <div class="note">Streets and pin locations come from US Census map data. Land colors (green parks and golf, blue washes, sand desert, lighter neighborhoods) come from OpenStreetMap contributors via Overture Maps. Rings show ¼, ½ and 1 mile from the subject. North is up. Pinch with two fingers or use + and − to zoom, and two fingers move the map. Tap ⛶ for full screen, where one finger moves it. When it gets crowded, tags shrink to just the price; zoom in for the full tags. Tap any tag or dot for details, Google Maps and Zillow.</div>
+    <details class="note mnote"><summary><span class="ni">i</span>How to use the map<span class="nc">© OpenStreetMap · Census · Overture</span></summary><div class="nb">Streets and pin locations come from US Census map data. Land colors (green parks and golf, blue washes, sand desert, lighter neighborhoods) come from OpenStreetMap contributors via Overture Maps. Rings show ¼, ½ and 1 mile from the subject. North is up. Pinch with two fingers or use + and − to zoom, and two fingers move the map. Tap ⛶ for full screen, where one finger moves it. When it gets crowded, tags shrink to just the price; zoom in for the full tags. Tap any tag or dot for details, Google Maps and Zillow.</div></details>
   </div>
 
     <section class="xcard" id="sec-pulse" aria-labelledby="pulh">
