@@ -107,6 +107,11 @@ html.fs-lock .qnav{display:none}
 .inote .nb{padding:6px 0 2px;font-size:.86rem;color:var(--muted);line-height:1.45}
 details.inote:not(.snote){margin-top:-8px}
 .summary.sumb .snote{margin-top:8px}
+
+/* OHLINE-V1 open house line under the teal card */
+.ohl{display:flex;align-items:center;gap:6px;margin:-8px 0 0;padding:0 2px;color:#2f6f6b;font-family:var(--body);font-weight:800;font-style:italic;font-size:clamp(.66rem,3.55vw,.9rem);line-height:1.3;white-space:nowrap}
+@media(max-width:350px){.ohl{font-size:3.35vw;gap:4px}}
+.ohl svg{width:1.15em;height:1.15em;flex:none;stroke:#2f6f6b;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <title>Eric's Latest Open House CompMap</title>
 <meta name="description" content="Comps, prices and a payment calculator for Eric Cuahuizo's latest open house.">
@@ -389,8 +394,8 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
     <span class="hk">Eric's open house comps · data as of Dec 15</span>
     <div class="sc-top"><h1 class="sc-main"><span class="ad">68570 J St</span><span class="dot"> · </span><span class="pr">$715,100</span></h1><a class="sc-z" href="https://www.zillow.com/homes/68570-J-St-Cathedral-City-CA-92234_rb/" target="_blank" rel="noopener" aria-label="See 68570 J St on Zillow">Zillow ↗</a></div>
     <div class="sc-facts">3 bd · 2 ba · 1,870 sqft · Pool · $382/sqft</div>
-    <div class="sc-oh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Open house Fri, Dec 18 &amp; Sat, Dec 19 · 12–2:30 PM</div>
   </header>
+  <div class="ohl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Open house Fri, Dec 18 &amp; Sat, Dec 19 · 12–2:30 PM</div>
   <details class="inote" open><summary><span class="ni">i</span>About this map</summary><div class="nb">The Cove, Cathedral City · sold Jun–Dec 2026, pending and active listings. The map opens on this home and the top 5 comps. Tap Sold, Asking or Pending to see just those homes, tap it again to see every home.</div></details>
 
   <div class="legend" role="group" aria-label="Show on map">
