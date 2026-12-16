@@ -97,6 +97,16 @@ html.fs-lock .qnav{display:none}
 .mnote .nc{margin-left:auto;font-weight:500;font-size:.62rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mnote[open] summary{padding-bottom:2px}
 .mnote .nb{padding:4px 12px 10px;font-size:.8rem;color:var(--muted)}
+
+/* LAYOUT-V1 map first, notes behind (i) */
+.inote{border:0;padding:0}
+.inote summary{list-style:none;display:flex;align-items:center;gap:7px;cursor:pointer;font:600 .78rem var(--body);color:var(--active);white-space:nowrap;padding:2px 0;min-width:0}
+.inote summary::-webkit-details-marker{display:none}
+.inote .ni{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;font:800 .66rem/1 Georgia,serif;font-style:italic;flex:none}
+.inote .nc{font-weight:500;font-size:.7rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.inote .nb{padding:6px 0 2px;font-size:.86rem;color:var(--muted);line-height:1.45}
+details.inote:not(.snote){margin-top:-8px}
+.summary.sumb .snote{margin-top:8px}
 </style>
 <title>Eric's Latest Open House CompMap</title>
 <meta name="description" content="Comps, prices and a payment calculator for Eric Cuahuizo's latest open house.">
@@ -381,18 +391,7 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
     <div class="sc-facts">3 bd · 2 ba · 1,870 sqft · Pool · $382/sqft</div>
     <div class="sc-oh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Open house Fri, Dec 18 &amp; Sat, Dec 19 · 12–2:30 PM</div>
   </header>
-  <p class="intro">The Cove, Cathedral City · sold Jun–Dec 2026, pending and active listings. The map opens on this home and the top 5 comps. Tap Sold, Asking or Pending to see just those homes, tap it again to see every home.</p>
-
-  <section class="summary" aria-label="Summary">
-    <div class="stats">
-      <button type="button" data-x="top5" class="tapx stat"><span class="k">Top 5 comps avg</span><span class="v">$418<small>/sqft</small></span></button>
-      <button type="button" data-x="all" class="tapx stat"><span class="k">All 15 sales avg</span><span class="v">$431<small>/sqft</small></span></button>
-      <button type="button" data-x="stl" class="tapx stat"><span class="k">Median sale-to-list</span><span class="v">98.5%</span></button>
-      
-    </div>
-    <p class="taphint">Tap any number above for an explanation.</p>
-    <p class="statnote"><b>Checked Dec 15:</b> no new sales, listings or price changes nearby since Dec 11. <b>New since Dec 5:</b> 68425 Indigo Ln, the same size as this home, sold Dec 7 for $750,000. 38793 Bel Air Dr went under contract.</p>
-  </section>
+  <details class="inote"><summary><span class="ni">i</span>About this map</summary><div class="nb">The Cove, Cathedral City · sold Jun–Dec 2026, pending and active listings. The map opens on this home and the top 5 comps. Tap Sold, Asking or Pending to see just those homes, tap it again to see every home.</div></details>
 
   <div class="legend" role="group" aria-label="Show on map">
     <div class="lrow r1">
@@ -427,6 +426,16 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
     <div class="mhint" id="mhint">Tap any tag or dot for details.</div>
     <details class="note mnote"><summary><span class="ni">i</span>How to use the map<span class="nc">© OpenStreetMap · Census · Overture</span></summary><div class="nb">Streets and pin locations come from US Census map data. Land colors (green parks and golf, blue washes, sand desert, lighter neighborhoods) come from OpenStreetMap contributors via Overture Maps. Rings show ¼, ½ and 1 mile from the subject. North is up. Pinch with two fingers or use + and − to zoom, and two fingers move the map. Tap ⛶ for full screen, where one finger moves it. When it gets crowded, tags shrink to just the price; zoom in for the full tags. Tap any tag or dot for details, Google Maps and Zillow.</div></details>
   </div>
+    <section class="summary sumb" aria-label="Summary">
+    <div class="stats">
+      <button type="button" data-x="top5" class="tapx stat"><span class="k">Top 5 comps avg</span><span class="v">$418<small>/sqft</small></span></button>
+      <button type="button" data-x="all" class="tapx stat"><span class="k">All 15 sales avg</span><span class="v">$431<small>/sqft</small></span></button>
+      <button type="button" data-x="stl" class="tapx stat"><span class="k">Median sale-to-list</span><span class="v">98.5%</span></button>
+      
+    </div>
+    <details class="inote snote"><summary><span class="ni">i</span>What's new<span class="nc">checked Dec 15</span></summary><div class="nb"><b>Checked Dec 15:</b> no new sales, listings or price changes nearby since Dec 11. <b>New since Dec 5:</b> 68425 Indigo Ln, the same size as this home, sold Dec 7 for $750,000. 38793 Bel Air Dr went under contract.</div></details>
+  </section>
+
 
     <section class="xcard" id="sec-pulse" aria-labelledby="pulh">
     <h2 id="pulh">Market Pulse</h2>
