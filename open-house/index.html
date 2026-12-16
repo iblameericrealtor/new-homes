@@ -475,14 +475,14 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
     <h2 id="calch">Monthly payment estimate</h2>
     <p class="sub">Starts at this home's list price. Change any number to see your payment. Tap <b>Compare</b> on any home to see both payments side by side.</p>
     <div class="cg">
-      <label>Price<input id="c-price" type="text" inputmode="numeric" value="715,100"></label>
+      <label>Price<input id="c-price" type="text" inputmode="numeric" value="$715,100"></label>
       <label>Down payment %<input id="c-down" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="10"></label>
       <label>Interest rate %<input id="c-rate" type="number" inputmode="decimal" step="0.125" min="0" value="7.21"></label>
       <label>Loan term<select id="c-term"><option value="30" selected>30 years</option><option value="15">15 years</option></select></label>
       <label>Property tax %/yr<input id="c-tax" type="number" inputmode="decimal" step="0.05" min="0" value="1.1"></label>
-      <label>Insurance $/yr<input id="c-ins" type="text" inputmode="numeric" value="2,400"></label>
-      <label>HOA $/mo<input id="c-hoa" type="text" inputmode="numeric" value="0"></label>
-      <label>Mello-Roos $/yr<input id="c-mr" type="text" inputmode="numeric" value="0"></label>
+      <label>Insurance $/yr<input id="c-ins" type="text" inputmode="numeric" value="$2,400"></label>
+      <label>HOA $/mo<input id="c-hoa" type="text" inputmode="numeric" value="$0"></label>
+      <label>Mello-Roos $/yr<input id="c-mr" type="text" inputmode="numeric" value="$0"></label>
     </div>
     <div class="tot"><b id="c-total">$0</b><span>per month, estimated</span></div>
     <div class="brk" id="c-brk"></div>
@@ -570,8 +570,16 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
     if(mr)rows.push(["Mello-Roos",mr]);
     $("c-brk").innerHTML=rows.map(r=>`<span>${r[0]}</span><span>${usd(r[1])}</span>`).join("")+`<span>Down payment</span><span>${usd(price*down/100)}</span><span>Loan amount</span><span>${usd(loan)}</span>`;
   }
+  /* MONEY-V1 live $ formatting, caret kept after the same digit */
+  const money=d=>d===""?"":"$"+Number(d).toLocaleString("en-US");
+  ["c-price","c-ins","c-hoa","c-mr"].forEach(i=>{const e=$(i);if(!e)return;
+    e.addEventListener("input",()=>{const v=e.value,c=e.selectionStart==null?v.length:e.selectionStart;
+      const before=v.slice(0,c).replace(/\D/g,"").replace(/^0+(?=\d)/,"").length;
+      let d=v.replace(/\D/g,"").replace(/^0+(?=\d)/,"").slice(0,9);const f=money(d);if(f===v)return;e.value=f;
+      let p=f.length;if(before===0)p=f?1:0;else{let k=0;for(let j=0;j<f.length;j++){if(/\d/.test(f[j])&&++k===before){p=j+1;break;}}}
+      try{e.setSelectionRange(p,p);}catch(_){}});
+    e.addEventListener("blur",()=>{e.value=money(String(Math.round(num(e.value))));});});
   ids.forEach(i=>{const e=$(i);if(e){e.addEventListener("input",calc);e.addEventListener("change",calc);}});
-  ["c-price","c-ins","c-hoa","c-mr"].forEach(i=>{const e=$(i);if(e)e.addEventListener("blur",()=>{e.value=num(e.value).toLocaleString("en-US");});});
   if($("c-price"))calc();
   const PH="+17607663369",HI="Hi Eric, I saw your CompMap for 68570 J St. ";
   const sms=body=>`sms:${PH}?&body=${encodeURIComponent(body)}`;
