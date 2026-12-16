@@ -31,9 +31,9 @@ h2{font-size:22px}h3{font-size:19px}
 input[type=search],textarea{font:16px Inter,sans-serif;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:40px}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--p1);outline-offset:2px}
 .main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
-.mapbox{position:relative;background:var(--land);border:1px solid var(--line);border-radius:14px;overflow:hidden;user-select:none}
+.mapbox{position:relative;background:var(--land);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:pan-y;user-select:none}
 #map{touch-action:none}
-.mapbox .cc,.mapbox .mini{touch-action:pan-y;transition:transform .18s ease,opacity .18s ease}
+.mapbox .cc,.mapbox .mini{touch-action:pan-y;overscroll-behavior:contain;transition:transform .18s ease,opacity .18s ease}
 .mapbox .cc.sw,.mapbox .mini.sw{transition:none}
 #map{display:block;width:100%;height:min(86vh,920px);cursor:grab}
 .zc{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
@@ -808,5 +808,17 @@ if(!PRO){const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
   const es=ES();dl.innerHTML=`<div class="txh"><b id="txdt">${es?'Escríbele a Eric':'Text Eric'}</b><button type="button" class="btn" id="txdx" aria-label="${es?'Cerrar':'Close'}">✕</button></div><div class="txl">${TXO().map(([t,m])=>`<a href="${esc(smsHref(m))}"><b>${esc(t)}</b>${esc(m)}</a>`).join('')}<p>${es?'Abre tus mensajes con el texto listo. Edítalo o solo envíalo. ¿Prefieres hablar?':'Opens your text app with the message ready. Edit it or just hit send. Prefer to talk?'} <a class="lnk" href="tel:${PHONE}">${es?'Llama al':'Call'} ${PHONE_D}</a>${BOOK?` ${es?'o':'or'} <a class="lnk" href="${BOOK}" target="_blank" rel="noopener">${es?'agenda una llamada':'book a call'}</a>`:''}</p></div>`;
   if(dl.showModal&&!dl.open)dl.showModal()};
  ['#txtop','.tabbar .tt-text'].forEach(q=>{const a=document.querySelector(q);if(a)a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open()})})}
+
+/* ---- map pop-ups as scroll handles (iPhone): a vertical swipe on the top city card or the bottom community card scrolls the page by hand, with a short glide; taps on their buttons still work ---- */
+(()=>{const box=document.getElementById('mb');if(!box)return;const SE=()=>document.scrollingElement||document.documentElement;let t=null,gl=0;
+ const card=e=>e.target.closest&&e.target.closest('#cc,#mini');
+ box.addEventListener('touchstart',e=>{const c=card(e);if(!c||e.touches.length!==1||box.classList.contains('fs')){t=null;return}cancelAnimationFrame(gl);const p=e.touches[0];t={x:p.clientX,y:p.clientY,ly:p.clientY,lt:performance.now(),v:0,on:false}},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!t||e.touches.length!==1)return;const p=e.touches[0],dx=p.clientX-t.x,dy=p.clientY-t.y;
+  if(!t.on){if(Math.abs(dy)<6||Math.abs(dy)<Math.abs(dx))return;t.on=true}
+  e.preventDefault();e.stopPropagation();const now=performance.now(),st=p.clientY-t.ly,dt=Math.max(1,now-t.lt);SE().scrollTop-=st;window.scrollBy(0,0);t.v=.8*(st/dt)+.2*t.v;t.ly=p.clientY;t.lt=now},{passive:false});
+ const end=()=>{if(!t)return;const on=t.on;let v=t.v,lt=performance.now();const fresh=lt-t.lt<80;t=null;if(!on||!fresh||Math.abs(v)<.15)return;
+  const g=n=>{const dt=Math.max(0,n-lt);lt=n;SE().scrollTop-=v*dt;v*=Math.pow(.995,dt);if(Math.abs(v)>.03)gl=requestAnimationFrame(g)};gl=requestAnimationFrame(g)};
+ box.addEventListener('touchend',end);box.addEventListener('touchcancel',()=>{t=null});
+ addEventListener('touchstart',e=>{if(!card(e))cancelAnimationFrame(gl)},{passive:true})})();
 
 </script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>
