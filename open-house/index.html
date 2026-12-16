@@ -387,7 +387,7 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
     <div class="stats">
       <button type="button" data-x="top5" class="tapx stat"><span class="k">Top 5 comps avg</span><span class="v">$418<small>/sqft</small></span></button>
       <button type="button" data-x="all" class="tapx stat"><span class="k">All 15 sales avg</span><span class="v">$431<small>/sqft</small></span></button>
-      <button type="button" data-x="stl" class="tapx stat"><span class="k">Median sale-to-list</span><span class="v">97%</span></button>
+      <button type="button" data-x="stl" class="tapx stat"><span class="k">Median sale-to-list</span><span class="v">98.5%</span></button>
       
     </div>
     <p class="taphint">Tap any number above for an explanation.</p>
@@ -622,7 +622,7 @@ const LANDLINES=[[[-116.4812,33.7625],[-116.4811,33.76341],[-116.48091,33.76434]
 const LANDLBL=[["golf","Date Palm Country Club",-116.45278,33.78305],["golf","Tahquitz Creek Golf Resort",-116.48697,33.79437],["golf","Cathedral Canyon Golf Club",-116.46906,33.79226],["school","Cathedral City Elementary School",-116.45341,33.79139]];
 // /LANDTINT-DATA
 
-const BOX={w:-116.4790,e:-116.4602,s:33.7610,n:33.7812};
+const BOX={w:-116.4790,e:-116.4602,s:33.7605,n:33.7812};
 const W=420;
 const sc=W/((BOX.e-BOX.w)*MX);
 const H=Math.round((BOX.n-BOX.s)*MY*sc);
@@ -799,7 +799,7 @@ function cxRows(o){ const a=CXS, b=CX[o.a]||{}, r=[], v=x=>x==null?'<span class=
   return r; }
 const CXNOTE="Details from public listing pages and records. Blank means not verified.";
 function popAct(o){ return {label:"Compare", run:()=>openCompare(o)}; }
-const DOMS={"68570 J St":25,"68554 J St":"~30","38400 Dorn Rd":156,"38061 Chuperosa Ln":"~37","38565 Charlesworth Dr":294,"68195 Grandview Ave":132,"39401 Bel Air Dr":68,"38207 Paradise Way":97,"39370 Marietta Cir":9,"68425 Indigo Ln":39,"68298 Terrace Rd":14,"39140 Paradise Way":71,"37472 Melrose Dr":36,"37767 Porter Dr":103,"38211 Vista Dr":59,"39087 Paradise Way":22,"39080 Bel Air Dr":71,"37369 Bankside Dr":553,"38180 Dorn Rd":36,"38633 Charlesworth Dr":46,"38700 Paradise Way":96,"38793 Bel Air Dr":57,"68698 E St":33,"38235 Dorn Rd":11,"37894 Melrose Dr":14};
+const DOMS={"68570 J St":25,"68554 J St":"~30","38400 Dorn Rd":"~31","38061 Chuperosa Ln":"~37","38565 Charlesworth Dr":294,"68195 Grandview Ave":132,"39401 Bel Air Dr":68,"38207 Paradise Way":97,"39370 Marietta Cir":9,"68425 Indigo Ln":39,"68298 Terrace Rd":11,"39140 Paradise Way":75,"37472 Melrose Dr":36,"37767 Porter Dr":103,"38211 Vista Dr":59,"39087 Paradise Way":22,"39080 Bel Air Dr":71,"37369 Bankside Dr":553,"38180 Dorn Rd":36,"38633 Charlesworth Dr":46,"38700 Paradise Way":96,"38793 Bel Air Dr":61,"68698 E St":33,"38235 Dorn Rd":11,"37894 Melrose Dr":14};
 function domTxt(o){ const v=DOMS[o.a]; if(v==null) return "not shown in public records"; const n=v+(v===1?" day":" days"); return o.k==="sold"?n+" (listed to sold)":o.k==="subject"?n+" on this listing (as of Dec 15)":n+" (as of Dec 15)"; }
 function showPop(){
   const pop=document.getElementById("pop");
@@ -862,8 +862,8 @@ function explainAll(){
 }
 
 function explainSTL(){
-  openX("Median sale-to-list",`<div class="big">97%</div>
-   <p><b>What it means:</b> homes around here sold for a median of about <b>97% of their list price</b>. On a $700K home, that's roughly $21K under asking.</p>
+  openX("Median sale-to-list",`<div class="big">98.5%</div>
+   <p><b>What it means:</b> homes around here sold for a median of about <b>98.5% of their final list price</b>. On a $700K home, that's roughly $10K under asking.</p>
    <p><b>What it means for buyers:</b> there is usually some room to negotiate, but most homes still sell close to their asking price. Homes that are priced well and in great shape can sell at or above asking.</p>
    <p class="mut">From public listing sites. Every home is different, so talk to your agent about a specific offer.</p>`,"From public listing sites, checked Dec 15, 2026.");
 }
@@ -1074,14 +1074,14 @@ const redraw=()=>{draw();chart();};
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",redraw); new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
 </script>
 <script>
-window.XCFG={pub:true,link:"https://iblameericrealtor.github.io/new-homes/open-house/",months:6.5,stl:"97%",stlLabel:"Sale-to-list",
+window.XCFG={pub:true,link:"https://iblameericrealtor.github.io/new-homes/open-house/",months:6.5,stl:"98.5%",stlLabel:"Sale-to-list",
  dropSrc:"Asking-price changes from public listing history, checked Dec 15, 2026.",
  drops:{
   "68570 J St":[["Nov 20",725250,"list","Listed"],["Dec 3",715100,"cut"]],
   "37767 Porter Dr":[["Sep 3",699000,"list"],["Sep 30",650000,"cut"],["Dec 5",595000,"cut"]],
   "38700 Paradise Way":[["Sep 5",993600,"list"],["Later",899999,"cut"],["Dec 4",840000,"cut"]],
   "38211 Vista Dr":[["Oct 17",689900,"list"],["Nov 23",654900,"cut"]],
-  "39080 Bel Air Dr":[["Oct 5",729000,"list"],["Later",695000,"cut"]],
+  "39080 Bel Air Dr":[["Oct 5",729000,"list"],["Nov 10",695000,"cut"]],
   "37369 Bankside Dr":[["Aug 2025",875000,"list"],["2026",765000,"cut"],["Nov 29",775000,"up"]]},
  more:[["sec-budget","What else does this buy?","Budget slider"],["sec-pulse","Market Pulse","Supply, days, cuts"],["sec-drops","Price drops","Timelines"],["sec-chart","$/sqft chart","Size vs price"],["sec-saved","Saved homes","Your shortlist"],["sec-costs","Desert costs","Power, water, pool"],["sec-str","Short-term rentals","City rules"],["sec-drive","Drive times","Airport, I-10, hospital"],["sec-hazard","Hazard maps","Flood, wind, noise"],["sec-social","Follow Eric","Instagram, TikTok, YouTube"]]};
 (()=>{
@@ -1138,7 +1138,7 @@ window.XCFG={pub:true,link:"https://iblameericrealtor.github.io/new-homes/open-h
     $("pul-g").querySelectorAll("[data-px]").forEach(b=>b.addEventListener("click",()=>ex[b.dataset.px]()));
     $("pul-r").insertAdjacentHTML("afterend",'<p class="src2" style="margin:-2px 0 0">Tap any number above for an explanation.</p>');
     const mood=mos<4?"a seller's market":mos<=6?"a balanced market":"a market that leans toward buyers";
-    $("pul-r").innerHTML=`<b>About ${mos.toFixed(1)} months of supply</b>, which is ${mood} (under 4 months favors sellers, over 6 favors buyers). ${cuts} of ${act.length} homes for sale have cut their price, and homes are taking a median of ${Math.round(med(doms))} days to sell.`;
+    $("pul-r").innerHTML=`<b>About ${mos.toFixed(1)} months of supply</b>, which is ${mood} (under 4 months favors sellers, over 6 favors buyers). ${cuts} of ${act.length} homes for sale have cut their price, and homes for sale have been listed a median of ${Math.round(med(doms))} days.`;
   }
   // ---- price drop timelines
   if($("drop-l")&&C.drops){
