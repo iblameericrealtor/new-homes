@@ -1,0 +1,971 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Eric's Latest Open House CompMap</title>
+<meta name="description" content="Comps, prices and a payment calculator for Eric Cuahuizo's latest open house.">
+<meta name="theme-color" content="#ffffff">
+</head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: single column, map first (portrait, fits phone), legend chips, then a tappable comp list */
+:root{
+  --bg:#f5f6f3; --panel:#ffffff; --fg:#1d2420; --muted:#5f6b64; --line:#d9ded8;
+  --ring:#b9c2bb; --sold:#2b3a33; --sold-fg:#ffffff; --active:#0f7a64; --active-bg:#e4f3ee; --pend:#7a45b8; --pend-bg:#f1e9fb;
+  --subject:#d9562b; --subject-fg:#ffffff; --hi:#f2b33d;
+  --map:#eef0ea; --street:#ffffff; --hwy:#f3d9a4; --stext:#6d776f;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (max-width:0px){ :root:not([data-theme="light"]){
+  --bg:#141917; --panel:#1c2320; --fg:#e8ede9; --muted:#9aa7a0; --line:#2e3833;
+  --ring:#3f4b45; --sold:#e3e8e4; --sold-fg:#16201b; --active:#4cc7a7; --active-bg:#183029; --pend:#c3a0f0; --pend-bg:#2a2136;
+  --subject:#f0703f; --subject-fg:#1a0f0a; --hi:#f2b33d; --map:#1f2724; --street:#3a4540; --hwy:#6b5a35; --stext:#a3b0a8; color-scheme:dark }}
+:root[data-theme="locked-light"]{
+  --bg:#141917; --panel:#1c2320; --fg:#e8ede9; --muted:#9aa7a0; --line:#2e3833;
+  --ring:#3f4b45; --sold:#e3e8e4; --sold-fg:#16201b; --active:#4cc7a7; --active-bg:#183029; --pend:#c3a0f0; --pend-bg:#2a2136;
+  --subject:#f0703f; --subject-fg:#1a0f0a; --hi:#f2b33d; --map:#1f2724; --street:#3a4540; --hwy:#6b5a35; --stext:#a3b0a8; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header h1{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1.15;margin:0;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 .82rem var(--body);padding:6px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip:focus-visible,.item:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sw.top{background:var(--hi);border-radius:50%}
+.sw.sold{background:var(--sold)} .sw.active{background:var(--active-bg);border:2px solid var(--active)} .sw.subject{background:var(--subject)} .sw.pending{background:var(--pend-bg);border:2px solid var(--pend)}
+:root{--small:#e5484d;--big:#3fa9ec}
+.chip[data-z]{opacity:1!important;border-width:2px;padding:3px 9px;font-size:.74rem;gap:5px}
+.chip[data-z] .sw{width:9px;height:9px}
+.chip[data-z="smaller"]{border-color:var(--small)} .chip[data-z="bigger"]{border-color:var(--big)}
+.chip[data-z="smaller"][aria-pressed="true"]{background:var(--small);color:#fff} .chip[data-z="bigger"][aria-pressed="true"]{background:var(--big);color:#06263a}
+.szlab{font:700 .78rem var(--body);color:var(--muted);align-self:center;margin-left:2px}
+.sw.smaller{background:var(--active-bg);border:2px solid var(--active);box-shadow:0 0 0 2.5px var(--small)} .sw.bigger{background:var(--active-bg);border:2px solid var(--active);box-shadow:0 0 0 2.5px var(--big)}
+.chip[data-z] .sw{margin:0 2px}
+.sizekey{margin:-8px 0 0;font-size:.8rem;color:var(--muted)}
+.sizekey i{display:inline-block;width:14px;height:9px;border-radius:3px;border:2.5px solid;vertical-align:-1px;margin-right:3px;background:var(--active-bg)}
+.item.sz-smaller{border-left:5px solid var(--small)} .item.sz-bigger{border-left:5px solid var(--big)}
+.src{font:700 .62rem var(--body);letter-spacing:.05em;text-transform:uppercase;padding:1px 5px;border-radius:4px;margin-left:6px;border:1px solid var(--line);color:var(--muted)}
+.src.mls{color:var(--active);border-color:var(--active)}
+.px{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+.mapbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+svg{display:block;width:100%;height:auto;font-family:var(--display)}
+.note{font-size:.8rem;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line)}
+h2{font-family:var(--display);font-size:1.05rem;margin:8px 0 0;letter-spacing:.02em}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.item .addr{font-weight:600;min-width:0}
+.item .price{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.item .meta{grid-column:1/-1;color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums}
+.item.on{border-color:var(--hi);box-shadow:0 0 0 2px var(--hi) inset}
+.best{font:700 .68rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--subject);margin-left:6px}
+.subjectcard{background:var(--subject);color:var(--subject-fg);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.sc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sc-main{font-family:var(--display);font-weight:800;font-size:1.22rem;line-height:1.2;letter-spacing:-.005em;font-variant-numeric:tabular-nums;min-width:0}
+.sc-z{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;background:#fff;color:#006aff;font:700 .8rem var(--body);text-decoration:none;flex:none}
+.sc-z:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.sc-facts{font:600 .9rem var(--body);font-variant-numeric:tabular-nums;opacity:.95}
+.sc-oh{font:500 .84rem var(--body);opacity:.9}
+.summary{display:flex;flex-direction:column;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat .k{font-size:.72rem;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;font-weight:600}
+.stat .v{font-family:var(--display);font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:.75rem;font-weight:600;color:var(--muted)}
+.statnote{margin:0;font-size:.8rem;color:var(--muted)}
+.stat.range{border-color:var(--hi);border-width:2px}
+.stat.range .v{font-size:1.6rem}
+.stat .rn{font-size:.82rem;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}
+.gm{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--active);font-weight:600;font-size:.82rem;text-decoration:none}
+.lk{display:flex;flex-direction:column;gap:6px}
+.lk .gm{flex:1;justify-content:center;min-height:30px}
+.gm.zl{color:#006aff}
+/* light mode locked (Eric, Dec 6 2026) */
+:root{color-scheme:light}
+.gm:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.mapbox{position:relative}
+.mapwrap{position:relative}
+#map{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#map.zoomed{touch-action:none;cursor:grab}
+.zoomctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.zoomctl button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 1.2rem var(--display);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.zoomctl button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.zoomctl .rs{font-size:.7rem}
+.pop{position:absolute;left:10px;right:58px;bottom:10px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:4px}
+.pop.top{bottom:auto;top:10px;right:10px}
+.pop .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pop .pa{font-weight:700;font-family:var(--display);font-size:1rem}
+.pop .pk{font:700 .68rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pop .pp{font-family:var(--display);font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.pop .pm{font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pop .pv{font-size:.84rem;font-weight:600}
+.pop .pl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}.pop .pl a,.pop .pl button{white-space:nowrap}
+.pop a,.pop .pact{color:var(--active);font-weight:600;font-size:.85rem}
+.pop .pact{border:0;background:transparent;padding:0;cursor:pointer;text-decoration:underline;font-family:var(--body)}
+.pop .pact{color:var(--active)}
+.pop .x{border:0;background:transparent;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 2px}
+.pop[hidden],.tip[hidden]{display:none!important}
+.kick{display:block;font:700 .75rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--subject);margin-bottom:4px}
+.agent{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.88rem}
+.agent b{font-family:var(--display);font-size:1rem}
+.agent a{color:var(--active);font-weight:600;text-decoration:none}
+.asof{display:inline-block;margin-top:6px;font:600 .75rem var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--active)}
+.hint{font-size:.78rem;color:var(--muted)}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 8px}
+.chartbox h2{margin:0 0 2px}
+.chartbox p{margin:0 0 6px;font-size:.84rem;color:var(--muted)}
+#ppsf{display:block;width:100%;height:auto;font-family:var(--body)}
+.ckey{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted);margin-top:4px}
+.ckey span{display:inline-flex;align-items:center;gap:5px}
+.ckey i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.78rem;padding:6px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-115%)}
+
+.gm.cmpb{font:600 .82rem var(--body);cursor:pointer;justify-content:center;flex:1;min-height:30px}
+.gm.adjb{color:var(--subject);font:700 .82rem var(--body);cursor:pointer;justify-content:center;flex:1;min-height:30px;flex-direction:column;line-height:1.15;padding:4px 10px}
+.gm.adjb small{font-weight:600;font-size:.68rem;color:var(--muted)}
+.demo{background:var(--hi);color:#1d1600;font:700 .78rem var(--body);padding:8px 12px;border-radius:10px;text-align:center}
+dialog.cmp{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg);padding:0;width:min(94vw,460px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+dialog.cmp::backdrop{background:rgba(0,0,0,.45)}
+.cmp .ch{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.cmp .ch b{font-family:var(--display);font-size:1.05rem}
+.cmp .ch button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font-size:1.6rem;line-height:1;cursor:pointer;width:44px;height:44px;flex:none}
+.cmp table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font:700 .8rem var(--body);background:var(--bg)}
+.cmp thead th.sj{color:var(--subject)}
+.cmp td:first-child{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;width:28%}
+.cmp td .d{display:block;font-size:.76rem;color:var(--muted);font-weight:500}
+.cmp .cf{padding:10px 14px;font-size:.76rem;color:var(--muted)}
+.item.flash,.acard.flash{box-shadow:0 0 0 3px var(--subject)!important;transition:box-shadow .3s}
+
+.stat.tapx{justify-content:flex-start;cursor:pointer;position:relative;text-align:left;font:inherit;color:inherit;padding-right:26px}
+.stat.tapx::after{content:"i";position:absolute;top:8px;right:8px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--muted);color:var(--muted);font:700 .62rem/13px var(--body);text-align:center;box-sizing:border-box}
+.stat.tapx:hover,.stat.tapx:focus-visible{border-color:var(--hi);outline:none}
+.taphint{font-size:.76rem;color:var(--muted);margin:-2px 0 0}
+.xp{padding:12px 14px;font-size:.9rem;display:flex;flex-direction:column;gap:10px}
+.xp .big{font-family:var(--display);font-weight:800;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.xp p{margin:0}
+.xp ol,.xp ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.xp .hl{display:flex;flex-direction:column;gap:4px}
+.xp .hr{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%}
+.xp .hr b{font-variant-numeric:tabular-nums}
+.xp .go{align-self:flex-start;font:700 .85rem var(--body);padding:9px 14px;border-radius:999px;border:1.5px solid var(--hi);background:transparent;color:var(--fg);cursor:pointer}
+.xp .mut{color:var(--muted);font-size:.8rem}
+@media(max-width:360px){.stat .k{font-size:.62rem;letter-spacing:.01em}}
+.contactb{align-self:center;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 18px;margin-top:-4px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--fg);font:600 .86rem var(--body);text-decoration:none}
+.contactb:hover,.contactb:focus-visible{border-color:var(--subject);color:var(--subject);outline:none}
+footer{font-size:.8rem;color:var(--muted)}
+footer a{color:inherit}
+@media (prefers-reduced-motion:no-preference){ .tag{transition:opacity .2s} }
+/* quick-nav bar + payment calculator + text Eric (Dec 15 2026) */
+.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+.qnav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px))}
+.qnav .qi{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.qnav button,.qnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border:0;border-radius:10px;background:#e6f0ef;color:#2f6f6b;font:600 .7rem var(--body);text-decoration:none;cursor:pointer;padding:4px 2px}
+.qnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.qnav .qt{background:var(--subject);color:var(--subject-fg)}
+.qnav button:focus-visible,.qnav a:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:12px}
+.calc h2{margin:0}
+.calc .sub{margin:-6px 0 0;font-size:.84rem;color:var(--muted)}
+.calc .cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.calc label{display:flex;flex-direction:column;gap:3px;font:600 .74rem var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.calc input,.calc select{font:600 1rem var(--body);font-variant-numeric:tabular-nums;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;box-sizing:border-box;min-height:42px}
+.calc input:focus,.calc select:focus{outline:2px solid var(--hi);outline-offset:0;border-color:var(--hi)}
+.calc .tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:var(--bg);border:2px solid var(--hi);border-radius:12px;padding:10px 12px}
+.calc .tot b{font-family:var(--display);font-weight:800;font-size:1.7rem;font-variant-numeric:tabular-nums}
+.calc .tot span{font-size:.84rem;color:var(--muted)}
+.calc .brk{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.88rem;font-variant-numeric:tabular-nums}
+.calc .brk span:nth-child(even){text-align:right;font-weight:600}
+.calc .fine{margin:0;font-size:.76rem;color:var(--muted)}
+.calc .cta{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:var(--subject);color:var(--subject-fg);font:700 .9rem var(--body);text-decoration:none}
+.socials{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.socials a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);font:600 .84rem var(--body);text-decoration:none}
+.socials svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+dialog.txd{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg);padding:0;width:min(94vw,420px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+dialog.txd::backdrop{background:rgba(0,0,0,.45)}
+.txd .ch{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.txd .ch b{font-family:var(--display);font-size:1.05rem}
+.txd .ch button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font-size:1.6rem;line-height:1;cursor:pointer;width:44px;height:44px}
+.txd .tl{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px}
+.txd .tl a{display:block;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);text-decoration:none;font-size:.9rem;line-height:1.35}
+.txd .tl a b{display:block;font-size:.95rem;margin-bottom:2px}
+.txd .tl a:hover,.txd .tl a:focus-visible{border-color:var(--subject);outline:none}
+.txd .tl p{margin:0;font-size:.78rem;color:var(--muted)}
+/* buyer tools (Dec 15 2026): budget, pulse, price drops, saved, living here, more sheet */
+.xcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:12px}
+.xcard h2{margin:0}
+.xcard .sub{margin:-4px 0 0;font-size:.84rem;color:var(--muted)}
+.xcard .src2{margin:0;font-size:.74rem;color:var(--muted)}
+.xcard.bud{padding:8px 12px 6px;gap:2px}
+.bud .bt{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:26px}
+.bud h2{font-size:.92rem;margin:0}
+.bud #bud-v{font:700 .9rem var(--display);font-variant-numeric:tabular-nums;color:var(--subject);white-space:nowrap}
+.bud .bc{font-size:.76rem;color:var(--muted)}
+.bud .bf{min-height:24px}
+.bud input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0;cursor:pointer}
+.bud input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--subject) var(--pct,100%),var(--line) var(--pct,100%))}
+.bud input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+.bud input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--subject)}
+.bud input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;border:2px solid var(--subject);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.bud input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--subject)}
+.bud input[type=range]:focus-visible{outline:2px solid var(--hi);outline-offset:2px;border-radius:6px}
+.bud button.clr{border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);font:600 .72rem var(--body);padding:2px 10px;cursor:pointer;min-height:24px}
+.row.over{opacity:.38}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pgrid .pc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 22px 8px 9px;display:flex;flex-direction:column;gap:1px;min-width:0;position:relative;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.pgrid .pc::after{content:"i";position:absolute;top:7px;right:7px;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--muted);color:var(--muted);font:700 .56rem/11px var(--body);text-align:center;box-sizing:border-box}
+.pgrid .pc:hover,.pgrid .pc:focus-visible{border-color:var(--hi);outline:none}
+.pgrid .pc .k{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+.pgrid .pc .v{font-family:var(--display);font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.pread{margin:0;font-size:.86rem}
+.tlx{display:flex;flex-direction:column;gap:10px}
+.tlh{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg)}
+.tlh .th{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tlh .th button{border:0;background:none;padding:0;font:700 .92rem var(--body);color:var(--fg);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
+.tlh .th span{font-size:.78rem;font-weight:700;color:var(--small,#e5484d);white-space:nowrap}
+.tlh ol{list-style:none;margin:6px 0 0;padding:0 0 0 12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.tlh li{position:relative;font-size:.84rem;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:8px}
+.tlh li::before{content:"";position:absolute;left:-17px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.tlh li.tl-cut::before{background:var(--small,#e5484d)} .tlh li.tl-up::before{background:var(--active)} .tlh li.tl-off::before{background:var(--line);border:1.5px solid var(--muted)}
+.tlh li .w{color:var(--muted)}
+.lv{display:grid;grid-template-columns:1fr;gap:10px}
+.lv .lc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.lv .lc h3{margin:0;font:700 .95rem var(--display)}
+.lv .lc p{margin:0;font-size:.86rem}
+.lv .lc ul{margin:0;padding-left:18px;font-size:.86rem;display:flex;flex-direction:column;gap:3px}
+.lv .lc a{color:var(--active);font-weight:600}
+.lv .tag2{display:inline-block;font:700 .7rem var(--body);padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.tag2.no{background:#fde8e8;color:#b42318} .tag2.ok{background:var(--active-bg);color:var(--active)} .tag2.ck{background:#fff4d6;color:#7a5200}
+.dt{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;font-size:.88rem;align-items:center;font-variant-numeric:tabular-nums}
+.dt a{font-size:.8rem}
+.star{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font:700 1rem var(--body);cursor:pointer;min-height:30px;flex:1;display:flex;align-items:center;justify-content:center;gap:4px}
+.star span{font-size:.72rem;font-weight:600}
+.star[aria-pressed="true"]{color:#b7791f;border-color:var(--hi);background:#fff8e6}
+.pop .pstar{border:0;background:none;padding:0;cursor:pointer;font:600 .85rem var(--body);color:#b7791f;text-decoration:underline}
+.svl{display:flex;flex-direction:column;gap:6px}
+.svl .si{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.88rem}
+.svl .si button{border:0;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:0 4px;min-width:32px;min-height:32px}
+.svb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.svb a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;font:700 .86rem var(--body);text-decoration:none;text-align:center;padding:0 10px}
+.svb a.p{background:var(--subject);color:var(--subject-fg)} .svb a.s{border:1.5px solid var(--line);color:var(--fg);background:var(--panel)}
+.svb a[aria-disabled="true"]{opacity:.4;pointer-events:none}
+dialog.mored{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg);padding:0;width:min(94vw,420px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+dialog.mored::backdrop{background:rgba(0,0,0,.45)}
+.mored .ch{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.mored .ch b{font-family:var(--display);font-size:1.05rem}
+.mored .ch button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font-size:1.6rem;line-height:1;cursor:pointer;width:44px;height:44px}
+.mored .mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 14px}
+.mored .mg button{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:600 .86rem var(--body);cursor:pointer;text-align:left;padding:8px 12px;line-height:1.2}
+.mored .mg button small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+/* collapsible home lists (Dec 15 2026) */
+.lhb{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;gap:8px;cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-family:var(--display);font-size:1.02rem;font-weight:700}
+.lhb:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.lhb .cnt{margin-left:auto;font:700 .78rem var(--body);color:var(--active);background:var(--active-bg);padding:2px 9px;border-radius:999px}
+.lhb .chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .15s;flex:none;margin:0 2px 0 4px}
+.lhb[aria-expanded="true"] .chev{transform:rotate(-135deg)}
+.list.folded{display:none!important}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="kick">Eric's open house · Fri, Dec 18 &amp; Sat, Dec 19, 2026 · 12–2:30 PM</span>
+    <h1>Comps around 68570 J St</h1>
+    <span class="asof">Data as of Tue, Dec 15, 2026</span>
+    <p>The Cove, Cathedral City · sold Jun–Dec 2026, pending and active listings. The map opens on this home and the top 5 comps. Tap Sold price, Asking price or Pending to see just those homes, tap it again to see every home.</p>
+  </header>
+
+  <section class="summary" aria-label="Summary">
+    <div class="subjectcard">
+      <div class="sc-top"><span class="sc-main">68570 J St · $715,100</span><a class="sc-z" href="https://www.zillow.com/homes/68570-J-St-Cathedral-City-CA-92234_rb/" target="_blank" rel="noopener" aria-label="See 68570 J St on Zillow">Zillow ↗</a></div>
+      <div class="sc-facts">3 bd · 2 ba · 1,870 sqft · Pool · $382/sqft</div>
+      <div class="sc-oh">Open house Fri, Dec 18 &amp; Sat, Dec 19 · 12–2:30 PM</div>
+    </div>
+    <div class="stats">
+      <button type="button" data-x="top5" class="tapx stat"><span class="k">Top 5 comps avg</span><span class="v">$418<small>/sqft</small></span></button>
+      <button type="button" data-x="all" class="tapx stat"><span class="k">All 15 sales avg</span><span class="v">$431<small>/sqft</small></span></button>
+      <button type="button" data-x="stl" class="tapx stat"><span class="k">Median sale-to-list</span><span class="v">97%</span></button>
+      
+    </div>
+    <p class="taphint">Tap any number above for an explanation.</p>
+    <p class="statnote"><b>Checked Dec 15:</b> no new sales, listings or price changes nearby since Dec 11. <b>New since Dec 5:</b> 68425 Indigo Ln, the same size as this home, sold Dec 7 for $750,000. 38793 Bel Air Dr went under contract.</p>
+  </section>
+
+  <div class="legend" role="group" aria-label="Show on map">
+    <button class="chip" id="f-top" aria-pressed="true" data-k="top"><span class="sw top"></span>Top 5 comps only</button>
+    <button class="chip" id="f-sold" aria-pressed="true" data-k="sold"><span class="sw sold"></span>Sold price</button>
+    <button class="chip" id="f-active" aria-pressed="true" data-k="active"><span class="sw active"></span>Asking price</button>
+    <button class="chip" id="f-pending" aria-pressed="true" data-k="pending"><span class="sw pending"></span>Pending</button>
+    <span class="chip" style="cursor:default"><span class="sw subject"></span>Subject</span>
+    <span class="szlab">Find a better fit:</span>
+    <button class="chip" id="f-smaller" aria-pressed="false" data-z="smaller"><span class="sw smaller"></span>Smaller</button>
+    <button class="chip" id="f-bigger" aria-pressed="false" data-z="bigger"><span class="sw bigger"></span>Bigger</button>
+  </div>
+  <p class="sizekey"><i style="border-color:var(--small)"></i>Under 1,683 sf &nbsp;·&nbsp; <i style="border-color:var(--big)"></i>Over 2,057 sf &nbsp;·&nbsp; no outline = similar</p>
+
+    <section class="xcard bud" id="sec-budget" aria-labelledby="budh">
+    <div class="bt"><h2 id="budh">What else does this buy?</h2><b id="bud-v">Any price</b></div>
+    <input type="range" id="bud-r" min="400000" max="900000" step="5000" value="900000" aria-label="Budget: show homes at or under this price">
+    <div class="bt bf"><span class="bc" id="bud-c">Slide to your budget</span><button type="button" class="clr" id="bud-clr" hidden>Show all</button></div>
+  </section>
+  <div class="mapbox" id="sec-map" style="scroll-margin-top:12px">
+    <div class="mapwrap">
+      <svg id="map" role="img" aria-label="Map of comparable homes around 68570 J St with price tags"></svg>
+      <div class="zoomctl">
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+        <button id="zreset" class="rs" aria-label="Reset map">Reset</button>
+      </div>
+      <div class="pop" id="pop" hidden></div>
+    </div>
+    <div class="note">Streets and pin locations come from US Census map data. Rings show ¼, ½ and 1 mile from the subject. North is up. Pinch or use + and − to zoom, drag to move. Tap any tag for details, Google Maps and Zillow.</div>
+  </div>
+
+    <section class="xcard" id="sec-pulse" aria-labelledby="pulh">
+    <h2 id="pulh">Market Pulse</h2>
+    <p class="sub">Homes within about a mile of this one, as of Dec 15, 2026.</p>
+    <div class="pgrid" id="pul-g"></div>
+    <p class="pread" id="pul-r"></p>
+  </section>
+  <div class="chartbox" id="sec-chart" style="position:relative;scroll-margin-top:12px">
+    <h2>Price per sqft vs size</h2>
+    <p>Sold Jun to Dec 2026. Bigger homes sell for less per sqft. The dashed line is this home at $382/sqft. Tap a dot for details.</p>
+    <svg id="ppsf" role="img" aria-label="Scatter chart of price per square foot against home size for 15 recent sales, with 68570 J St marked"></svg>
+    <div class="ckey"><span><i style="background:var(--hi)"></i>Top 5 comp</span><span><i style="background:var(--sold)"></i>Other sale</span><span><i style="background:var(--subject)"></i>68570 J St (list)</span></div>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+
+    <section class="xcard" id="sec-drops" aria-labelledby="droph">
+    <h2 id="droph">Price drop timelines</h2>
+    <p class="sub">How asking prices nearby have moved. Tap a home to see it on the map.</p>
+    <div class="tlx" id="drop-l"></div>
+    <p class="src2" id="drop-s"></p>
+  </section>
+  <section class="calc" id="sec-calc" aria-labelledby="calch">
+    <h2 id="calch">Monthly payment estimate</h2>
+    <p class="sub">Starts at this home's list price. Change any number to see your payment.</p>
+    <div class="cg">
+      <label>Price<input id="c-price" type="text" inputmode="numeric" value="715,100"></label>
+      <label>Down payment %<input id="c-down" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="10"></label>
+      <label>Interest rate %<input id="c-rate" type="number" inputmode="decimal" step="0.125" min="0" value="7.21"></label>
+      <label>Loan term<select id="c-term"><option value="30" selected>30 years</option><option value="15">15 years</option></select></label>
+      <label>Property tax %/yr<input id="c-tax" type="number" inputmode="decimal" step="0.05" min="0" value="1.1"></label>
+      <label>Insurance $/yr<input id="c-ins" type="text" inputmode="numeric" value="2,400"></label>
+      <label>HOA $/mo<input id="c-hoa" type="text" inputmode="numeric" value="0"></label>
+      <label>Mello-Roos $/yr<input id="c-mr" type="text" inputmode="numeric" value="0"></label>
+    </div>
+    <div class="tot"><b id="c-total">$0</b><span>per month, estimated</span></div>
+    <div class="brk" id="c-brk"></div>
+    <p class="fine">Estimate only, not a loan offer. Rate starts at the Freddie Mac 30-year average (7.21%, Dec 10, 2026). Tax uses about 1.1% of price, the usual Riverside County base rate. This home has no HOA. Mortgage insurance is estimated at 0.5% a year when you put down less than 20%. Your lender will give you exact numbers.</p>
+    <a class="cta" href="#" data-txt="pay">Text Eric about financing</a>
+  </section>
+  <section class="xcard" id="sec-saved" aria-labelledby="savh">
+    <h2 id="savh">Your saved homes</h2>
+    <p class="sub" id="sav-sub">Tap ☆ Save on any home to build a shortlist, then text it to someone.</p>
+    <div class="svl" id="sav-l"></div>
+    <div class="svb"><a class="p" id="sav-t" href="#">Text my list</a><a class="s" id="sav-e" href="#">Send to Eric</a></div>
+  </section>
+  <section class="xcard" id="sec-living" aria-labelledby="livh">
+    <h2 id="livh">Living at 68570 J St</h2>
+    <p class="sub">The desert surprises buyers ask about. Confirm each one before you buy.</p>
+    <div class="lv">
+      <div class="lc" id="sec-costs"><h3>Desert costs</h3><ul>
+        <li><b>Electric: Southern California Edison (SCE).</b> Cathedral City is on SCE, not IID. IID serves the east valley (Indio, Coachella, La Quinta) and usually costs less. Summer A/C drives the bill, so ask the seller for 12 months of bills.</li>
+        <li><b>Water:</b> Cathedral City says Desert Water Agency serves homes south and west of the Whitewater Wash, and Coachella Valley Water District serves the rest. Check the seller's bill.</li>
+        <li><b>Sewer or septic?</b> Parts of this neighborhood were built on septic. Ask which this home has.</li>
+        <li><b>Solar:</b> the listing doesn't say. If there is solar, ask whether it's owned (part of the home) or leased (a monthly payment you take over).</li>
+        <li><b>Pool:</b> weekly service usually runs about $100 to $175 a month, plus higher summer power for the pump.</li>
+      </ul></div>
+      <div class="lc" id="sec-str"><h3>Short-term rentals <span class="tag2 no">Not allowed here</span></h3>
+        <p>Cathedral City has banned short-term vacation rentals in residential zones since February 2022 (Ordinance 855). They're only allowed in the Resort Residential zone. Home-shares, where the owner lives there during the stay, follow separate rules.</p>
+        <p><b>Nearby, for comparison:</b> Palm Springs allows them with a city permit and limits. Rancho Mirage bans them. Many High Desert areas allow them with a permit. Rules change, so check with the city.</p>
+        <p><a href="https://www.cathedralcity.gov/residents/short-term-vacation-rentals/short-term-vacation-rental-information" target="_blank" rel="noopener">Cathedral City rental rules ↗</a></p></div>
+      <div class="lc" id="sec-drive"><h3>Drive times</h3>
+        <div class="dt" id="drv"></div>
+        <p class="src2">Estimated drive times in normal traffic. Tap Go for live directions.</p></div>
+      <div class="lc" id="sec-hazard"><h3>Hazard maps <span class="tag2 ck">Check</span></h3>
+        <p>Check this address on the official maps:</p>
+        <ul>
+          <li><a href="https://msc.fema.gov/portal/search?AddressQuery=68570%20J%20St%2C%20Cathedral%20City%2C%20CA%2092234" target="_blank" rel="noopener">Flood zone (FEMA) ↗</a></li>
+          <li><a href="https://gis1.countyofriverside.us/Html5Viewer/?viewer=MMC_Public" target="_blank" rel="noopener">Wind and blowsand zones (Riverside County) ↗</a></li>
+          <li><a href="https://flypsp.com/noise" target="_blank" rel="noopener">Airport noise and flight paths (Palm Springs Airport) ↗</a></li>
+          <li><a href="https://maps.conservation.ca.gov/cgs/EQZApp/app/" target="_blank" rel="noopener">Earthquake fault zones (California Geological Survey) ↗</a></li>
+          <li><a href="https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones" target="_blank" rel="noopener">Fire hazard zones (CAL FIRE) ↗</a></li>
+        </ul>
+        <p class="src2">In California, the seller gives you a Natural Hazard Disclosure report during escrow.</p></div>
+    </div>
+  </section>
+  <h2 id="sec-comps" style="scroll-margin-top:12px">Sold (Jun–Dec 2026)</h2>
+  <div class="list" id="list-sold"></div>
+  <h2>Pending and under contract</h2>
+  <div class="list" id="list-pending"></div>
+  <h2>Active listings</h2>
+  <div class="list" id="list-active"></div>
+
+  <div class="agent"><b>Eric Cuahuizo</b><span>The Obsidian Group · eXp Realty · DRE #02439244</span><a href="tel:+17607663369">Call or text 760-766-3369</a><a href="https://s.blinq.me/cmvdyklen05k50bs6vu84blcl?bs=icl" target="_blank" rel="noopener">Contact Eric</a><a href="https://obsidianregroup.com" target="_blank" rel="noopener">obsidianregroup.com</a></div>
+  <div class="socials" id="sec-social" aria-label="Eric on social media">
+    <a href="https://www.instagram.com/iblameeric_/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>Instagram</a>
+    <a href="https://www.tiktok.com/@iblameeric_realtor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.4 5 4.6"/></svg>TikTok</a>
+    <a href="https://www.youtube.com/@iblameericrealtor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>YouTube</a>
+    <a href="tel:+17607663369"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</a>
+  </div>
+  <footer>Prices from public listing pages and records (Zillow, Redfin, Homes.com), checked Dec 15, 2026. Not an appraisal. <a href="https://www.google.com/maps/search/68570+J+St,+Cathedral+City,+CA+92234" target="_blank" rel="noopener">Open the area in Google Maps</a></footer>
+</div>
+
+<dialog class="txd" id="txd" aria-labelledby="txdt"><div class="ch"><b id="txdt">Text Eric</b><button type="button" aria-label="Close" id="txdx">×</button></div><div class="tl" id="txl"></div></dialog>
+<nav class="qnav" aria-label="Jump to"><div class="qi">
+  <button type="button" data-go="sec-map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+  <button type="button" data-go="sec-comps"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>Comps</button>
+  <button type="button" data-go="sec-calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M8 18h2M14 18h2"/></svg>Payment</button>
+  <button type="button" data-more="1"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
+  <a href="#" class="qt" data-txt="menu"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Text Eric</a>
+</div></nav>
+<script>
+(()=>{
+  const $=id=>document.getElementById(id);
+  const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,""));return isFinite(n)?n:0;};
+  const usd=n=>"$"+Math.round(n).toLocaleString("en-US");
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const t=$(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}));
+  const ids=["c-price","c-down","c-rate","c-term","c-tax","c-ins","c-hoa","c-mr"];
+  function calc(){
+    const price=num($("c-price").value),down=Math.min(100,num($("c-down").value)),rate=num($("c-rate").value)/100/12,n=num($("c-term").value)*12;
+    const loan=price*(1-down/100);
+    const pi=rate>0?loan*rate/(1-Math.pow(1+rate,-n)):loan/n;
+    const tax=price*num($("c-tax").value)/100/12,ins=num($("c-ins").value)/12,hoa=num($("c-hoa").value),mr=num($("c-mr").value)/12;
+    const pmi=down<20?loan*0.005/12:0;
+    $("c-total").textContent=usd(pi+tax+ins+hoa+mr+pmi);
+    const rows=[["Principal + interest",pi],["Property tax",tax],["Home insurance",ins]];
+    if(pmi)rows.push(["Mortgage insurance (est.)",pmi]);
+    if(hoa)rows.push(["HOA",hoa]);
+    if(mr)rows.push(["Mello-Roos",mr]);
+    $("c-brk").innerHTML=rows.map(r=>`<span>${r[0]}</span><span>${usd(r[1])}</span>`).join("")+`<span>Down payment</span><span>${usd(price-loan)}</span><span>Loan amount</span><span>${usd(loan)}</span>`;
+  }
+  ids.forEach(i=>{const e=$(i);if(e){e.addEventListener("input",calc);e.addEventListener("change",calc);}});
+  ["c-price","c-ins","c-hoa","c-mr"].forEach(i=>{const e=$(i);if(e)e.addEventListener("blur",()=>{e.value=num(e.value).toLocaleString("en-US");});});
+  if($("c-price"))calc();
+  const PH="+17607663369",HI="Hi Eric, I saw your CompMap for 68570 J St. ";
+  const sms=body=>`sms:${PH}?&body=${encodeURIComponent(body)}`;
+  const OPTS=[
+    ["I'd like to see this home",HI+"I'd like to see the home. When works for you?"],
+    ["Help me with my payment",HI+"Can you help me figure out my real monthly payment and connect me with a lender?"],
+    ["Send me homes like this",HI+"Can you send me similar homes in my price range?"],
+    ["What's my home worth?",HI+"I'm thinking about selling. Can you tell me what my home is worth?"],
+    ["Something else",HI+"I have a question: "]
+  ];
+  const d=$("txd"),l=$("txl");
+  if(d&&l){
+    l.innerHTML=OPTS.map(o=>`<a href="${sms(o[1])}"><b>${o[0]}</b>${o[1]}</a>`).join("")+`<p>Opens your text app with the message ready. Edit it or just hit send. Prefer to talk? <a href="tel:${PH}" style="display:inline;padding:0;border:0;background:none;color:var(--active);font-weight:600">Call 760-766-3369</a></p>`;
+    $("txdx").addEventListener("click",()=>d.close());
+    d.addEventListener("click",e=>{if(e.target===d)d.close();});
+  }
+  document.querySelectorAll("[data-txt]").forEach(a=>a.addEventListener("click",e=>{
+    e.preventDefault();
+    if(a.dataset.txt==="pay"){location.href=sms(OPTS[1][1]);return;}
+    if(d&&d.showModal)d.showModal();else location.href=sms(HI);
+  }));
+})();
+</script>
+<dialog class="mored" id="mored" aria-labelledby="moret"><div class="ch"><b id="moret">Jump to</b><button type="button" aria-label="Close" id="morex">×</button></div><div class="mg" id="morg"></div></dialog>
+<dialog class="cmp" id="cmpd" aria-labelledby="cmpt"><div class="ch"><b id="cmpt">Compare</b><button type="button" aria-label="Close" id="cmpx">×</button></div><div id="cmpb"></div><div class="cf" id="cmpf">Side by side from public records and listing data. Not an appraisal.</div></dialog>
+<script>
+const S = {a:"68570 J St", lon:-116.465892047867, lat:33.773161517413};
+const D = [
+ {a:"68554 J St",k:"sold",p:749000,d:"Jun 29",bb:"3/2",sf:2034,lon:-116.466095783136,lat:33.773163304294,best:1},
+ {a:"38400 Dorn Rd",k:"sold",p:685000,d:"Nov 25",bb:"3/2",sf:1476,lon:-116.468893306775,lat:33.768013163767,best:1},
+ {a:"38061 Chuperosa Ln",k:"sold",p:650000,d:"Oct 25",bb:"3/2",sf:1512,lon:-116.464847761876,lat:33.772040535057,best:1},
+ {a:"38565 Charlesworth Dr",k:"sold",p:649000,d:"Jul 7",bb:"3/2",sf:1118,lon:-116.476597943615,lat:33.768403533234},
+ {a:"39091 Paradise Way",k:"sold",p:770000,d:"Jul 17",bb:"5/4",sf:1806,lon:-116.476497058334,lat:33.764384964051,best:1},
+ {a:"68195 Grandview Ave",k:"sold",p:590000,d:"Jun 22",bb:"2/2 + casita",sf:1828,lon:-116.474226991803,lat:33.768165451078},
+ {a:"68425 Indigo Ln",k:"sold",p:750000,d:"Dec 7",bb:"4/3",sf:1872,lon:-116.470265060423,lat:33.77056022203,best:1},
+ {a:"39120 Paradise Way",k:"sold",p:764900,d:"Aug 26",bb:"3/2",sf:1350,lon:-116.476327554359,lat:33.764330289569},
+ {a:"39401 Bel Air Dr",k:"sold",p:595000,d:"Aug 5",bb:"2/2",sf:1100,lon:-116.477119185917,lat:33.761954334219},
+ {a:"37875 Palo Verde Dr",k:"sold",p:575500,d:"Nov 16",bb:"3/2",sf:1400,lon:-116.469383261157,lat:33.773394030581},
+ {a:"38207 Paradise Way",k:"sold",p:555000,d:"Jun 3",bb:"3/2",sf:1341,lon:-116.475227923605,lat:33.771016390689},
+ {a:"38365 Starlight Ln",k:"sold",p:542000,d:"Jun 10",bb:"3/2",sf:1352,lon:-116.477234212811,lat:33.769704509089},
+ {a:"39370 Marietta Cir",k:"sold",p:499000,d:"Oct 7",bb:"2/2",sf:1100,lon:-116.476826563846,lat:33.761720080632},
+ {a:"68691 Sharpless Rd",k:"sold",p:415000,d:"Jul 2",bb:"3/2",sf:1558,lon:-116.465482971554,lat:33.771345141096},
+ {a:"68670 Iroquois St",k:"sold",p:380000,d:"Oct 20",bb:"2/1",sf:912,lon:-116.464208412831,lat:33.773772441592},
+ {a:"37472 Melrose Dr",k:"active",p:665000,bb:"3/2",sf:1630,lon:-116.468517726755,lat:33.776563143796,n:"Pool"},
+ {a:"37767 Porter Dr",k:"active",p:595000,bb:"3/3",sf:1938,lon:-116.468121912666,lat:33.773898112652,n:"Price cut Dec 5"},
+ {a:"38235 Dorn Rd",k:"active",p:649999,bb:"3/2",sf:1456,lon:-116.46925,lat:33.770393,n:"New Dec 4, pool + spa"},
+ {a:"37894 Melrose Dr",k:"active",p:550000,bb:"3/2",sf:1260,lon:-116.46998,lat:33.773026,n:"New Dec 1, pool + spa"},
+ {a:"38211 Vista Dr",k:"active",p:654900,bb:"3/2.5",sf:1728,lon:-116.472460023312,lat:33.770985825469,n:"Bank-owned, cut $35K"},
+ {a:"39087 Paradise Way",k:"active",p:685000,bb:"3/2",sf:1638,lon:-116.476450905106,lat:33.764397785716,n:"Pre-foreclosure"},
+ {a:"39080 Bel Air Dr",k:"active",p:695000,bb:"3/2",sf:1343,lon:-116.474248797723,lat:33.763858846961,n:"New pool and spa"},
+ {a:"37369 Bankside Dr",k:"active",p:775000,bb:"3/2",sf:1665,lon:-116.469637513429,lat:33.777305658988,n:"Pool + spa"},
+ {a:"38633 Charlesworth Dr",k:"active",p:899000,bb:"4/2.5",sf:2293,lon:-116.476596707093,lat:33.767857717958,n:"Pool, 3-car garage"},
+ {a:"38180 Dorn Rd",k:"active",p:885000,bb:"4/2",sf:1869,lon:-116.46889574408,lat:33.770842555603,n:"Pool + spa, same size"},
+ {a:"38700 Paradise Way",k:"active",p:840000,bb:"5/4",sf:2330,lon:-116.475094098404,lat:33.767285271598,n:"ADU, price cut Dec 4"},
+ {a:"38793 Bel Air Dr",k:"pending",p:429000,bb:"2/1",sf:820,lon:-116.473862348212,lat:33.766812283535,n:"Under contract"},
+ {a:"68698 E St",k:"active",p:414000,bb:"3/2",sf:1200,lon:-116.463223511199,lat:33.776346986277,n:"Fixer"},
+ {a:"68298 Terrace Rd",k:"pending",p:875000,bb:"4/3",sf:2053,lon:-116.472453532218,lat:33.772514796061,n:"Under contract"},
+ {a:"39140 Paradise Way",k:"pending",p:624995,bb:"3/2",sf:1350,lon:-116.476645618346,lat:33.764246169694,n:"Under contract"}
+];
+const short = p => { const k=p/1000; return "$"+(Number.isInteger(k)?k:k.toFixed(1).replace(/\.0$/,""))+"K"; };
+const fmt = p => "$"+p.toLocaleString("en-US");
+const MX = 111320*Math.cos(S.lat*Math.PI/180), MY = 110540;
+const toM = o => [(o.lon-S.lon)*MX, (S.lat-o.lat)*MY]; // meters east, meters south
+const miles = o => { const [x,y]=toM(o); return Math.hypot(x,y)/1609.34; };
+
+// fixed frame around the comps (lon/lat box), north up
+const STREETS=[["Hilltop Ln",[[-116.47242,33.76585],[-116.47098,33.76585]]],["Anna Dr",[[-116.471,33.76665],[-116.47015,33.76666]]],["Robert Cir",[[-116.47423,33.76394],[-116.47411,33.7638],[-116.47398,33.76366]]],["Iroquois St",[[-116.46685,33.77374],[-116.46372,33.77371]]],["Cathedral Canyon Dr",[[-116.46684,33.78339],[-116.46686,33.78265],[-116.46681,33.78166],[-116.46685,33.78057],[-116.46687,33.77984],[-116.46685,33.77926],[-116.46685,33.77374],[-116.46685,33.77246]]],["Carroll Dr",[[-116.48077,33.7619],[-116.48029,33.76203],[-116.47899,33.76281],[-116.47851,33.76293]]],["Vista del Valle Ct",[[-116.47653,33.76903],[-116.47764,33.76906]]],["Arden Dr",[[-116.47851,33.76416],[-116.47954,33.76415]]],["Knoll View Cir",[[-116.47385,33.76451],[-116.47355,33.76441],[-116.47341,33.76433]]],["Miller Ln",[[-116.47379,33.76475],[-116.47362,33.76473],[-116.47246,33.76474],[-116.47241,33.76475]]],["Earl Rd",[[-116.47144,33.77441],[-116.47118,33.7741],[-116.47099,33.7739],[-116.47073,33.77375],[-116.47047,33.77368],[-116.47016,33.77363]]],["J St",[[-116.46685,33.77311],[-116.46419,33.77309]]],["Foothill Rd",[[-116.48082,33.7612],[-116.48044,33.76105],[-116.47887,33.76052],[-116.4777,33.76012]]],["Elna Way",[[-116.4784,33.76819],[-116.47848,33.76807],[-116.47851,33.76591],[-116.47851,33.76293],[-116.47853,33.76231],[-116.47852,33.76138],[-116.47858,33.76107],[-116.4788,33.76063],[-116.47887,33.76052]]],["Valley Vista Dr",[[-116.48001,33.76534],[-116.47379,33.76535]]],["Paradise Way",[[-116.47514,33.77245],[-116.47516,33.77112],[-116.47516,33.76962],[-116.47515,33.7683],[-116.47517,33.76779],[-116.47516,33.76599],[-116.47518,33.76581],[-116.47524,33.76566],[-116.47545,33.76541],[-116.47563,33.76519],[-116.47601,33.76475],[-116.47632,33.76441],[-116.47657,33.7643],[-116.47713,33.76431],[-116.47727,33.76421],[-116.47728,33.76358],[-116.47724,33.76263]]],["Tahquitz Rd",[[-116.47041,33.77866],[-116.46971,33.7789],[-116.46926,33.77909],[-116.46883,33.77924],[-116.46847,33.77928],[-116.46792,33.77927],[-116.46685,33.77926]]],["Kathy Dr",[[-116.47044,33.77248],[-116.47046,33.77148]]],["Sharpless Rd",[[-116.46897,33.77165],[-116.46624,33.77165],[-116.46593,33.77162],[-116.46563,33.7715],[-116.46534,33.77131]]],["E St",[[-116.46684,33.77631],[-116.46102,33.77627]]],["Mountain Shadow Ln",[[-116.47284,33.77325],[-116.4732,33.77325],[-116.47359,33.77318],[-116.47399,33.77294],[-116.47415,33.77279],[-116.47423,33.77245]]],["Marietta Cir",[[-116.47702,33.76196],[-116.47662,33.76163]]],["Lillie Cir",[[-116.47578,33.76301],[-116.47531,33.76265]]],["Valley Vista Dr",[[-116.46171,33.76419],[-116.4621,33.76453],[-116.46254,33.76545],[-116.46263,33.76583],[-116.46257,33.76602],[-116.46231,33.76641]]],["",[[-116.47653,33.76964],[-116.47516,33.76962]]],["Chuperosa Ln",[[-116.46337,33.77434],[-116.46363,33.77383],[-116.46391,33.77343],[-116.46419,33.77309],[-116.4646,33.77262],[-116.46475,33.77244],[-116.46476,33.77212],[-116.46486,33.77183],[-116.46496,33.77166],[-116.46519,33.77143],[-116.4655,33.77116],[-116.46635,33.77043],[-116.46743,33.76951],[-116.4681,33.76893],[-116.46842,33.76875],[-116.46872,33.76869],[-116.46896,33.7687]]],["",[[-116.46358,33.77756],[-116.46355,33.77434]]],["F St",[[-116.46686,33.77565],[-116.46137,33.77563],[-116.46136,33.77628]]],["Las Tunas Way",[[-116.46796,33.77005],[-116.46754,33.77005],[-116.46731,33.76995],[-116.46709,33.76981]]],["Mountain View Rd",[[-116.47514,33.77177],[-116.47377,33.77178]]],["Sherry Cir",[[-116.47471,33.76373],[-116.47478,33.76401]]],["Sky Ridge Rd",[[-116.46084,33.75927],[-116.46134,33.75935],[-116.46192,33.75958],[-116.46238,33.75982],[-116.46262,33.76012]]],["Bankside Dr",[[-116.47043,33.78161],[-116.47063,33.78136],[-116.47078,33.78114],[-116.47085,33.78091],[-116.47087,33.78047],[-116.47085,33.78008],[-116.47076,33.77961],[-116.47068,33.77931],[-116.47053,33.77895],[-116.47041,33.77866],[-116.47015,33.77828],[-116.46989,33.77796],[-116.46967,33.77759],[-116.46954,33.77721],[-116.46948,33.77679],[-116.46951,33.77645],[-116.46963,33.77608],[-116.46976,33.77582],[-116.46994,33.77556],[-116.47016,33.77528],[-116.47039,33.77509],[-116.47072,33.77486],[-116.47144,33.77441],[-116.47202,33.77407],[-116.47234,33.77388],[-116.47255,33.77368]]],["Ronald Ct",[[-116.4716,33.77333],[-116.47178,33.77321],[-116.47183,33.77308],[-116.47182,33.77292]]],["Hillcrest Dr",[[-116.46088,33.76374],[-116.46101,33.76356],[-116.46145,33.76326],[-116.46185,33.76308],[-116.46226,33.76296],[-116.46264,33.763],[-116.46305,33.76312]]],["San Jacinto Rd",[[-116.46685,33.77502],[-116.46203,33.77502]]],["Charlesworth Dr",[[-116.47651,33.77174],[-116.47653,33.77121],[-116.47653,33.76764],[-116.47652,33.76532]]],["Palo Verde Dr",[[-116.46772,33.78076],[-116.46812,33.77967],[-116.46819,33.77935],[-116.4682,33.7791],[-116.46816,33.77869],[-116.46809,33.77843],[-116.46785,33.77785],[-116.46775,33.77746],[-116.46769,33.7769],[-116.46767,33.77661],[-116.4677,33.77637],[-116.46783,33.77581],[-116.46796,33.77544],[-116.46812,33.77513],[-116.46835,33.77479],[-116.46862,33.77446],[-116.4689,33.77417],[-116.46908,33.77392],[-116.46922,33.77365],[-116.46932,33.77336],[-116.46936,33.77309],[-116.46938,33.77247]]],["Vista Dr",[[-116.47241,33.76475],[-116.47242,33.76642],[-116.47241,33.76823],[-116.4724,33.76966],[-116.47239,33.77106],[-116.47238,33.77246]]],["Moonlight Dr",[[-116.47241,33.7687],[-116.46896,33.7687]]],["Hillcrest Rd",[[-116.46948,33.77679],[-116.46684,33.77681]]],["",[[-116.47516,33.77051],[-116.4738,33.77048]]],["Grove St",[[-116.46685,33.77926],[-116.46604,33.77929],[-116.46488,33.7793],[-116.46392,33.77931],[-116.45799,33.77931]]],["Vicki Ln",[[-116.47046,33.77184],[-116.46994,33.77183]]],["Glenn Ave",[[-116.46464,33.77693],[-116.46463,33.77435]]],["A St",[[-116.46685,33.7788],[-116.46126,33.77878]]],["Bankside Dr",[[-116.47514,33.77245],[-116.4753,33.77243],[-116.47554,33.77235]]],["San Jacinto Rd",[[-116.46979,33.77577],[-116.46914,33.77549],[-116.4687,33.7753],[-116.46836,33.77518],[-116.46812,33.77513],[-116.46685,33.77514]]],["Bel Air Dr",[[-116.47376,33.77245],[-116.47379,33.77113],[-116.4738,33.76966],[-116.47379,33.76475],[-116.47385,33.76451],[-116.47398,33.76424],[-116.47413,33.76404],[-116.47423,33.76394],[-116.47454,33.76378],[-116.47486,33.76367],[-116.47502,33.76359],[-116.47555,33.7632],[-116.47639,33.76248],[-116.47702,33.76196],[-116.47719,33.7618],[-116.47723,33.76166],[-116.47724,33.76106]]],["Starlight Ln",[[-116.47653,33.76978],[-116.47685,33.7698],[-116.47725,33.76976],[-116.47765,33.76977]]],["Melrose Dr",[[-116.46935,33.78212],[-116.46966,33.7815],[-116.46981,33.78113],[-116.46993,33.78074],[-116.46994,33.78039],[-116.46989,33.77995],[-116.46981,33.77964],[-116.4697,33.77934],[-116.46951,33.77899],[-116.46937,33.77875],[-116.46905,33.77831],[-116.4688,33.77789],[-116.46867,33.77754],[-116.46858,33.77708],[-116.46857,33.7768],[-116.46861,33.77637],[-116.46873,33.77592],[-116.4689,33.77553],[-116.46911,33.7752],[-116.46944,33.77479],[-116.46971,33.77449],[-116.46994,33.7742],[-116.47009,33.77387],[-116.47019,33.7735],[-116.47026,33.77311],[-116.4703,33.77299]]],["Rodeo Rd",[[-116.47072,33.77486],[-116.47051,33.77464],[-116.47018,33.77438],[-116.46989,33.77426],[-116.46924,33.77399],[-116.46845,33.77365],[-116.46798,33.77345],[-116.46766,33.77341],[-116.46685,33.77339]]],["H St",[[-116.46685,33.77435],[-116.46248,33.77434]]],["C St",[[-116.46684,33.77757],[-116.46247,33.77755]]],["Kings Rd",[[-116.46976,33.77778],[-116.46893,33.77815],[-116.46826,33.77838],[-116.46803,33.77844],[-116.46685,33.77842]]],["Chris Dr",[[-116.47141,33.77247],[-116.47143,33.77149]]],["Terrace Rd",[[-116.47514,33.77245],[-116.46685,33.77246],[-116.46475,33.77244]]],["Indigo Ln",[[-116.47239,33.77062],[-116.46897,33.77062]]],["Karen St",[[-116.47725,33.76278],[-116.47681,33.76316],[-116.4758,33.764],[-116.47558,33.76421],[-116.47567,33.76428],[-116.47614,33.76461]]],["Anita",[[-116.47098,33.76585],[-116.471,33.76665]]],["Rockcrest",[[-116.4635,33.76459],[-116.46322,33.76489],[-116.463,33.76498],[-116.46202,33.7653],[-116.46179,33.76546],[-116.46159,33.76571],[-116.46148,33.76598]]],["Granite Ridge Rd",[[-116.46264,33.76213],[-116.46217,33.76196],[-116.46143,33.76184],[-116.46115,33.76181],[-116.46085,33.76189]]],["Bahada Rd",[[-116.46896,33.7675],[-116.46958,33.76707],[-116.47241,33.76712]]],["Channel Dr",[[-116.47554,33.77235],[-116.47651,33.77174],[-116.47702,33.77109],[-116.47726,33.7708]]],["Treasure Trl",[[-116.4724,33.76966],[-116.46897,33.76965]]],["Patricia Cir",[[-116.47469,33.7632],[-116.47485,33.76339],[-116.47502,33.76359]]],["Skyway Dr",[[-116.47134,33.76643],[-116.47242,33.76642]]],["Lytle Ln",[[-116.47379,33.76711],[-116.47516,33.76712]]],["",[[-116.47516,33.7699],[-116.47379,33.7699]]],["D St",[[-116.46684,33.77692],[-116.46093,33.77691],[-116.46066,33.77703]]],["Glenn Ave",[[-116.46463,33.78104],[-116.46464,33.77931],[-116.46465,33.77757]]],["Farrell Ln",[[-116.47217,33.77399],[-116.47188,33.77368],[-116.4716,33.77333],[-116.47135,33.77318],[-116.47099,33.77304],[-116.47057,33.77298],[-116.4703,33.77299]]],["B St",[[-116.46686,33.77821],[-116.46247,33.77819]]],["Grandview Ave",[[-116.47858,33.7682],[-116.4784,33.76819],[-116.47816,33.76822],[-116.47759,33.7682],[-116.46896,33.7682]]],["Sierra Vista Dr",[[-116.46071,33.76534],[-116.46099,33.76506],[-116.46148,33.76483],[-116.46253,33.76443],[-116.46283,33.76422],[-116.46318,33.76394],[-116.46357,33.76379]]],["Nightingale Rd",[[-116.46798,33.77085],[-116.46677,33.77085],[-116.46648,33.77079],[-116.46617,33.77059]]],["Juan Cir",[[-116.47639,33.76248],[-116.47597,33.76215]]],["Porter Dr",[[-116.46715,33.77513],[-116.46733,33.77479],[-116.46759,33.7744],[-116.46805,33.77389],[-116.46829,33.77359],[-116.46844,33.77325],[-116.4685,33.77289],[-116.46849,33.77247]]],["Desert View Rd",[[-116.47516,33.77112],[-116.47379,33.77113]]],["Dorn Rd",[[-116.46896,33.77247],[-116.46896,33.7675]]],["E Palm Canyon Dr (Hwy 111)",[[-116.4834,33.78903],[-116.48136,33.78783],[-116.47924,33.7866],[-116.47765,33.78571],[-116.47638,33.78497],[-116.47474,33.78404],[-116.47324,33.7832],[-116.47203,33.78249],[-116.47043,33.78161],[-116.46973,33.78135],[-116.46874,33.78102],[-116.46772,33.78076],[-116.46685,33.78057],[-116.46638,33.78038],[-116.46464,33.77994],[-116.46344,33.77964],[-116.46247,33.77931],[-116.46134,33.77898],[-116.46031,33.7787],[-116.45936,33.77839]]],["Stone Cliff",[[-116.46196,33.76365],[-116.46236,33.76369]]],["",[[-116.46135,33.77692],[-116.46136,33.77628]]],["Mirada Highlands Dr",[[-116.46236,33.75887],[-116.46208,33.7593],[-116.46172,33.75996],[-116.46168,33.76027],[-116.46177,33.76081],[-116.46189,33.76157],[-116.46186,33.76197],[-116.46169,33.76253],[-116.46173,33.76295],[-116.46193,33.76333],[-116.46196,33.76365],[-116.4619,33.76387],[-116.46171,33.76419],[-116.46152,33.76437],[-116.46114,33.76452],[-116.46088,33.76458],[-116.46037,33.76457],[-116.45949,33.76452]]],["E St",[[-116.46684,33.77631],[-116.46102,33.77627]]],["Valley Vista Dr",[[-116.46171,33.76419],[-116.46202,33.76443],[-116.46212,33.76459],[-116.46254,33.76545],[-116.46263,33.76569],[-116.46263,33.76588],[-116.46257,33.76602],[-116.46234,33.76633],[-116.46231,33.76641]]],["Chuperosa Ln",[[-116.46337,33.77434],[-116.46356,33.774],[-116.46363,33.77383],[-116.46391,33.77343],[-116.46419,33.77309],[-116.46443,33.7728],[-116.46475,33.77244],[-116.46475,33.77217],[-116.4648,33.77193],[-116.46496,33.77166],[-116.46534,33.77131]]],["",[[-116.46358,33.77756],[-116.46355,33.77434]]],["F St",[[-116.46686,33.77565],[-116.46137,33.77563],[-116.46136,33.77628]]],["Hillcrest Dr",[[-116.46088,33.76374],[-116.46101,33.76356],[-116.46145,33.76326],[-116.46185,33.76308],[-116.46226,33.76296],[-116.46264,33.763],[-116.46305,33.76312]]],["San Jacinto Rd",[[-116.46685,33.77502],[-116.46203,33.77502]]],["Monty Hall Dr",[[-116.46247,33.77931],[-116.46246,33.78187]]],["Pickfair St",[[-116.46352,33.78222],[-116.46351,33.7804]]],["Grove St",[[-116.46685,33.77926],[-116.46666,33.77929],[-116.45799,33.77931]]],["Big Sky Ct",[[-116.46169,33.76255],[-116.46131,33.76254],[-116.46116,33.76258],[-116.4608,33.76274]]],["A St",[[-116.4603,33.77892],[-116.45936,33.77891]]],["A St",[[-116.46685,33.7788],[-116.46126,33.77878]]],["Allen Ave",[[-116.46029,33.78066],[-116.4603,33.77892]]],["H St",[[-116.46685,33.77435],[-116.46248,33.77434]]],["C St",[[-116.46684,33.77757],[-116.46247,33.77755]]],["1st St",[[-116.46247,33.77981],[-116.458,33.7798]]],["Rockcrest",[[-116.4635,33.76459],[-116.46329,33.76484],[-116.46313,33.76493],[-116.4624,33.76517],[-116.46202,33.7653],[-116.46179,33.76546],[-116.46159,33.76571],[-116.46148,33.76598]]],["Granite Ridge Rd",[[-116.46264,33.76213],[-116.46205,33.76193],[-116.46143,33.76184],[-116.46115,33.76181],[-116.46085,33.76189]]],["D St",[[-116.46684,33.77692],[-116.46093,33.77691],[-116.46066,33.77703]]],["Ave Lalo Guerrero",[[-116.46681,33.78103],[-116.46352,33.78104]]],["Buddy Rogers Dr",[[-116.45801,33.78041],[-116.46463,33.7804]]],["Allen Ave",[[-116.46031,33.7787],[-116.46031,33.77851]]],["B St",[[-116.46686,33.77821],[-116.46247,33.77819]]],["Sierra Vista Dr",[[-116.46071,33.76534],[-116.46099,33.76506],[-116.46148,33.76483],[-116.46253,33.76443],[-116.46276,33.76429],[-116.46297,33.76408],[-116.46318,33.76394],[-116.46357,33.76379]]],["Van Fleet St",[[-116.46247,33.77931],[-116.46248,33.77434]]],["Eagle View Ct",[[-116.46181,33.76115],[-116.46245,33.76116]]]];
+const BOX={w:-116.4790,e:-116.4602,s:33.7610,n:33.7812};
+const W=420;
+const sc=W/((BOX.e-BOX.w)*MX);
+const H=Math.round((BOX.n-BOX.s)*MY*sc);
+const P = m => [(m[0]+(S.lon-BOX.w)*MX)*sc, (m[1]+(BOX.n-S.lat)*MY)*sc];
+const LL = (lon,lat) => P(toM({lon,lat}));
+const svg=document.getElementById("map");
+svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a,parent=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);parent.appendChild(e);return e;};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+let view={z:1,x:0,y:0};
+const Pz=m=>{const p=P(m);return [(p[0]-view.x)*view.z,(p[1]-view.y)*view.z];};
+const LLz=(lon,lat)=>Pz(toM({lon,lat}));
+function draw(){
+  svg.innerHTML="";
+  svg.classList.toggle("zoomed",view.z>1.01);
+  const C={map:css("--map"),street:css("--street"),hwy:css("--hwy"),stext:css("--stext"),ring:css("--ring"),muted:css("--muted"),sold:css("--sold"),soldfg:css("--sold-fg"),act:css("--active"),actbg:css("--active-bg"),pend:css("--pend"),pendbg:css("--pend-bg"),sub:css("--subject"),subfg:css("--subject-fg"),panel:css("--panel"),hi:css("--hi"),line:css("--line")};
+  el("rect",{x:0,y:0,width:W,height:H,fill:C.map});
+  // streets (US Census TIGER centerlines)
+  const gS=el("g",{fill:"none","stroke-linecap":"round","stroke-linejoin":"round"});
+  STREETS.forEach(([n,pts])=>{ const hwy=/Hwy/.test(n);
+    el("polyline",{points:pts.map(p=>LLz(p[0],p[1]).join(",")).join(" "),stroke:hwy?C.hwy:C.street,"stroke-width":(hwy?7:3.6)*Math.min(view.z,2.2)},gS); });
+  // one label per street, on its longest straight stretch
+  const bestSeg={};
+  STREETS.forEach(([n,pts])=>{ if(!n) return; for(let i=1;i<pts.length;i++){ const a=LLz(...pts[i-1]), b=LLz(...pts[i]); const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(!bestSeg[n]||L>bestSeg[n].L) bestSeg[n]={a,b,L}; } });
+  const gN=el("g",{});
+  Object.entries(bestSeg).forEach(([n,s])=>{ const hwy=/Hwy/.test(n); const fs=(hwy?9.5:8)+Math.min(view.z-1,2)*0.8; const tw=n.length*fs*0.55;
+    if(s.L<tw+6) return; let ang=Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0])*180/Math.PI; if(ang>90)ang-=180; if(ang<-90)ang+=180;
+    const mx=(s.a[0]+s.b[0])/2, my=(s.a[1]+s.b[1])/2;
+    if(mx<4||mx>W-4||my<4||my>H-4) return;
+    const t=el("text",{x:mx,y:my+fs*0.34,"text-anchor":"middle","font-size":fs,"font-weight":600,fill:C.stext,transform:`rotate(${ang.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)})`,"font-family":"Inter,system-ui,sans-serif"},gN);
+    t.textContent=n; });
+  const [sx,sy]=Pz([0,0]);
+  [[.25,"¼ mi"],[.5,"½ mi"],[1,"1 mi"]].forEach(([mi,l])=>{
+    const r=mi*1609.34*sc*view.z;
+    el("circle",{cx:sx,cy:sy,r,fill:"none",stroke:C.ring,"stroke-width":1.2,"stroke-dasharray":"4 4"});
+    const ly=sy-r+12; if(ly>8) { const t=el("text",{x:sx+4,y:ly,"font-size":10,fill:C.muted,"font-weight":600}); t.textContent=l; }
+  });
+  // north arrow + scale bar
+  const na=el("g",{transform:`translate(${W-26},26)`});
+  el("path",{d:"M0,-14 L7,6 L0,2 L-7,6 Z",fill:C.muted},na);
+  const nt=el("text",{x:0,y:20,"text-anchor":"middle","font-size":10,"font-weight":700,fill:C.muted},na); nt.textContent="N";
+  let bmi=.25, bl="¼ mile"; if(0.25*1609.34*sc*view.z>W*.45){bmi=.125;bl="⅛ mile";} if(0.125*1609.34*sc*view.z>W*.45){bmi=1/16;bl="330 ft";}
+  const bar=bmi*1609.34*sc*view.z;
+  el("line",{x1:14,y1:H-16,x2:14+bar,y2:H-16,stroke:C.muted,"stroke-width":2});
+  el("line",{x1:14,y1:H-20,x2:14,y2:H-12,stroke:C.muted,"stroke-width":2});
+  el("line",{x1:14+bar,y1:H-20,x2:14+bar,y2:H-12,stroke:C.muted,"stroke-width":2});
+  const st=el("text",{x:14,y:H-24,"font-size":10,"font-weight":600,fill:C.muted}); st.textContent=bl;
+
+  const shown=D.filter(o=>(!window.BUDGET||o.p<=window.BUDGET)&&(filters.size?(o.k==="active"&&szOf(o)===filters.size):filters.top?o.best:filters[o.k]));
+  const items=[{...S,k:"subject",label:"SUBJECT $715K",l2:"1,870 sf · $382/sf"}].concat(shown.slice().sort((a,b)=>(b.best||0)-(a.best||0)).map(o=>({...o,label:o.k==="sold"?short(o.p)+" · "+o.d.split(" ")[0]:o.k==="pending"?short(o.p)+" pending":short(o.p)+" asking",l2:o.sf.toLocaleString("en-US")+" sf · $"+Math.round(o.p/o.sf)+"/sf"})));
+  const allDots=items.map(o=>Pz(toM(o)));
+  const keep=allDots.map(([x,y])=>x>-10&&x<W+10&&y>-10&&y<H+10);
+  const its=items.filter((o,i)=>keep[i]); items.length=0; its.forEach(o=>items.push(o));
+  const placed=[]; const dots=allDots.filter((d,i)=>keep[i]);
+  const hit=(r)=>placed.some(q=>r.x<q.x+q.w+3&&r.x+r.w+3>q.x&&r.y<q.y+q.h+3&&r.y+r.h+3>q.y)
+     || dots.some(([x,y])=>x>r.x-6&&x<r.x+r.w+6&&y>r.y-6&&y<r.y+r.h+6)
+     || r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>H-2;
+  const dirs=[[0,-1],[1,0],[-1,0],[0,1],[.75,-.75],[-.75,-.75],[.75,.75],[-.75,.75]];
+  const gL=el("g",{}), gD=el("g",{}), gT=el("g",{});
+  items.forEach((o,i)=>{
+    const [x,y]=dots[i];
+    const fs=o.k==="subject"?12.5:11.5, fs2=fs-2, w=Math.max(o.label.length*fs*0.6,o.l2.length*fs2*0.56)+14, h=fs+fs2+13;
+    const over=(r)=>{ let s=0; placed.forEach(q=>{ const ox=Math.min(r.x+r.w,q.x+q.w)-Math.max(r.x,q.x), oy=Math.min(r.y+r.h,q.y+q.h)-Math.max(r.y,q.y); if(ox>0&&oy>0) s+=ox*oy; });
+      if(r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>H-2) s+=1e6; return s; };
+    let best=null, bestS=Infinity, bestD=0;
+    const D16=[]; for(let i=0;i<16;i++){ const t=-Math.PI/2+i*Math.PI/8; D16.push([Math.cos(t),Math.sin(t)]); }
+    outer: for(const d of [14,26,40,56,74,94,116,140]){ for(const [ux,uy] of D16){
+      const cx=x+ux*(d*.6+w/2), cy=y+uy*(d+h/2);
+      const r={x:cx-w/2,y:cy-h/2,w,h};
+      if(!hit(r)){best=r;break outer;}
+      const s=over(r)+d*2; if(s<bestS){bestS=s;bestD=r;}
+    } }
+    if(!best) best=bestD;
+    placed.push(best);
+    const fill=o.k==="subject"?C.sub:o.k==="sold"?C.sold:o.k==="pending"?C.pendbg:C.actbg;
+    const tf=o.k==="subject"?C.subfg:o.k==="sold"?C.soldfg:o.k==="pending"?C.pend:C.act;
+    const bx=Math.max(best.x,Math.min(x,best.x+best.w)), by=Math.max(best.y,Math.min(y,best.y+best.h));
+    el("line",{x1:x,y1:y,x2:bx,y2:by,stroke:o.k==="subject"?C.sub:o.k==="sold"?C.sold:o.k==="pending"?C.pend:C.act,"stroke-width":1.2,opacity:.8},gL);
+    const g=el("g",{class:"tag","data-a":o.a,tabindex:o.k==="subject"?-1:0,role:"button","aria-label":o.a+" "+(o.p?fmt(o.p):"")},gT);
+    const isOn = sel===o.a;
+    const zc=szOf(o), SZC={smaller:css("--small"),bigger:css("--big")};
+    if(zc) el("rect",{x:best.x-2.5,y:best.y-2.5,width:w+5,height:h+5,rx:7,fill:"none",stroke:SZC[zc],"stroke-width":3.5},g);
+    el("rect",{x:best.x,y:best.y,width:w,height:h,rx:5,fill,stroke:isOn?C.hi:(o.k==="active"?C.act:o.k==="pending"?C.pend:fill),"stroke-width":isOn?3:1.5},g);
+    const t=el("text",{x:best.x+w/2,y:best.y+5+fs*0.85,"text-anchor":"middle","font-size":fs,"font-weight":700,fill:tf},g); t.textContent=o.label;
+    const t2=el("text",{x:best.x+w/2,y:best.y+h-6,"text-anchor":"middle","font-size":fs2,"font-weight":500,fill:tf,opacity:.85,"font-family":"Inter,system-ui,sans-serif"},g); t2.textContent=o.l2;
+    if(o.best){ el("circle",{cx:best.x+w,cy:best.y,r:4.5,fill:C.hi,stroke:C.panel,"stroke-width":1.5},g); }
+    g.style.cursor="pointer";
+    g.addEventListener("click",e=>{ if(dragged) return; e.stopPropagation(); select(o.a,false); });
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(o.a,false);}});
+    // dot
+    if(o.k==="subject"){
+      el("circle",{cx:x,cy:y,r:9,fill:C.sub,stroke:C.panel,"stroke-width":2.5},gD);
+      el("circle",{cx:x,cy:y,r:3,fill:C.panel},gD);
+    } else el("circle",{cx:x,cy:y,r:isOn?7:4.5,fill:o.k==="sold"?C.sold:o.k==="pending"?C.pend:C.act,stroke:isOn?C.hi:(zc?SZC[zc]:C.panel),"stroke-width":zc&&!isOn?2.5:2},gD);
+  });
+}
+
+let filters={top:true,sold:true,active:true,pending:true,size:null}, sel=null;
+const SUBSF=1870;
+function szOf(o){ if(!o||o.k!=="active") return ""; return o.sf<SUBSF*0.9?"smaller":o.sf>SUBSF*1.1?"bigger":""; }
+function syncChips(){ document.getElementById("f-top").setAttribute("aria-pressed",filters.top&&!filters.size); ["sold","active","pending"].forEach(k=>document.getElementById("f-"+k).setAttribute("aria-pressed",!filters.top&&!filters.size&&filters[k])); ["smaller","bigger"].forEach(z=>document.getElementById("f-"+z).setAttribute("aria-pressed",filters.size===z)); }
+function select(a,scroll){
+  sel = sel===a?null:a;
+  const o=D.find(x=>x.a===sel);
+  if(o&&filters.size&&szOf(o)!==filters.size){ filters.size=null; filters.top=false; filters.sold=filters.active=filters.pending=true; syncChips(); }
+  if(o&&filters.top&&!o.best){ filters.top=false; filters.sold=filters.active=filters.pending=true; syncChips(); }
+  if(o&&!filters.top&&!filters[o.k]){ filters[o.k]=true; document.getElementById("f-"+o.k).setAttribute("aria-pressed","true"); }
+  if(sel&&view.z>1){ const [px,py]=P(toM(o||S)); view.x=px-W/2/view.z; view.y=py-H*.62/view.z; clampView(); }
+  draw(); showPop();
+  document.querySelectorAll(".item").forEach(it=>it.classList.toggle("on",it.dataset.a===sel));
+  if(scroll&&sel){ const it=document.querySelector(`.item[data-a="${sel}"]`); it&&it.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+}
+const SUB={a:"68570 J St",k:"subject",p:715100,bb:"3/2",sf:1870,n:"Pool, carport, updated · open house Fri, Dec 18 & Sat, Dec 19, 12–2:30 PM"};
+function popAct(o){ return {label:"Compare", run:()=>openCompare(o)}; }
+const DOMS={"68570 J St":25,"68554 J St":"~30","38400 Dorn Rd":156,"38061 Chuperosa Ln":"~37","38565 Charlesworth Dr":294,"68195 Grandview Ave":132,"39401 Bel Air Dr":68,"38207 Paradise Way":97,"39370 Marietta Cir":9,"68425 Indigo Ln":39,"68298 Terrace Rd":14,"39140 Paradise Way":71,"37472 Melrose Dr":36,"37767 Porter Dr":103,"38211 Vista Dr":59,"39087 Paradise Way":22,"39080 Bel Air Dr":71,"37369 Bankside Dr":553,"38180 Dorn Rd":36,"38633 Charlesworth Dr":46,"38700 Paradise Way":96,"38793 Bel Air Dr":57,"68698 E St":33,"38235 Dorn Rd":11,"37894 Melrose Dr":14};
+function domTxt(o){ const v=DOMS[o.a]; if(v==null) return "not shown in public records"; const n=v+(v===1?" day":" days"); return o.k==="sold"?n+" (listed to sold)":o.k==="subject"?n+" on this listing (as of Dec 15)":n+" (as of Dec 15)"; }
+function showPop(){
+  const pop=document.getElementById("pop");
+  const o = sel===S.a ? {...SUB,lon:S.lon,lat:S.lat} : D.find(x=>x.a===sel);
+  if(!o){ pop.hidden=true; return; }
+  const ppsf=Math.round(o.p/o.sf), diff=Math.round((ppsf/382-1)*100);
+  const kind=o.k==="sold"?"Sold "+o.d+", 2026":o.k==="active"?"Active listing · asking":o.k==="pending"?(o.n||"Pending")+" · asking":"This home · list price";
+  const cmp=o.k==="subject"?"":`<span class="pv">$${ppsf}/sqft is ${diff===0?"the same as":Math.abs(diff)+"% "+(diff>0?"above":"below")} this home ($382) · ${Math.abs(o.sf-1870).toLocaleString()} sqft ${o.sf>=1870?"bigger":"smaller"}</span>`;
+  pop.innerHTML=`<div class="ph"><div><div class="pk">${kind}${o.best?" · Top comp":""}</div><div class="pa">${o.a}</div></div><button class="x" aria-label="Close details">×</button></div>
+   <div class="pp">${fmt(o.p)}</div>
+   <div class="pm">${o.bb} bd/ba · ${o.sf.toLocaleString()} sqft · $${ppsf}/sqft${o.k==="subject"?"":" · "+miles(o).toFixed(2)+" mi away"}${o.n&&o.k!=="pending"?" · "+o.n:""}</div>
+   <div class="pm"><b>Days on market:</b> ${domTxt(o)}</div>
+   
+   ${cmp}
+   <div class="pl"><a href="${gmap(o.a)}" target="_blank" rel="noopener">Google Maps</a>${o.k==="subject"?"":'<button type="button" class="pact">'+popAct(o).label+'</button>'}<a href="${zillow(o.a)}" target="_blank" rel="noopener">Zillow</a></div>`;
+  pop.querySelector(".x").addEventListener("click",()=>{ select(sel,false); });
+  const pa=pop.querySelector(".pact"); if(pa) pa.addEventListener("click",()=>popAct(o).run());
+  const [, py]=Pz(toM(o)); pop.classList.toggle("top", py>H*0.5);
+  pop.hidden=false;
+}
+const gmap=a=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a+", Cathedral City, CA 92234");
+
+const zillow=a=>"https://www.zillow.com/homes/"+(a+" Cathedral City CA 92234").replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"-")+"_rb/";
+
+
+// ---------- Tap-to-explain tiles
+function openX(title,html,foot){
+  const d=document.getElementById("cmpd");
+  document.getElementById("cmpt").textContent=title;
+  document.getElementById("cmpb").innerHTML='<div class="xp">'+html+'</div>';
+  document.getElementById("cmpf").textContent=foot||"From the sales on this CompMap. Not an appraisal.";
+  d.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{ d.close(); const t=document.querySelector(b.dataset.go); if(t){ t.scrollIntoView({block:"start",behavior:"smooth"}); } }));
+  d.querySelectorAll("[data-home]").forEach(b=>b.addEventListener("click",()=>{ d.close(); select(b.dataset.home,false); if(sel!==b.dataset.home) select(b.dataset.home,false); document.getElementById("map").scrollIntoView({block:"start",behavior:"smooth"}); }));
+  d.showModal();
+}
+const ppsfOf=o=>Math.round(o.p/o.sf);
+const medOf=a=>{ const b=a.slice().sort((x,y)=>x-y), m=b.length>>1; return b.length%2?b[m]:(b[m-1]+b[m])/2; };
+function homeRows(list){ return '<div class="hl">'+list.map(o=>`<button type="button" class="hr" data-home="${o.a}"><span>${o.a}<span class="d mut" style="display:block">${o.k==="sold"?"Sold "+o.d+" · ":""}${o.sf.toLocaleString()} sqft · ${fmt(o.p)}</span></span><b>$${ppsfOf(o)}/sf</b></button>`).join("")+'</div>'; }
+function explainTop5(){
+  const t=D.filter(o=>o.k==="sold"&&o.best).sort((a,b)=>ppsfOf(b)-ppsfOf(a));
+  const avg=Math.round(t.reduce((s,o)=>s+o.p/o.sf,0)/t.length);
+  openX("Top 5 comps average",`<div class="big">$${avg}/sqft</div>
+   <p>This is the average price per sqft of the 5 sales most like this home: closest in size, location and features. They're marked <b>Top comp</b> on the map.</p>
+   ${homeRows(t)}
+   <p class="mut">Tap a home to see it on the map. This is a simple average of past sales, not a value for any one home.</p>`);
+}
+function explainAll(){
+  const s=D.filter(o=>o.k==="sold"), v=s.map(ppsfOf), avg=Math.round(s.reduce((a,o)=>a+o.p/o.sf,0)/s.length);
+  const lo=s.reduce((a,o)=>ppsfOf(o)<ppsfOf(a)?o:a), hi=s.reduce((a,o)=>ppsfOf(o)>ppsfOf(a)?o:a);
+  const big=s.filter(o=>o.sf>=1700), small=s.filter(o=>o.sf<1300);
+  const mb=big.length?Math.round(medOf(big.map(ppsfOf))):null, ms=small.length?Math.round(medOf(small.map(ppsfOf))):null;
+  openX("All "+s.length+" sales average",`<div class="big">$${avg}/sqft</div>
+   <p>The average price per sqft of every home on this map that sold from June 1 to December 15, 2026.</p>
+   <ul><li><b>Lowest:</b> $${ppsfOf(lo)}/sqft, ${lo.a}</li><li><b>Median:</b> $${Math.round(medOf(v))}/sqft</li><li><b>Highest:</b> $${ppsfOf(hi)}/sqft, ${hi.a}</li></ul>
+   ${mb&&ms?`<p><b>Why it runs a little high for this home:</b> smaller homes sell for more per sqft. Homes under 1,300 sqft had a median of $${ms}/sqft, while homes 1,700 sqft and up had a median of $${mb}/sqft. At 1,870 sqft, this home sits in the larger group.</p>`:""}
+   <button type="button" class="go" data-go=".chartbox">See the $/sqft chart</button>`);
+}
+
+function explainSTL(){
+  openX("Median sale-to-list",`<div class="big">97%</div>
+   <p><b>What it means:</b> homes around here sold for a median of about <b>97% of their list price</b>. On a $700K home, that's roughly $21K under asking.</p>
+   <p><b>What it means for buyers:</b> there is usually some room to negotiate, but most homes still sell close to their asking price. Homes that are priced well and in great shape can sell at or above asking.</p>
+   <p class="mut">From public listing sites. Every home is different, so talk to your agent about a specific offer.</p>`,"From public listing sites, checked Dec 15, 2026.");
+}
+const XP={top5:explainTop5,all:explainAll,stl:explainSTL};
+document.querySelectorAll(".tapx[data-x]").forEach(b=>b.addEventListener("click",()=>XP[b.dataset.x]()));
+function openCompare(o){
+  const d=document.getElementById("cmpd"), sp=Math.round(SUB.p/SUB.sf), cp=Math.round(o.p/o.sf);
+  const df=(a,b,u,pre="")=>{ const x=a-b; return x===0?"same":(x>0?"+":"−")+pre+Math.abs(x).toLocaleString("en-US")+u; };
+  const st=o.k==="sold"?"Sold "+o.d+", 2026":o.k==="pending"?"Pending":"For sale";
+  const rows=[
+    ["Price",fmt(SUB.p)+'<span class="d">List price</span>',fmt(o.p)+'<span class="d">'+(o.k==="sold"?"Sold price":"Asking")+" · "+df(o.p,SUB.p,"","$")+'</span>'],
+    ["Size",SUB.sf.toLocaleString()+" sqft",o.sf.toLocaleString()+' sqft<span class="d">'+df(o.sf,SUB.sf," sqft")+'</span>'],
+    ["$/sqft","$"+sp,"$"+cp+'<span class="d">'+df(cp,sp,"","$")+'</span>'],
+    ["Beds/baths",SUB.bb,o.bb],
+    ["Status","For sale now",st],
+    ["Distance","—",miles(o).toFixed(2)+" mi away"]];
+  if(o.n&&o.k!=="sold") rows.push(["Notes","Pool, carport",o.n]);
+  document.getElementById("cmpt").textContent="68570 J St vs "+o.a;
+  document.getElementById("cmpb").innerHTML='<table><thead><tr><th></th><th class="sj">This home</th><th>'+o.a+'</th></tr></thead><tbody>'+rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>").join("")+"</tbody></table>";
+  document.getElementById("cmpf").textContent="Side by side from public records and listing data. Not an appraisal.";
+  d.showModal();
+}
+document.getElementById("cmpx").addEventListener("click",()=>document.getElementById("cmpd").close());
+document.getElementById("cmpd").addEventListener("click",e=>{ if(e.target.id==="cmpd") e.target.close(); });
+function list(){
+  ["sold","pending","active"].forEach(k=>{
+    const box=document.getElementById("list-"+k); box.innerHTML="";
+    D.filter(o=>o.k===k).sort((a,b)=>miles(a)-miles(b)).forEach(o=>{
+      const b=document.createElement("button"); b.className="item"+(szOf(o)?" sz-"+szOf(o):""); b.dataset.a=o.a; b.id="it-"+o.a.replace(/\W+/g,"-");
+      b.innerHTML=`<span class="addr">${o.a}${o.best?'<span class="best">Top comp</span>':''}</span><span class="price">${fmt(o.p)}</span>
+      <span class="meta">${k==="sold"?"Sold "+o.d+" · ":""}${o.bb} · ${o.sf.toLocaleString()} sqft · $${Math.round(o.p/o.sf)}/sqft · ${miles(o).toFixed(2)} mi${o.n&&k!=="pending"?" · "+o.n:""}</span>`;
+      b.addEventListener("click",()=>{ select(o.a,false); document.getElementById("map").scrollIntoView({block:"start",behavior:"smooth"}); });
+      const row=document.createElement("div"); row.className="row";
+      const lk=document.createElement("div"); lk.className="lk";
+      const ln=document.createElement("a"); ln.className="gm"; ln.target="_blank"; ln.rel="noopener"; ln.textContent="Street map";
+      ln.href=gmap(o.a);
+      const zl=document.createElement("a"); zl.className="gm zl"; zl.target="_blank"; zl.rel="noopener"; zl.textContent="Zillow";
+      zl.href=zillow(o.a);
+      const cv=document.createElement("button"); cv.type="button"; cv.className="gm cmpb"; cv.textContent="Compare"; cv.addEventListener("click",()=>openCompare(o));
+      lk.appendChild(cv); lk.appendChild(ln); lk.appendChild(zl);
+      row.appendChild(b); row.appendChild(lk); box.appendChild(row);
+    });
+  });
+}
+document.querySelectorAll(".chip[data-k]").forEach(c=>c.addEventListener("click",()=>{
+  const k=c.dataset.k;
+  const KS=["sold","active","pending"], wasSize=!!filters.size; filters.size=null;
+  if(k==="top"){ filters.top=wasSize||!filters.top; KS.forEach(x=>filters[x]=true); }
+  else { const only=!filters.top&&!wasSize&&filters[k]&&KS.filter(x=>filters[x]).length===1; filters.top=false; KS.forEach(x=>filters[x]=only?true:x===k); }
+  if(sel){ const so=D.find(x=>x.a===sel); if(so&&!(filters.top?so.best:filters[so.k])){ sel=null; showPop(); document.querySelectorAll(".item").forEach(it=>it.classList.remove("on")); } }
+  syncChips(); draw();
+}));
+document.querySelectorAll(".chip[data-z]").forEach(c=>c.addEventListener("click",()=>{
+  const z=c.dataset.z;
+  if(filters.size===z){ filters.size=null; filters.sold=filters.active=filters.pending=true; }
+  else { filters.size=z; filters.top=false; }
+  if(sel&&filters.size){ const o=D.find(x=>x.a===sel); if(!o||szOf(o)!==filters.size){ sel=null; showPop(); document.querySelectorAll(".item").forEach(it=>it.classList.remove("on")); } }
+  syncChips(); draw();
+}));
+function clampView(){ view.z=Math.max(1,Math.min(6,view.z)); view.x=Math.max(0,Math.min(W-W/view.z,view.x)); view.y=Math.max(0,Math.min(H-H/view.z,view.y)); }
+function zoomAt(f,cx,cy){ // cx,cy in svg viewBox units
+  const wx=view.x+cx/view.z, wy=view.y+cy/view.z; view.z*=f; clampView(); view.x=wx-cx/view.z; view.y=wy-cy/view.z; clampView(); draw(); if(sel) showPop(); }
+const toSvg=(e)=>{ const r=svg.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]; };
+const focusPt=()=>{ const o=sel===S.a?S:D.find(x=>x.a===sel); if(!o) return [W/2,H/2]; return Pz(toM(o)); };
+document.getElementById("zin").addEventListener("click",()=>{ const [x,y]=focusPt(); zoomAt(1.6,x,y); if(sel){ const [px,py]=P(toM(sel===S.a?S:D.find(q=>q.a===sel))); view.x=px-W/2/view.z; view.y=py-H*.62/view.z; clampView(); draw(); showPop(); } });
+document.getElementById("zout").addEventListener("click",()=>{ const [x,y]=focusPt(); zoomAt(1/1.6,x,y); });
+document.getElementById("zreset").addEventListener("click",()=>{ view={z:1,x:0,y:0}; draw(); });
+const ptrs=new Map(); let dragged=false, start=null, pinch=null;
+svg.addEventListener("pointerdown",e=>{ ptrs.set(e.pointerId,toSvg(e)); dragged=false; start=toSvg(e);
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:view.z}; }
+  if(view.z>1.01||ptrs.size===2){ try{svg.setPointerCapture(e.pointerId);}catch(_){} } });
+svg.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)) return; const p=toSvg(e), prev=ptrs.get(e.pointerId); ptrs.set(e.pointerId,p);
+  if(ptrs.size===2&&pinch){ const [a,b]=[...ptrs.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+    const f=(pinch.z*d/pinch.d)/view.z; if(Math.abs(f-1)>.01){ dragged=true; zoomAt(f,mx,my); } return; }
+  if(view.z>1.01&&ptrs.size===1){ if(Math.hypot(p[0]-start[0],p[1]-start[1])>4) dragged=true; if(dragged){ view.x-=(p[0]-prev[0])/view.z; view.y-=(p[1]-prev[1])/view.z; clampView(); draw(); } } });
+const endPtr=e=>{ ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; setTimeout(()=>{ if(!ptrs.size) dragged=false; },0); };
+svg.addEventListener("pointerup",endPtr); svg.addEventListener("pointercancel",endPtr);
+svg.addEventListener("wheel",e=>{ if(!(e.ctrlKey||view.z>1.01)) return; e.preventDefault(); const [x,y]=toSvg(e); zoomAt(e.deltaY<0?1.15:1/1.15,x,y); },{passive:false});
+svg.addEventListener("dblclick",e=>{ const [x,y]=toSvg(e); zoomAt(2,x,y); });
+
+// ---------- $/sqft vs size scatter
+function chart(){
+  const cs=document.getElementById("ppsf"), tip=document.getElementById("tip");
+  const CW=400, CH=250, m={l:44,r:12,t:12,b:34};
+  cs.setAttribute("viewBox",`0 0 ${CW} ${CH}`); cs.innerHTML="";
+  const C={fg:css("--fg"),muted:css("--muted"),line:css("--line"),sold:css("--sold"),hi:css("--hi"),sub:css("--subject"),panel:css("--panel")};
+  const pts=D.filter(o=>o.k==="sold").map(o=>({o,x:o.sf,y:o.p/o.sf}));
+  const x0=800,x1=2200,y0=250,y1=600;
+  const X=v=>m.l+(v-x0)/(x1-x0)*(CW-m.l-m.r), Y=v=>CH-m.b-(v-y0)/(y1-y0)*(CH-m.t-m.b);
+  const e=(t,a)=>el(t,a,cs);
+  for(let v=300;v<=600;v+=100){ e("line",{x1:m.l,x2:CW-m.r,y1:Y(v),y2:Y(v),stroke:C.line,"stroke-width":1}); const t=e("text",{x:m.l-6,y:Y(v)+3.5,"text-anchor":"end","font-size":10,fill:C.muted}); t.textContent="$"+v; }
+  for(let v=1000;v<=2200;v+=200){ const t=e("text",{x:X(v),y:CH-m.b+15,"text-anchor":"middle","font-size":10,fill:C.muted}); t.textContent=(v/1000).toFixed(1)+"k"; }
+  const xl=e("text",{x:(m.l+CW-m.r)/2,y:CH-4,"text-anchor":"middle","font-size":10,fill:C.muted}); xl.textContent="Home size (sqft)";
+  const yl=e("text",{x:10,y:(m.t+CH-m.b)/2,"text-anchor":"middle","font-size":10,fill:C.muted,transform:`rotate(-90 10 ${(m.t+CH-m.b)/2})`}); yl.textContent="$ per sqft";
+  e("line",{x1:m.l,x2:CW-m.r,y1:Y(382),y2:Y(382),stroke:C.sub,"stroke-width":1.5,"stroke-dasharray":"5 4"});
+  const show=(o,x,y)=>{ const r=cs.getBoundingClientRect(), pr=cs.parentElement.getBoundingClientRect();
+    tip.textContent=`${o.a} · ${fmt(o.p)} · ${o.sf.toLocaleString()} sf · $${Math.round(o.p/o.sf)}/sf`;
+    tip.style.left=(r.left-pr.left+x*r.width/CW)+"px"; tip.style.top=(r.top-pr.top+y*r.height/CH)+"px"; tip.hidden=false; };
+  pts.sort((a,b)=>(a.o.best||0)-(b.o.best||0)).forEach(({o,x,y})=>{
+    const cx=X(x), cy=Y(y);
+    const g=e("g",{tabindex:0,role:"button","aria-label":`${o.a}, ${fmt(o.p)}, ${o.sf} sqft, $${Math.round(y)} per sqft`,style:"cursor:pointer"});
+    el("circle",{cx,cy,r:14,fill:"transparent"},g);
+    el("circle",{cx,cy,r:o.best?6.5:5,fill:o.best?C.hi:C.sold,stroke:C.panel,"stroke-width":2},g);
+    g.addEventListener("pointerenter",()=>show(o,cx,cy)); g.addEventListener("pointerleave",()=>tip.hidden=true);
+    g.addEventListener("focus",()=>show(o,cx,cy)); g.addEventListener("blur",()=>tip.hidden=true);
+    g.addEventListener("click",()=>{ show(o,cx,cy); select(o.a,false); });
+    if(o.best){ const lft=cx>CW-70; let nm=o.a.replace(/^\d+ /,""); const sh=nm.replace(/ (Way|Ave|Rd|Ln|Dr|St)$/,""); if(sh.length>2) nm=sh; const t=el("text",lft?{x:cx,"text-anchor":"middle",y:cy-10}:{x:cx+9,"text-anchor":"start",y:cy+3.5},g); t.setAttribute("font-size",9.5); t.setAttribute("font-weight",600); t.setAttribute("fill",C.fg); t.textContent=nm; }
+  });
+  // subject
+  const sx=X(1870), sy=Y(382);
+  e("rect",{x:sx-6.5,y:sy-6.5,width:13,height:13,rx:2,fill:C.sub,stroke:C.panel,"stroke-width":2,transform:`rotate(45 ${sx} ${sy})`});
+  const st=e("text",{x:sx,y:sy+20,"text-anchor":"middle","font-size":10,"font-weight":700,fill:C.fg}); st.textContent="This home $382";
+}
+syncChips(); list(); draw(); chart();
+const redraw=()=>{draw();chart();};
+try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",redraw); new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
+</script>
+<script>
+window.XCFG={pub:true,link:"https://iblameericrealtor.github.io/new-homes/open-house/",months:6.5,stl:"97%",stlLabel:"Sale-to-list",
+ dropSrc:"Asking-price changes from public listing history, checked Dec 15, 2026.",
+ drops:{
+  "68570 J St":[["Nov 20",725250,"list","Listed"],["Dec 3",715100,"cut"]],
+  "37767 Porter Dr":[["Sep 3",699000,"list"],["Sep 30",650000,"cut"],["Dec 5",595000,"cut"]],
+  "38700 Paradise Way":[["Sep 5",993600,"list"],["Later",899999,"cut"],["Dec 4",840000,"cut"]],
+  "38211 Vista Dr":[["Oct 17",689900,"list"],["Nov 23",654900,"cut"]],
+  "39080 Bel Air Dr":[["Oct 5",729000,"list"],["Later",695000,"cut"]],
+  "37369 Bankside Dr":[["Aug 2025",875000,"list"],["2026",765000,"cut"],["Nov 29",775000,"up"]]},
+ more:[["sec-budget","What else does this buy?","Budget slider"],["sec-pulse","Market Pulse","Supply, days, cuts"],["sec-drops","Price drops","Timelines"],["sec-chart","$/sqft chart","Size vs price"],["sec-saved","Saved homes","Your shortlist"],["sec-costs","Desert costs","Power, water, pool"],["sec-str","Short-term rentals","City rules"],["sec-drive","Drive times","Airport, I-10, hospital"],["sec-hazard","Hazard maps","Flood, wind, noise"],["sec-social","Follow Eric","Instagram, TikTok, YouTube"]]};
+(()=>{
+  const $=id=>document.getElementById(id);
+  const C=window.XCFG||{};
+  const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+  const kk=n=>n>=1e6?"$"+(n/1e6).toFixed(2).replace(/0$/,"")+"M":"$"+Math.round(n/1000)+"K";
+  const go=id=>{const t=$(id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};
+  const showOnMap=a=>{ if(typeof select!=="function") return; if(sel!==a) select(a,false); go("sec-map"); };
+  // ---- budget slider
+  const r=$("bud-r");
+  function applyBudget(){
+    const v=window.BUDGET;
+    $("bud-v").textContent=v?"Up to "+money(v):"Any price";
+    $("bud-clr").hidden=!v;
+    const fit=v?D.filter(o=>o.p<=v):D;
+    const act=fit.filter(o=>o.k==="active").length, pen=fit.filter(o=>o.k==="pending").length, sld=fit.filter(o=>o.k==="sold").length;
+    $("bud-c").textContent=v?`${act} for sale · ${pen} pending · ${sld} sold`:"Slide to your budget";
+    if(r) r.style.setProperty("--pct",((+r.value-r.min)/(r.max-r.min)*100)+"%");
+    document.querySelectorAll(".row").forEach(rw=>{const it=rw.querySelector(".item");const o=it&&D.find(x=>x.a===it.dataset.a);rw.classList.toggle("over",!!(v&&o&&o.p>v));});
+    if(typeof draw==="function") draw();
+  }
+  if(r){
+    r.addEventListener("input",()=>{
+      window.BUDGET=+r.value>=+r.max?null:+r.value;
+      if(window.BUDGET&&(filters.top||filters.size)){ filters.top=false; filters.size=null; filters.sold=filters.active=filters.pending=true; syncChips(); }
+      if(window.BUDGET&&sel){ const o=D.find(x=>x.a===sel); if(o&&o.p>window.BUDGET){ sel=null; showPop(); } }
+      applyBudget();
+    });
+    $("bud-clr").addEventListener("click",()=>{ r.value=r.max; window.BUDGET=null; applyBudget(); });
+  }
+  // ---- market pulse
+  const med=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length?(b.length%2?b[m]:(b[m-1]+b[m])/2):0;};
+  if($("pul-g")){
+    const act=D.filter(o=>o.k==="active"), pen=D.filter(o=>o.k==="pending"), sold=D.filter(o=>o.k==="sold");
+    const doms=act.map(o=>DOMS[o.a]).filter(v=>typeof v==="number");
+    const cuts=Object.keys(C.drops||{}).filter(a=>a!==S.a&&D.find(o=>o.a===a&&o.k==="active")&&(C.drops[a][C.drops[a].length-1][2]==="cut")).length;
+    const perMo=sold.length/(C.months||6.5), mos=perMo?act.length/perMo:0;
+    const cells=[["For sale",act.length],["Pending",pen.length],["Sold since Jun",sold.length],["Median days on market",Math.round(med(doms))],[C.stlLabel||"Sale-to-list",C.stl||"97%"],["Price cuts",cuts+" of "+act.length]];
+    const keys=["act","pen","sold","dom","stl","cut"];
+    $("pul-g").innerHTML=cells.map((c,i)=>`<button type="button" class="pc" data-px="${keys[i]}"><span class="k">${c[0]}</span><span class="v">${c[1]}</span></button>`).join("");
+    const byDist=a=>a.slice().sort((x,y)=>miles(x)-miles(y));
+    const rowsOf=a=>(typeof homeRows==="function"?homeRows(byDist(a)):"");
+    const domRows=a=>'<div class="hl">'+a.filter(o=>typeof DOMS[o.a]==="number").sort((x,y)=>DOMS[y.a]-DOMS[x.a]).map(o=>`<button type="button" class="hr" data-home="${o.a}"><span>${o.a}<span class="d mut" style="display:block">${money(o.p)} asking</span></span><b>${DOMS[o.a]} days</b></button>`).join("")+'</div>';
+    const cutList=Object.keys(C.drops||{}).filter(a=>a!==S.a&&D.find(o=>o.a===a&&o.k==="active")&&C.drops[a][C.drops[a].length-1][2]==="cut").map(a=>D.find(o=>o.a===a));
+    const ex={
+      act:()=>openX("For sale now",`<div class="big">${act.length} homes</div><p>Single-family homes listed for sale within about a mile of this one. More homes for sale means more choice for buyers and more competition for sellers.</p>${rowsOf(act)}<p class="mut">Tap a home to see it on the map.</p>`),
+      pen:()=>openX("Pending",`<div class="big">${pen.length} homes</div><p>These homes have an accepted offer and are waiting to close. They show what buyers are choosing right now, but the final price isn't public until they close.</p>${rowsOf(pen)}`),
+      sold:()=>openX("Sold since June",`<div class="big">${sold.length} sales</div><p>Homes nearby that closed from June 1 to December 15, 2026, about ${perMo.toFixed(1)} sales a month. Sales are what appraisers and lenders lean on most.</p>${rowsOf(sold)}`),
+      dom:()=>openX("Median days on market",`<div class="big">${Math.round(med(doms))} days</div><p>Half the homes for sale nearby have been listed longer than this, half shorter. Homes that sit much longer than the median are often the ones with room to negotiate.</p>${domRows(act)}`),
+      stl:()=>{ if(typeof XP!=="undefined"&&XP.stl) XP.stl(); },
+      cut:()=>openX("Price cuts",`<div class="big">${cuts} of ${act.length}</div><p>Homes for sale nearby whose latest price change was a cut. More cuts usually means sellers started too high and buyers have more leverage.</p>${rowsOf(cutList)}<button type="button" class="go" data-go="#sec-drops">See the price drop timelines</button>`)
+    };
+    $("pul-g").querySelectorAll("[data-px]").forEach(b=>b.addEventListener("click",()=>ex[b.dataset.px]()));
+    $("pul-r").insertAdjacentHTML("afterend",'<p class="src2" style="margin:-2px 0 0">Tap any number above for an explanation.</p>');
+    const mood=mos<4?"a seller's market":mos<=6?"a balanced market":"a market that leans toward buyers";
+    $("pul-r").innerHTML=`<b>About ${mos.toFixed(1)} months of supply</b>, which is ${mood} (under 4 months favors sellers, over 6 favors buyers). ${cuts} of ${act.length} homes for sale have cut their price, and homes are taking a median of ${Math.round(med(doms))} days to sell.`;
+  }
+  // ---- price drop timelines
+  if($("drop-l")&&C.drops){
+    const rows=Object.entries(C.drops).map(([a,st])=>{
+      const first=st[0][1], last=st[st.length-1][1], ch=last-first;
+      const isSub=a===S.a;
+      const lbl=ch<0?"−"+kk(-ch)+" ("+Math.round(-ch/first*100)+"%)":ch>0?"+"+kk(ch):"";
+      return `<div class="tlh"><div class="th"><button type="button" data-home="${a}">${a}${isSub?" (this home)":""}</button><span>${lbl}</span></div><ol>${st.map(s=>`<li class="tl-${s[2]}"><span>${s[0]} · ${s[3]||({list:"Listed",cut:"Price cut",up:"Price raised",off:"Came off market"})[s[2]]}</span><span class="w">${money(s[1])}</span></li>`).join("")}</ol></div>`;
+    });
+    $("drop-l").innerHTML=rows.join("");
+    $("drop-s").textContent=C.dropSrc||"";
+    $("drop-l").querySelectorAll("[data-home]").forEach(b=>b.addEventListener("click",()=>showOnMap(b.dataset.home)));
+  }
+  // ---- drive times
+  if($("drv")){
+    const O=encodeURIComponent(S.a+", Cathedral City, CA 92234");
+    const T=[["El Paseo, Palm Desert","8 mi","18 min","El Paseo, Palm Desert, CA"],["Palm Springs Airport (PSP)","6.5 mi","15 min","Palm Springs International Airport"],["I-10 at Date Palm Dr","6 mi","11 min","I-10 and Date Palm Dr, Cathedral City, CA"],["Eisenhower Health (hospital), Rancho Mirage","5 mi","11 min","Eisenhower Health, 39000 Bob Hope Dr, Rancho Mirage, CA"],["Desert Regional Medical Center, Palm Springs","7.5 mi","17 min","Desert Regional Medical Center, Palm Springs, CA"]];
+    $("drv").innerHTML=T.map(t=>`<span>${t[0]}</span><span class="w">about ${t[2]}</span><a href="https://www.google.com/maps/dir/?api=1&origin=${O}&destination=${encodeURIComponent(t[3])}" target="_blank" rel="noopener">Go ↗</a>`).join("");
+  }
+  // ---- saved homes (public only)
+  const KEY="cm-saved-"+S.a.replace(/\W+/g,"-");
+  let saved=[];
+  const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return saved;}},set(v){saved=v;try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}}};
+  saved=store.get();
+  const isSaved=a=>saved.includes(a);
+  function toggleSave(a){ store.set(isSaved(a)?saved.filter(x=>x!==a):saved.concat(a)); renderSaved(); }
+  function stat(o){ return o.k==="sold"?"sold "+o.d:o.k==="pending"?"pending":"for sale"; }
+  function renderSaved(){
+    document.querySelectorAll(".star[data-a]").forEach(b=>{const on=isSaved(b.dataset.a);b.setAttribute("aria-pressed",on);b.innerHTML=(on?"★":"☆")+"<span>"+(on?"Saved":"Save")+"</span>";});
+    const ps=document.querySelector(".pop .pstar"); if(ps) ps.textContent=isSaved(ps.dataset.a)?"★ Saved":"☆ Save";
+    if(!$("sav-l")) return;
+    const hs=saved.map(a=>D.find(o=>o.a===a)).filter(Boolean);
+    $("sav-sub").textContent=hs.length?hs.length+(hs.length===1?" home":" homes")+" saved on this phone.":"Tap ☆ Save on any home to build a shortlist, then text it to someone.";
+    $("sav-l").innerHTML=hs.map(o=>`<div class="si"><span><b>${o.a}</b> · ${money(o.p)} · ${stat(o)}</span><button type="button" aria-label="Remove ${o.a}" data-rm="${o.a}">×</button></div>`).join("");
+    $("sav-l").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>toggleSave(b.dataset.rm)));
+    const body="Homes I like near "+S.a+", Cathedral City:\n"+hs.map(o=>"• "+o.a+" – "+money(o.p)+" ("+stat(o)+")").join("\n")+"\n\nSee them on the map: "+(C.link||"");
+    const t=$("sav-t"), e=$("sav-e");
+    t.href="sms:?&body="+encodeURIComponent(body); e.href="sms:+17607663369?&body="+encodeURIComponent("Hi Eric, I saw your CompMap for "+S.a+". These are the homes I like:\n"+hs.map(o=>"• "+o.a+" – "+money(o.p)).join("\n")+"\nCan we talk about them?");
+    [t,e].forEach(x=>x.setAttribute("aria-disabled",hs.length?"false":"true"));
+  }
+  if(C.pub){
+    const addStars=()=>{ document.querySelectorAll(".row").forEach(rw=>{ const it=rw.querySelector(".item"), lk=rw.querySelector(".lk"); if(!it||!lk||lk.querySelector(".star")) return;
+      const b=document.createElement("button"); b.type="button"; b.className="star"; b.dataset.a=it.dataset.a; b.setAttribute("aria-label","Save "+it.dataset.a); b.addEventListener("click",()=>toggleSave(b.dataset.a)); lk.insertBefore(b,lk.firstChild); }); renderSaved(); };
+    if(typeof list==="function"){ const L=list; list=function(){ L.apply(this,arguments); addStars(); applyBudget(); }; }
+    addStars();
+  }
+  // popup hooks: save button + price history line
+  if(typeof showPop==="function"){
+    const SP=showPop;
+    showPop=function(){ SP.apply(this,arguments); const pop=$("pop"); if(!pop||pop.hidden||!sel) return;
+      const st=C.drops&&C.drops[sel];
+      if(st&&st.length>1){ const d=document.createElement("div"); d.className="pm"; d.innerHTML="<b>Price history:</b> "+st.map(s=>kk(s[1])+" ("+s[0]+")").join(" → "); const pl=pop.querySelector(".pl"); pop.insertBefore(d,pl); }
+      if(C.pub&&sel!==S.a){ const pl=pop.querySelector(".pl"); if(pl){ const b=document.createElement("button"); b.type="button"; b.className="pstar"; b.dataset.a=sel; b.textContent=isSaved(sel)?"★ Saved":"☆ Save"; b.addEventListener("click",()=>toggleSave(b.dataset.a)); pl.appendChild(b);} }
+    };
+  }
+  // ---- more sheet
+  const md=$("mored");
+  if(md){
+    const items=(C.more||[]).filter(m=>$(m[0]));
+    $("morg").innerHTML=items.map(m=>`<button type="button" data-to="${m[0]}">${m[1]}<small>${m[2]||""}</small></button>`).join("");
+    $("morg").querySelectorAll("[data-to]").forEach(b=>b.addEventListener("click",()=>{ md.close(); go(b.dataset.to); }));
+    $("morex").addEventListener("click",()=>md.close());
+    md.addEventListener("click",e=>{if(e.target===md)md.close();});
+    document.querySelectorAll("[data-more]").forEach(b=>b.addEventListener("click",()=>md.showModal()));
+  }
+  renderSaved(); applyBudget();
+})();
+</script>
+<script>
+(()=>{
+  const $=id=>document.getElementById(id);
+  // section folds
+  const SECS=[["list-sold"],["list-pending"],["list-active"]];
+  const heads={};
+  SECS.forEach(([id])=>{
+    const box=$(id); if(!box) return; const h=box.previousElementSibling; if(!h||h.tagName!=="H2") return;
+    const label=h.textContent.trim();
+    h.style.margin="4px 0 0";
+    h.innerHTML=`<button type="button" class="lhb" aria-expanded="false" aria-controls="${id}">${label}<span class="cnt"></span><span class="chev"></span></button>`;
+    box.classList.add("folded");
+    const b=h.querySelector(".lhb"); heads[id]=b;
+    b.addEventListener("click",()=>setOpen(id,box.classList.contains("folded")));
+  });
+  function setOpen(id,on){ const box=$(id),b=heads[id]; if(!box||!b) return; box.classList.toggle("folded",!on); b.setAttribute("aria-expanded",on); }
+  function counts(){ SECS.forEach(([id])=>{ const b=heads[id],box=$(id); if(!b||!box) return; const n=box.querySelectorAll(".row").length; b.querySelector(".cnt").textContent=n+(n===1?" home":" homes"); }); }
+  if(typeof list==="function"){ const L=list; list=function(){ L.apply(this,arguments); counts(); }; }
+  counts();
+  // Comps button opens the Sold list
+  document.querySelectorAll('[data-go="sec-comps"]').forEach(b=>b.addEventListener("click",()=>setOpen("list-sold",true)));
+})();
+</script>
+
+
+
+
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});}</script>
+</body></html>
