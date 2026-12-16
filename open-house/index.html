@@ -76,6 +76,18 @@ html.fs-lock .qnav{display:none}
 .mapbox.fs .fsbar .legend{flex-direction:column;overflow:visible}
 .mapbox.fs .fsbar .legend .lrow.r2{display:none}
 .mapbox.fs .fsbar .legend .lrow.r1 .chip{padding:5px 4px;font-size:.76rem}
+
+/* CHIPS-V3 fill the rows: content-sized columns (still fixed, nothing reflows on tap) */
+.legend .lrow.r1{grid-template-columns:auto auto auto auto}
+@media (max-width:379px){.legend .t5x{display:none}.legend .lrow.r1{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:359px){.legend .lrow.r1{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend .lrow.r2{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center}
+.legend .r2 .chip[data-z]{justify-content:center;width:100%;min-width:0;padding:4px 6px;font-size:.76rem;white-space:nowrap}
+.legend .r2 .chip[data-z] small{font-weight:600;font-size:.68rem;opacity:.8;margin-left:-1px}
+.legend .r2 .chip[data-z] .sw{flex:none}
+.legend .r2 .chip[data-z][aria-pressed="true"] small{opacity:.9}
+@media (max-width:379px){.legend .r2 .szlab{display:none}.legend .lrow.r2{grid-template-columns:1fr 1fr}}
+.mapbox.fs .fsbar .legend .t5x{display:none}
 </style>
 <title>Eric's Latest Open House CompMap</title>
 <meta name="description" content="Comps, prices and a payment calculator for Eric Cuahuizo's latest open house.">
@@ -375,15 +387,14 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
 
   <div class="legend" role="group" aria-label="Show on map">
     <div class="lrow r1">
-      <button class="chip" id="f-top" aria-pressed="true" data-k="top"><span class="sw top"></span>Top 5</button>
+      <button class="chip" id="f-top" aria-pressed="true" data-k="top"><span class="sw top"></span><span>Top 5<span class="t5x"> comps</span></span></button>
       <button class="chip" id="f-sold" aria-pressed="true" data-k="sold"><span class="sw sold"></span>Sold</button>
       <button class="chip" id="f-active" aria-pressed="true" data-k="active"><span class="sw active"></span>Asking</button>
       <button class="chip" id="f-pending" aria-pressed="true" data-k="pending"><span class="sw pending"></span>Pending</button>
     </div>
     <div class="lrow r2"><span class="szlab">Better fit:</span>
-      <button class="chip" id="f-smaller" aria-pressed="false" data-z="smaller"><span class="sw smaller"></span>Smaller</button>
-      <button class="chip" id="f-bigger" aria-pressed="false" data-z="bigger"><span class="sw bigger"></span>Bigger</button>
-      <span class="szk"><i style="border-color:var(--small)"></i>Under 1,683 sf · <i style="border-color:var(--big)"></i>Over 2,057 sf</span></div>
+      <button class="chip" id="f-smaller" aria-pressed="false" data-z="smaller"><span class="sw smaller"></span>Smaller<small>&lt;1,683 sf</small></button>
+      <button class="chip" id="f-bigger" aria-pressed="false" data-z="bigger"><span class="sw bigger"></span>Bigger<small>&gt;2,057 sf</small></button></div>
   </div>
 
     <section class="xcard bud" id="sec-budget" aria-labelledby="budh">
