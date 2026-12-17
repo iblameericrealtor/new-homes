@@ -655,7 +655,7 @@ let reCalc=null;function show(i,quiet){sel=i;listMode=false;const d=D[i];const p
  ${PRO?`<div class="notes"><label style="display:block;font-weight:600;font-size:15px">My notes (rep cell, visits, follow-ups)<textarea id="nt">${esc(rec.note||'')}</textarea></label>
  <div style="font-weight:600;font-size:15px;margin-top:10px">Clients registered here</div><ul id="cl" class="cl"></ul>
  <form id="addc" class="addc"><input id="cn" placeholder="Client name" aria-label="Client name" autocomplete="off"><input id="cd" type="date" aria-label="Date registered" value="${new Date().toISOString().slice(0,10)}"><button class="btn">Add</button></form>
- <div class="sub" id="sy" style="font-size:13px;margin-top:6px">${DOCS?'Synced across your devices':'Saved in this browser (sync starts when you are signed in)'}</div></div>`:`<div class="cta"><b>Want to tour ${esc(short(d.n))}?</b> I'll register you with the builder before your first visit, which protects your representation at no cost to you.<br><div class="tx"><a class="btn pri" id="txe" href="#">Text Eric</a>${BOOK?`<a class="btn bkb" href="${BOOK}" target="_blank" rel="noopener"><span aria-hidden="true">📞</span>Book a call<span aria-hidden="true">🚀</span></a>`:''}<a class="btn" href="tel:${PHONE}">Call</a><button class="btn" id="txc" type="button">Copy message</button><a class="btn" href="${BLINQ}" target="_blank" rel="noopener">Contact card</a></div><div class="sub txp" id="txp"></div></div>`}
+ <div class="sub" id="sy" style="font-size:13px;margin-top:6px">${DOCS?'Synced across your devices':'Saved in this browser (sync starts when you are signed in)'}</div></div>`:`<div class="cta"><b>Want to tour ${esc(short(d.n))}?</b> I'll register you with the builder before your first visit, which protects your representation at no cost to you.<br><div class="tx"><a class="btn pri" id="txe" href="#">Text Eric</a>${BOOK?`<a class="btn bkb" href="${BOOK}" target="_blank" rel="noopener"><span aria-hidden="true">📞</span>Book a call<span aria-hidden="true">🚀</span></a>`:''}<a class="btn" href="tel:${PHONE}">Call</a><button class="btn" id="txc" type="button">Copy message</button><a class="btn" href="${BLINQ}" target="_blank" rel="noopener">Business card</a></div><div class="sub txp" id="txp"></div></div>`}
  ${living(d)}
  <div class="src">${ES()?'Datos al':'Data as of'} ${esc(fdt(d['Data as of']))}. <button class="lnkb" type="button" data-srcgo>${ES()?'Fuentes':'Sources'}</button></div>`;
  if(PRO){wireContact(d);
@@ -755,12 +755,12 @@ const openClus=c=>animTo(Math.min(Math.max(zoom*2.5,5.5),ZMAX),+c.dataset.x,+c.d
 map.addEventListener('click',e=>{const c=e.target.closest('.clus');if(!c)return;if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>6)return;openClus(c)});
 map.addEventListener('keydown',e=>{const c=e.target.closest('.clus');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openClus(c)}});
 const pts=new Map();let drag=null,pinch=null,lastTap=null,vel=null,glide=0;
-map.addEventListener('pointerdown',e=>{stopAnim();cancelAnimationFrame(glide);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+map.addEventListener('pointerdown',e=>{if(pts.size===0)map.dataset.g='';stopAnim();cancelAnimationFrame(glide);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pts.size===2){const[a,c]=[...pts.values()];const mx=(a.x+c.x)/2,my=(a.y+c.y)/2;pinch={d:Math.hypot(a.x-c.x,a.y-c.y),z:zoom,t:performance.now(),p:toVB(mx,my)};drag=null;try{map.setPointerCapture(e.pointerId)}catch(x){}}
  else drag={x:e.clientX,y:e.clientY,cx,cy,id:e.pointerId,moved:false,t:performance.now()};vel={x:e.clientX,y:e.clientY,t:performance.now(),vx:0,vy:0}});
 map.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&pts.size===2){const[a,c]=[...pts.values()];const mx=(a.x+c.x)/2,my=(a.y+c.y)/2;const dd=Math.hypot(a.x-c.x,a.y-c.y);if(!pinch.moved&&Math.abs(dd-pinch.d)<8&&Math.hypot(mx-(pinch.mx??mx),my-(pinch.my??my))<8){pinch.mx??=mx;pinch.my??=my;return}stopAnim();zoom=clampZ(pinch.z*dd/pinch.d);const r=MR(),sc=(VW/zoom)/r.width;cx=pinch.p[0]+(VW/zoom)/2-(mx-r.left)*sc;cy=pinch.p[1]+(VW/zoom*asp())/2-(my-r.top)*sc;fvb();pinch.moved=true;return}
- if(!drag)return;if(e.pointerType==='touch'&&pts.size===1&&!mb.classList.contains('fs')&&innerWidth<=900){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>=6){drag=null;pageTouch=true}return}
+ if(!drag)return;if(!drag.moved&&e.pointerType==='touch'&&pts.size===1&&!mb.classList.contains('fs')&&innerWidth<=900){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<6)return;const g=map.dataset.g||NCBG(dx,dy);map.dataset.g=g;if(g==='page'){drag=null;pageTouch=true;return}}
  if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;try{map.setPointerCapture(e.pointerId)}catch(x){}map.classList.add('dragging');tt.hidden=true}
  const now=performance.now(),dt=Math.max(1,now-vel.t);vel.vx=.8*(e.clientX-vel.x)/dt+.2*vel.vx;vel.vy=.8*(e.clientY-vel.y)/dt+.2*vel.vy;vel.x=e.clientX;vel.y=e.clientY;vel.t=now;
  const r=MR(),sc=(VW/zoom)/r.width;cx=drag.cx-(e.clientX-drag.x)*sc;cy=drag.cy-(e.clientY-drag.y)*sc;fvb()});
@@ -788,6 +788,8 @@ let miniUser=false;function drawMini(){const m=$('#mini');if(!m)return;const on=
  m.innerHTML=`<div style="min-width:0"><b>${esc(d.n)}</b><div class="sub" style="margin:0;font-size:13px">${esc(d.Builder)} · ${esc(d.City)}${d.price?' · from '+PRC(d.price):''}${d.inc?' · <span style="color:var(--p1)">incentive</span>':d.promo?' · '+(ES()?'promoción':'promo'):''} ${cdBadge(d)}</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn pri" id="mini-go">Details</button><button class="btn" id="mini-x" aria-label="Close">✕</button></div>`;
  $('#mini-x').onclick=()=>{miniUser=false;m.hidden=true};
  $('#mini-go').onclick=()=>{setFS(false);$('#panel').scrollIntoView({behavior:'smooth',block:'start'})}}
+/* phones (Dec 17, Eric): one finger pans the map when zoomed in, or on a sideways drag; an up/down drag at the starting zoom scrolls the page */
+window.NCBG=(dx,dy)=>zoom>cvz()*1.15||Math.abs(dx)>Math.abs(dy)?'map':'page';
 view(33.78,-116.34,cvz());show(D.findIndex(d=>d.n==='Del Webb Explore Palm Desert'),1);
 if(innerWidth>900&&!/[#?&]c=/.test(location.hash+'&'+location.search)){showList();drawOverlay()}
 {const m=(location.hash+'&'+location.search).match(/[#?&]c=([a-z0-9-]+)/);const k=m?D.findIndex(d=>slugOf(d)===m[1]):-1;if(k>=0){show(k);focusOn(D[k])}}
@@ -806,7 +808,7 @@ if(innerWidth>900&&!/[#?&]c=/.test(location.hash+'&'+location.search)){showList(
 'Estimate only, 30-year fixed. Rate is an example: type today\'s rate or the builder\'s incentive rate. Mortgage insurance is estimated at 0.5% of the loan a year when you put down less than 20%. Excludes lot premiums and upgrades.':'Solo un estimado, tasa fija a 30 años. La tasa es un ejemplo: escribe la tasa de hoy o la del incentivo del constructor. El seguro hipotecario se estima en 0.5% del préstamo al año si das menos del 20% de enganche. No incluye primas de lote ni mejoras.',
 'From':'Desde','Size':'Tamaño','Included':'Incluye','Move-ins':'Listas para mudarse','Type':'Tipo','HOA':'HOA','Tax':'Impuesto','Lot':'Lote','Lot size':'Lote',
 'I\'ll register you with the builder before your first visit, which protects your representation at no cost to you.':'Te registro con el constructor antes de tu primera visita, lo que protege tu representación sin costo para ti.',
-'Call':'Llamar','Copy message':'Copiar mensaje','Contact card':'Tarjeta de contacto',
+'Call':'Llamar','Copy message':'Copiar mensaje','Contact card':'Tarjeta de contacto','Business card':'Tarjeta de presentación',
 'Find your fit':'Encuentra tu casa ideal','Enter your budget and what you need. Tap a result to see it on the map.':'Escribe tu presupuesto y lo que necesitas. Toca un resultado para verlo en el mapa.',
 'Max budget':'Presupuesto máximo','Bedrooms':'Recámaras','Any':'Cualquiera','55+ community':'Comunidad 55+','Either':'Cualquiera','55+ only':'Solo 55+','All ages only':'Solo todas las edades',
 'Area':'Zona','Anywhere':'Cualquier lugar','Coachella Valley only':'Solo Coachella Valley','Copy my list':'Copiar mi lista','Text my list to Eric':'Envíale mi lista a Eric','Copied':'Copiado',
@@ -870,15 +872,14 @@ if(!PRO){const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
   const g=n=>{const dt=Math.max(0,n-lt);lt=n;SE().scrollTop-=v*dt;v*=Math.pow(.995,dt);if(Math.abs(v)>.03)gl=requestAnimationFrame(g)};gl=requestAnimationFrame(g)};
  box.addEventListener('touchend',end);box.addEventListener('touchcancel',()=>{t=null});
  addEventListener('touchstart',e=>{if(!card(e))cancelAnimationFrame(gl)},{passive:true})})();
-/* ---- phones: one finger on the map (not full screen) scrolls the page with a glide; two fingers move and zoom the map; a sideways swipe shows a hint (Dec 17) ---- */
-(()=>{const box=document.getElementById('mb'),mp=document.getElementById('map');if(!box||!mp)return;const SE=()=>document.scrollingElement||document.documentElement;let t=null,gl=0,ht=0;
+/* ---- phones: an up/down one-finger drag on the map at the starting zoom scrolls the page with a glide; sideways drags, zoomed-in drags, two fingers and full screen move the map (NCBG decides) ---- */
+(()=>{const box=document.getElementById('mb'),mp=document.getElementById('map');if(!box||!mp)return;const SE=()=>document.scrollingElement||document.documentElement;let t=null,gl=0;
  const off=()=>box.classList.contains('fs')||innerWidth>900;
- const hint=()=>{let h=document.getElementById('mhint');if(!h){h=document.createElement('div');h.id='mhint';h.className='mhint';box.appendChild(h)}h.textContent=ES()?'Usa dos dedos para mover el mapa, o toca ⤢ para pantalla completa':'Use two fingers to move the map, or tap ⤢ for full screen';h.classList.add('on');clearTimeout(ht);ht=setTimeout(()=>h.classList.remove('on'),1800)};
- mp.addEventListener('touchstart',e=>{cancelAnimationFrame(gl);if(off()||e.touches.length!==1){t=null;return}const p=e.touches[0];t={x:p.clientX,y:p.clientY,ly:p.clientY,lt:performance.now(),v:0,on:false,hz:false}},{passive:true});
+ mp.addEventListener('touchstart',e=>{cancelAnimationFrame(gl);if(e.touches.length===1)mp.dataset.g='';if(off()||e.touches.length!==1){t=null;return}const p=e.touches[0];t={x:p.clientX,y:p.clientY,ly:p.clientY,lt:performance.now(),v:0,on:false}},{passive:true});
  mp.addEventListener('touchmove',e=>{if(!t)return;if(e.touches.length!==1){t=null;return}const p=e.touches[0],dx=p.clientX-t.x,dy=p.clientY-t.y;
-  if(!t.on){if(Math.hypot(dx,dy)<6)return;t.on=true;if(Math.abs(dx)>Math.abs(dy)*1.5){t.hz=true;hint()}}
-  e.preventDefault();if(t.hz)return;const now=performance.now(),st=p.clientY-t.ly,dt=Math.max(1,now-t.lt);SE().scrollTop-=st;t.v=.8*(st/dt)+.2*t.v;t.ly=p.clientY;t.lt=now},{passive:false});
- mp.addEventListener('touchend',()=>{if(!t)return;const on=t.on&&!t.hz;let v=t.v,lt=performance.now();const fresh=lt-t.lt<80;t=null;if(!on||!fresh||Math.abs(v)<.15)return;
+  if(!t.on){if(Math.hypot(dx,dy)<6)return;const g=mp.dataset.g||(window.NCBG?NCBG(dx,dy):'page');mp.dataset.g=g;if(g==='map'){t=null;return}t.on=true}
+  e.preventDefault();const now=performance.now(),st=p.clientY-t.ly,dt=Math.max(1,now-t.lt);SE().scrollTop-=st;t.v=.8*(st/dt)+.2*t.v;t.ly=p.clientY;t.lt=now},{passive:false});
+ mp.addEventListener('touchend',()=>{if(!t)return;const on=t.on;let v=t.v,lt=performance.now();const fresh=lt-t.lt<80;t=null;if(!on||!fresh||Math.abs(v)<.15)return;
   const g=n=>{const dt=Math.max(0,n-lt);lt=n;SE().scrollTop-=v*dt;v*=Math.pow(.995,dt);if(Math.abs(v)>.03)gl=requestAnimationFrame(g)};gl=requestAnimationFrame(g)});
  mp.addEventListener('touchcancel',()=>{t=null});addEventListener('touchstart',e=>{if(!mp.contains(e.target))cancelAnimationFrame(gl)},{passive:true})})();
 /* ---- Find your fit results: the pinned header and the footnote are scroll handles for the page (iPhone), Dec 17 ---- */
