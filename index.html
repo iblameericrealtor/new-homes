@@ -198,7 +198,7 @@ html.nofs-scroll,html.nofs-scroll body{overflow:hidden}
 .mf input,.mf select{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
 .mbtns{display:flex;flex-wrap:wrap;gap:8px}
 .remind{font-size:14px;padding:10px 12px;border-radius:10px;border:1px dashed var(--p1)}
-#mres{max-height:520px;overflow:auto;--rt:color-mix(in srgb,var(--p2) 14%,var(--panel));background:var(--rt);border:1px solid color-mix(in srgb,var(--p2) 40%,var(--line));border-top:5px solid var(--p2);border-radius:14px;padding:0 10px 10px;overscroll-behavior:contain}#mres:empty{display:none}#mres>p:first-child{position:sticky;top:0;z-index:1;background:var(--rt);margin:0 -10px 8px!important;padding:10px 12px;font-weight:600;color:var(--ink);border-bottom:1px solid color-mix(in srgb,var(--p2) 30%,var(--line))}#mres .row{box-shadow:0 1px 2px rgb(0 0 0/.06)}
+#mres{max-height:520px;overflow:auto;--rt:color-mix(in srgb,var(--p2) 14%,var(--panel));background:var(--rt);border:1px solid color-mix(in srgb,var(--p2) 40%,var(--line));border-top:5px solid var(--p2);border-radius:14px;padding:0 10px 10px}#mres:empty{display:none}#mres>p:first-child{position:sticky;top:0;z-index:1;background:var(--rt);margin:0 -10px 8px!important;padding:10px 12px;font-weight:600;color:var(--ink);border-bottom:1px solid color-mix(in srgb,var(--p2) 30%,var(--line))}#mres>p:first-child,#mres .mxn{touch-action:none;cursor:ns-resize}#mres>p:first-child::after,#mres .mxn::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--p2) 55%,transparent);margin:8px auto 0}#mres .mxn::before{margin:0 auto 8px}#mres .row{box-shadow:0 1px 2px rgb(0 0 0/.06)}
 .i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:5px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--p2);font:700 12px Manrope,sans-serif;cursor:pointer;vertical-align:1px;padding:0}
 .i[aria-expanded=true]{background:var(--p2);color:#fff;border-color:var(--p2)}
 .tipbox{grid-column:1/-1;margin:2px 0 6px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--p2) 12%,var(--panel));font-size:14px;line-height:1.5;color:var(--ink)}
@@ -863,5 +863,16 @@ if(!PRO){const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
   const g=n=>{const dt=Math.max(0,n-lt);lt=n;SE().scrollTop-=v*dt;v*=Math.pow(.995,dt);if(Math.abs(v)>.03)gl=requestAnimationFrame(g)};gl=requestAnimationFrame(g)};
  box.addEventListener('touchend',end);box.addEventListener('touchcancel',()=>{t=null});
  addEventListener('touchstart',e=>{if(!card(e))cancelAnimationFrame(gl)},{passive:true})})();
+/* ---- Find your fit results: the pinned header and the footnote are scroll handles for the page (iPhone), Dec 17 ---- */
+(()=>{const box=document.getElementById('mres');if(!box)return;const SE=()=>document.scrollingElement||document.documentElement;let t=null,gl=0;
+ const hd=e=>e.target.closest&&e.target.closest('#mres>p:first-child,#mres .mxn,#mres>.empty');
+ box.addEventListener('touchstart',e=>{const c=hd(e);if(!c||e.touches.length!==1){t=null;return}cancelAnimationFrame(gl);const p=e.touches[0];t={x:p.clientX,y:p.clientY,ly:p.clientY,lt:performance.now(),v:0,on:false}},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!t||e.touches.length!==1)return;const p=e.touches[0],dx=p.clientX-t.x,dy=p.clientY-t.y;
+  if(!t.on){if(Math.abs(dy)<6||Math.abs(dy)<Math.abs(dx))return;t.on=true}
+  e.preventDefault();e.stopPropagation();const now=performance.now(),st=p.clientY-t.ly,dt=Math.max(1,now-t.lt);SE().scrollTop-=st;t.v=.8*(st/dt)+.2*t.v;t.ly=p.clientY;t.lt=now},{passive:false});
+ const end=()=>{if(!t)return;const on=t.on;let v=t.v,lt=performance.now();const fresh=lt-t.lt<80;t=null;if(!on||!fresh||Math.abs(v)<.15)return;
+  const g=n=>{const dt=Math.max(0,n-lt);lt=n;SE().scrollTop-=v*dt;v*=Math.pow(.995,dt);if(Math.abs(v)>.03)gl=requestAnimationFrame(g)};gl=requestAnimationFrame(g)};
+ box.addEventListener('touchend',end);box.addEventListener('touchcancel',()=>{t=null});
+ addEventListener('touchstart',e=>{if(!hd(e))cancelAnimationFrame(gl)},{passive:true})})();
 
 </script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>
