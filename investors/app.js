@@ -147,7 +147,7 @@ function paint(){
   // area labels
   ctx.textAlign="center"; ctx.textBaseline="middle";
   if(s>=0.03){ ctx.font=`italic 600 ${Math.min(12,9+s*6)}px Inter,system-ui,sans-serif`;
-    LBL.forEach(l=>{ const [x,y]=toS(l.x,l.y); if(x<30||x>W-30||y<12||y>Ht-12) return; ctx.fillStyle=l.k===4?"#4f87a8":l.k===2?"#8a7420":l.k===3?"#9a5b52":"#5d8a4a"; ctx.globalAlpha=.85; ctx.fillText(l.n,x,y); ctx.globalAlpha=1; }); }
+    const LR=[]; LBL.forEach(l=>{ const [x,y]=toS(l.x,l.y); if(x<30||x>W-30||y<12||y>Ht-12) return; const lw=ctx.measureText(l.n).width, al=ctx.textAlign, lx=al==="center"?x-lw/2:al==="right"?x-lw:x, r={x:lx-3,y:y-11,w:lw+6,h:15}; if(LR.some(q=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y)) return; LR.push(r); ctx.fillStyle=l.k===4?"#4f87a8":l.k===2?"#8a7420":l.k===3?"#9a5b52":"#5d8a4a"; ctx.globalAlpha=.85; ctx.fillText(l.n,x,y); ctx.globalAlpha=1; }); }
   // street labels: longest on-screen piece per name
   const best={};
   roadsV.forEach(r=>{ if(!r.n) return; if(r.k>=2&&s<0.09) return; if(r.k<=1&&s<0.012) return;
@@ -173,6 +173,10 @@ function paint(){
 const NS="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
 let sel=null;
+function toast(m){ let t=document.getElementById("toast"); if(!t){ t=document.createElement("div"); t.id="toast"; t.setAttribute("role","status"); t.style.cssText="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d2420;color:#fff;padding:10px 14px;border-radius:10px;font-size:.88rem;z-index:99;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)"; document.body.appendChild(t); } t.textContent=m; t.hidden=false; clearTimeout(t._t); t._t=setTimeout(()=>t.hidden=true,2200); }
+function privHTML(h){ const P=window.PRIV&&window.PRIV[h.id]; if(!P) return "";
+  const row=(k,v)=>v?`<div><b>${k}:</b> ${esc(v)}</div>`:"";
+  return `<div class="privbox"><div class="pvh">Private, agent only</div>${P.mls?row("MLS #",P.mls):""}${row("Listing agent",P.agent?(P.agent+(P.office?", "+P.office:"")):"")}${P.phone?`<div><b>Agent phone:</b> <a href="tel:${P.phone.replace(/[^0-9]/g,"")}">${esc(P.phone)}</a></div>`:""}${row("Showing",P.show)}${row("Private remarks",P.priv)}${row("Eric's notes",P.note)}<div class="fine">${esc(P.src)}</div></div>`; }
 function drawTags(){
   if(!W) return; ov.innerHTML="";
   const vis=H.filter(pass);
@@ -243,7 +247,13 @@ window.addEventListener("mousemove",e=>{ if(!drag||!drag.mouse) return; const dx
 window.addEventListener("mouseup",()=>{ if(drag&&drag.mouse) drag=null; });
 wrap.addEventListener("wheel",e=>{ if(!(e.ctrlKey||isFS())) return; e.preventDefault(); const r=wrap.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0025)),e.clientX-r.left,e.clientY-r.top); },{passive:false});
 ov.addEventListener("click",()=>{ if(!moved&&sel) select(null); });
-$("zin").onclick=()=>zoomAt(1.6,W/2,Ht/2); $("zout").onclick=()=>zoomAt(1/1.6,W/2,Ht/2);
+$("zin").onclick=()=>{ // zoom toward the homes on screen so "+" never lands on empty desert
+  const h0=sel&&H$(sel); let px=W/2,py=Ht/2;
+  if(h0){ [px,py]=toS(h0.x,h0.y); }
+  else { const on=H.filter(pass).map(h=>toS(h.x,h.y)).filter(([x,y])=>x>0&&x<W&&y>0&&y<Ht);
+    if(on.length){ const near=on.map(p=>[p,Math.hypot(p[0]-W/2,p[1]-Ht/2)]).sort((a,b)=>a[1]-b[1]).slice(0,Math.max(1,Math.ceil(on.length/2))).map(a=>a[0]);
+      px=near.reduce((s,p)=>s+p[0],0)/near.length; py=near.reduce((s,p)=>s+p[1],0)/near.length; } }
+  const [wx,wy]=toW(px,py); view.s=Math.max(MINS,Math.min(MAXS,view.s*1.6)); view.cx=wx; view.cy=wy; draw(); }; $("zout").onclick=()=>zoomAt(1/1.6,W/2,Ht/2);
 $("zreset").onclick=()=>{ select(null); fitTo(H.filter(pass)); };
 function setFS(on){ $("sec-map").classList.toggle("fs",on); document.documentElement.classList.toggle("fs-lock",on); $("zfs").setAttribute("aria-label",on?"Exit full screen":"Full screen map");
   setTimeout(()=>{ const c=[view.cx,view.cy]; resize(); view.cx=c[0]; view.cy=c[1]; draw(); },30); }
@@ -297,6 +307,7 @@ function select(id){ sel=sel===id?null:id; const h=sel?H$(sel):null; const pop=$
    ${factsHTML(h)}
    <div class="why"><b>Why it's a deal:</b> ${esc(h.why)}</div>
    ${flipBoxes(h)}
+   ${privHTML(h)}
    <div class="btns"><a class="btn z" href="${zillow(h)}" target="_blank" rel="noopener">Zillow</a><a class="btn g" href="${gmap(h)}" target="_blank" rel="noopener">Google Maps</a>
    ${isActive(h)?`<a class="btn show" href="${showSms(h)}">Request a showing</a>`:""}
    <button type="button" class="btn ghost" data-goto="${h.id}">Full analysis ↓</button><button type="button" class="btn ghost" data-calc="${h.id}">Run in calculator</button></div>`;
@@ -341,13 +352,14 @@ function renderList(){ const v=H.filter(pass).sort((a,b)=>(b.sc.v??-1)-(a.sc.v??
      <div class="brk"><span>Cash you need to close and carry</span><span><b>${fmt(h.f.cash)}</b></span><span>Return on cash</span><span>${pct(h.f.roi)}</span><span>70% rule max offer</span><span>${fmt(h.mao)}</span></div>
      <div><b style="font-size:.86rem">ARV comps</b> <span class="fine">(top 3 in bold set the ARV)</span>${compsTable(h)}</div>`:""}
      <div><b style="font-size:.86rem">If you hold it as a rental</b>${rentHTML(h,false)}</div>
+     ${privHTML(h)}
      <div><b style="font-size:.86rem">Risks to check</b><ul class="risks">${(h.risks||[]).map(r=>`<li>${esc(r)}</li>`).join("")}<li>Flood zone, permits and septic or sewer on every home.</li></ul></div>
      </div></details>
    <div class="btns"><a class="btn z" href="${zillow(h)}" target="_blank" rel="noopener">Zillow</a><a class="btn g" href="${gmap(h)}" target="_blank" rel="noopener">Google Maps</a>
    ${isActive(h)?`<a class="btn show" href="${showSms(h)}">Request a showing</a>`:""}</div>
    <div class="row2" style="justify-content:space-between;align-items:center"><label class="cmpck"><input type="checkbox" data-cmp="${h.id}" ${cmpSet.has(h.id)?"checked":""}>Compare</label><button type="button" class="btn ghost" data-calc="${h.id}">Run in calculator</button></div>
    </article>`).join("")||'<p class="fine">No homes match these filters. Tap a selected chip again to show everything.</p>';
-  $("dlist").querySelectorAll("[data-cmp]").forEach(c=>c.addEventListener("change",()=>{ if(c.checked){ if(cmpSet.size>=3){ c.checked=false; alert("Compare up to 3 homes at a time."); return; } cmpSet.add(c.dataset.cmp);} else cmpSet.delete(c.dataset.cmp); cmpBar(); })); }
+  $("dlist").querySelectorAll("[data-cmp]").forEach(c=>c.addEventListener("change",()=>{ if(c.checked){ if(cmpSet.size>=3){ c.checked=false; toast("Compare up to 3 homes at a time. Uncheck one first."); return; } cmpSet.add(c.dataset.cmp);} else cmpSet.delete(c.dataset.cmp); cmpBar(); })); }
 function cmpBar(){ const b=$("cmpbar"); b.hidden=cmpSet.size<2; b.textContent=`Compare ${cmpSet.size} homes`; }
 $("cmpbar").onclick=()=>{ const L=[...cmpSet].map(H$);
   const rows=[["Price",h=>h.p,fmt,"min"],["Type",h=>typeName(h)],["Area",h=>AREA[h.area]],["Beds / baths",h=>`${h.bd} / ${h.ba}`],["Sqft",h=>h.sf,v=>v.toLocaleString(),"max"],["List $/sqft",h=>h.psf,v=>"$"+v,"min"],["Lot",h=>h.lot,v=>v>=43560?(v/43560).toFixed(2)+" ac":v.toLocaleString()+" sf","max"],["Year built",h=>h.yr,v=>v,"max"],["Pool",h=>h.pool],["Garage",h=>h.gar],["Days on market",h=>h.dom,v=>v,"max"],["HOA",h=>h.hoa,v=>v?fmt(v)+"/mo":"None","min"],["Condition",h=>h.cond],
