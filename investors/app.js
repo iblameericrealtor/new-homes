@@ -1,0 +1,416 @@
+/* Fixer & Flip Opportunities · Eric's Investor CompMap (investors/) */
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const H=window.HOMES, MD=window.MAPDATA;
+const PH="+17607663369";
+const fmt=n=>(n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-US");
+const k$=n=>{const a=Math.abs(n),s=n<0?"-":"";return a>=1e6?s+"$"+(a/1e6).toFixed(2).replace(/0$/,"")+"M":s+"$"+Math.round(a/1000)+"K";};
+const pct=(n,d=0)=>(isFinite(n)?n.toFixed(d):"0")+"%";
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isFinite(n)?n:0;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TYPE={reo:"Bank-owned",ss:"Short sale",prob:"Probate / court sale",fix:"Fixer",pend:"Pending"};
+const TCOL={reo:"var(--reo)",ss:"var(--ss)",prob:"var(--prob)",fix:"var(--fix)",pend:"var(--pend)"};
+const TCOLHEX={reo:"#0f7a64",ss:"#2463c7",prob:"#7a45b8",fix:"#b4540b",pend:"#6b7280"};
+const TBG={reo:"#e4f3ee",ss:"#e6eefb",prob:"#f1e9fb",fix:"#fdeedd",pend:"#eef0f2"};
+const AREA={cv:"Coachella Valley",yv:"Yucca Valley",jt:"Joshua Tree"};
+const typeName=h=>h.id==="pimlico"?"Court-ordered sale":TYPE[h.t];
+const isActive=h=>h.t!=="pend";
+// ---------- assumptions (editable in calculator, saved on device)
+const DEF={rate:10.9,pts:2,ltc:90,rfin:100,arvcap:70,fees:1500,months:6,tax:1.1,util:400,bc:1.5,sc:7,rl:30,rm:55,rh:85};
+const A=Object.assign({},DEF);
+try{const s=JSON.parse(localStorage.getItem("ff-assume")||"null");if(s)Object.assign(A,s);}catch(e){}
+const save=()=>{try{localStorage.setItem("ff-assume",JSON.stringify(A));}catch(e){}};
+const RL={light:"Light",medium:"Medium",heavy:"Heavy"};
+const RR={light:"$25–40",medium:"$45–65",heavy:"$75–100"};
+const FMR=[1692,1777,2201,2912,3514];
+// ---------- per-home math
+function arvOf(h){ if(!h.comps||!h.comps.length) return null;
+  const ps=h.comps.map(c=>c[1]/c[3]).sort((a,b)=>b-a).slice(0,3);
+  return Math.round(ps.reduce((a,b)=>a+b,0)/ps.length*h.sf/1000)*1000; }
+function rehabOf(h){ return Math.round(h.sf*A[{light:"rl",medium:"rm",heavy:"rh"}[h.rehab]]/1000)*1000; }
+function flip(o){ // o: price, rehab, arv, months, hoa, mr
+  const price=o.price, rehab=o.rehab, arv=o.arv, m=Math.max(1,o.months);
+  let lp=price*A.ltc/100, lr=rehab*A.rfin/100;
+  const cap=arv*A.arvcap/100; let capped=false;
+  if(lp+lr>cap){ capped=true; const k=cap/(lp+lr||1); lp*=k; lr*=k; }
+  const loan=lp+lr;
+  const pts=loan*A.pts/100, fees=A.fees;
+  const intP=lp*A.rate/100/12*m, intR=lr*A.rate/100/12*m*0.5;
+  const interest=intP+intR;
+  const buyC=price*A.bc/100, sellC=arv*A.sc/100;
+  const hold=(price*A.tax/100/12+A.util+(o.hoa||0)+(o.mr||0)/12)*m;
+  const down=price-lp, rehabCash=rehab-lr;
+  const cash=down+rehabCash+pts+fees+buyC+hold+interest;
+  const spread=arv-price-rehab;
+  const profit=spread-buyC-sellC-pts-fees-interest-hold;
+  return {price,rehab,arv,m,lp,lr,loan,cap,capped,pts,fees,intP,intR,interest,buyC,sellC,hold,down,rehabCash,cash,spread,profit,roi:cash>0?profit/cash*100:0,ann:cash>0?profit/cash*100*12/m:0};
+}
+function calcHome(h){ const arv=arvOf(h), rehab=rehabOf(h);
+  h.arv=arv; h.rcost=rehab; h.psf=Math.round(h.p/h.sf);
+  if(arv){ h.f=flip({price:h.p,rehab,arv,months:A.months,hoa:h.hoa,mr:0}); h.mao=Math.round((arv*0.7-rehab)/1000)*1000; h.arvpsf=Math.round(arv/h.sf); }
+  else { h.f=null; h.mao=null; h.arvpsf=null; }
+  h.sc=score(h); }
+function score(h){ const pts=[];
+  if(h.t==="pend") return {v:null,pts:[["Pending: shown for reference only",0]],why:"Pending. Shown so you can see what is selling."};
+  if(!h.f){ pts.push(["No resale comps for a flip (land or cabin play)",-1]); }
+  else { const m=h.f.profit/h.arv*100;
+    const p=m>=20?4:m>=15?3:m>=10?2:m>=5?1:m>=0?0:m>=-10?-2:-3;
+    pts.push([`Profit after hard money is ${pct(m)} of resale value`,p]); }
+  if(h.dom>=120) pts.push([`${h.dom} days on market (seller may take less)`,1]);
+  else if(h.op>h.p) pts.push([`Price already cut ${k$(h.op-h.p)}`,1]);
+  if(h.dom<=10) pts.push(["Brand new listing (expect competition)",0]);
+  const cx=[]; if(h.t==="ss") cx.push("lender approval"); if(/court|Court/.test((h.risks||[]).join()))cx.push("court approval");
+  if(/[Tt]enant|Occupied/.test((h.risks||[]).join())) cx.push("occupied"); if(/Cash only/.test((h.risks||[]).join())) cx.push("cash only");
+  if(h.hoa>=300) cx.push("high HOA"); if(/Records show|permit/i.test((h.risks||[]).join())) cx.push("permit question");
+  if(cx.length) pts.push([`Complications: ${cx.join(", ")}`,-Math.min(2,cx.length)]);
+  if(h.bd<3) pts.push(["Under 3 bedrooms (smaller resale market)",-1]);
+  let v=5; pts.forEach(p=>v+=p[1]); v=Math.max(1,Math.min(10,v));
+  const top=pts.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
+  return {v,pts,why:top?top[0]:""}; }
+const scoreCol=v=>v==null?"#6b7280":v>=7?"#0f7a64":v>=5?"#b7791f":"#b42318";
+function recalcAll(){ H.forEach(calcHome); }
+recalcAll();
+// ---------- links
+const fullAddr=h=>`${h.a}, ${h.c}, CA ${h.z}`;
+const gmap=h=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(fullAddr(h));
+const zillow=h=>h.zpid?`https://www.zillow.com/homedetails/${h.zpid}_zpid/`:"https://www.zillow.com/homes/"+fullAddr(h).replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"-")+"_rb/";
+const sms=b=>`sms:${PH}?&body=${encodeURIComponent(b)}`;
+const showSms=h=>sms(`Hi Eric, I saw your Fixer & Flip map. I'd like to see ${fullAddr(h)} (asking ${fmt(h.p)}). When can I tour it?`);
+// ---------- filters
+const F={area:null,type:null,price:null};
+const priceBand=p=>p<300000?"lo":p<500000?"mid":"hi";
+const pass=h=>(!F.area||h.area===F.area)&&(!F.type||h.t===F.type||(F.type==="reo"&&h.t==="pend"))&&(!F.price||priceBand(h.p)===F.price);
+document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click",()=>{
+  const f=b.dataset.f,v=b.dataset.v; F[f]=F[f]===v?null:v;
+  document.querySelectorAll(`.chip[data-f="${f}"]`).forEach(x=>x.setAttribute("aria-pressed",String(F[f]===x.dataset.v)));
+  if(f==="area"){ fitTo(H.filter(pass)); } else { const vis=H.filter(pass); if(vis.length) fitTo(vis); }
+  if(sel&&!pass(H.find(h=>h.id===sel))) select(null);
+  refresh(); }));
+function refresh(){ const vis=H.filter(pass);
+  $("fcount").textContent=(F.area||F.type||F.price)?`Showing ${vis.length} of ${H.length} homes. Tap a selected chip again to show everything.`:`Showing all ${H.length} homes.`;
+  drawTags(); renderList(); renderChart(); renderStats(); }
+// ---------- hero summary
+(()=>{const act=H.filter(isActive), ps=act.map(h=>h.p);
+  const n={cv:0,yv:0,jt:0}; act.forEach(h=>n[h.area]++);
+  $("heroSum").textContent=`${act.length} homes · Coachella Valley ${n.cv} · Yucca Valley ${n.yv} · Joshua Tree ${n.jt} · ${k$(Math.min(...ps))} to ${k$(Math.max(...ps))}`;})();
+
+// =================== MAP ===================
+const LAT0=33.95, LON0=-116.37, KX=111320*Math.cos(LAT0*Math.PI/180), KY=110540;
+const wx=lon=>(lon-LON0)*KX, wy=lat=>(LAT0-lat)*KY;
+// decode features into world coords
+function dec(a,start){ const out=new Float32Array((a.length-start)); let x=0,y=0; for(let i=start,j=0;i<a.length;i+=2,j+=2){ x+=a[i]; y+=a[i+1]; out[j]=wx(x/1e5); out[j+1]=wy(y/1e5);} return out; }
+function bb(arr){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(let i=0;i<arr.length;i+=2){const x=arr[i],y=arr[i+1]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;} return [x0,y0,x1,y1]; }
+const ROADS=MD.roads.map(r=>{const c=dec(r,2);return {k:r[0],n:r[1]>=0?MD.names[r[1]]:"",c,b:bb(c)};});
+const POLYS=MD.polys.map(p=>{const rings=p[1].map(r=>dec(r,0));return {k:p[0],rings,b:bb(rings[0])};});
+const LINES=MD.lines.map(l=>{const c=dec(l,1);return {c,b:bb(c)};});
+const LBL=MD.labels.map(l=>({k:l[0],n:l[1],x:wx(l[2]),y:wy(l[3])}));
+H.forEach(h=>{h.x=wx(h.lon);h.y=wy(h.lat);});
+const wrap=$("mapwrap"), cv=$("cv"), ctx=cv.getContext("2d"), ov=$("ov");
+let W=0,Ht=0,DPR=1;
+const view={s:0.01,cx:0,cy:0}; // s = px per meter, center in world meters
+const toS=(x,y)=>[(x-view.cx)*view.s+W/2,(y-view.cy)*view.s+Ht/2];
+const toW=(sx,sy)=>[(sx-W/2)/view.s+view.cx,(sy-Ht/2)/view.s+view.cy];
+const MINS=0.004, MAXS=1.6;
+function resize(){ const r=wrap.getBoundingClientRect(); W=r.width; Ht=r.height; DPR=Math.min(2.5,window.devicePixelRatio||1);
+  cv.width=Math.round(W*DPR); cv.height=Math.round(Ht*DPR); ov.setAttribute("viewBox",`0 0 ${W} ${Ht}`); }
+function fitTo(list,pad){ if(!list.length) list=H; if(!W) resize();
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; list.forEach(h=>{x0=Math.min(x0,h.x);x1=Math.max(x1,h.x);y0=Math.min(y0,h.y);y1=Math.max(y1,h.y);});
+  const p=pad||70; const sx=(W-2*p)/Math.max(400,x1-x0), sy=(Ht-2*p-30)/Math.max(400,y1-y0);
+  view.s=Math.max(MINS,Math.min(0.06,Math.min(sx,sy))); view.cx=(x0+x1)/2; view.cy=(y0+y1)/2+12/view.s; draw(); }
+const CSS=getComputedStyle(document.documentElement);
+const cssv=v=>CSS.getPropertyValue(v).trim();
+const PC=[cssv("--golf"),cssv("--park"),cssv("--school"),cssv("--comm"),cssv("--water")];
+let raf=0; function draw(){ if(!raf) raf=requestAnimationFrame(()=>{raf=0;paint();drawTags();}); }
+function visible(b,m){ const [a,c]=toS(b[0],b[1]),[d,e]=toS(b[2],b[3]); return !(d<-m||a>W+m||e<-m||c>Ht+m); }
+function path(arr){ ctx.beginPath(); for(let i=0;i<arr.length;i+=2){ const x=(arr[i]-view.cx)*view.s+W/2, y=(arr[i+1]-view.cy)*view.s+Ht/2; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} }
+function paint(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle=cssv("--map"); ctx.fillRect(0,0,W,Ht);
+  const s=view.s;
+  // land tints
+  POLYS.forEach(p=>{ if(!visible(p.b,20)) return; if(p.k!==0&&s<0.012) return;
+    ctx.beginPath(); p.rings.forEach(r=>{ for(let i=0;i<r.length;i+=2){ const x=(r[i]-view.cx)*s+W/2,y=(r[i+1]-view.cy)*s+Ht/2; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.closePath(); });
+    ctx.fillStyle=PC[p.k]; ctx.fill("evenodd"); });
+  // washes
+  if(s>0.008){ ctx.strokeStyle=cssv("--washln"); ctx.lineWidth=Math.min(3,1+s*8); ctx.lineCap="round"; ctx.lineJoin="round";
+    LINES.forEach(l=>{ if(!visible(l.b,10)) return; path(l.c); ctx.stroke(); }); }
+  // roads: casing then fill
+  const showLocal=s>=0.022, showTrack=s>=0.06;
+  const wid=k=>{ const z=Math.min(1,Math.max(0,(s-0.004)/0.1)); return [[3.2+z*5],[2.2+z*4],[1.2+z*3.4],[0.8+z*3],[0.6+z*1.6]][k][0]; };
+  const roadsV=ROADS.filter(r=>(r.k<=1||(r.k<=3&&showLocal)||(r.k===4&&showTrack))&&visible(r.b,10));
+  for(let pass2=0;pass2<2;pass2++){ for(let k=4;k>=0;k--){ const w=wid(k); if(k>=2&&!showLocal) continue;
+      ctx.strokeStyle=pass2===0?(k<=1?cssv("--majorcase"):k===4?"#e7dcc6":cssv("--casing")):(k===0?cssv("--hwy"):k===1?cssv("--major"):k===4?"#f7f1e4":cssv("--street"));
+      ctx.lineWidth=pass2===0?w+1.6:w; if(k===4&&pass2===1) ctx.setLineDash([4,3]); else ctx.setLineDash([]);
+      roadsV.forEach(r=>{ if(r.k!==k) return; path(r.c); ctx.stroke(); }); } }
+  ctx.setLineDash([]);
+  // area labels
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  if(s>=0.03){ ctx.font=`italic 600 ${Math.min(12,9+s*6)}px Inter,system-ui,sans-serif`;
+    LBL.forEach(l=>{ const [x,y]=toS(l.x,l.y); if(x<30||x>W-30||y<12||y>Ht-12) return; ctx.fillStyle=l.k===4?"#4f87a8":l.k===2?"#8a7420":l.k===3?"#9a5b52":"#5d8a4a"; ctx.globalAlpha=.85; ctx.fillText(l.n,x,y); ctx.globalAlpha=1; }); }
+  // street labels: longest on-screen piece per name
+  const best={};
+  roadsV.forEach(r=>{ if(!r.n) return; if(r.k>=2&&s<0.09) return; if(r.k<=1&&s<0.012) return;
+    for(let i=2;i<r.c.length;i+=2){ const [ax,ay]=toS(r.c[i-2],r.c[i-1]),[bx,by]=toS(r.c[i],r.c[i+1]); const L=Math.hypot(bx-ax,by-ay);
+      if(ax<0||bx<0||ax>W||bx>W||ay<0||by<0||ay>Ht||by>Ht) continue; if(!best[r.n]||L>best[r.n].L) best[r.n]={ax,ay,bx,by,L,k:r.k}; } });
+  ctx.fillStyle=cssv("--stext");
+  const used=[];
+  Object.entries(best).sort((a,b)=>a[1].k-b[1].k||b[1].L-a[1].L).forEach(([n,g])=>{ const fs=g.k<=1?10.5:9.5; ctx.font=`600 ${fs}px Inter,system-ui,sans-serif`; const tw=ctx.measureText(n).width; if(g.L<tw+8) return;
+    const mx=(g.ax+g.bx)/2,my=(g.ay+g.by)/2; if(used.some(u=>Math.hypot(u[0]-mx,u[1]-my)<60)) return; used.push([mx,my]);
+    let ang=Math.atan2(g.by-g.ay,g.bx-g.ax); if(ang>Math.PI/2)ang-=Math.PI; if(ang<-Math.PI/2)ang+=Math.PI;
+    ctx.save(); ctx.translate(mx,my); ctx.rotate(ang); ctx.lineWidth=3; ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.strokeText(n,0,0); ctx.fillText(n,0,0); ctx.restore(); });
+  // town names at regional zoom
+  if(s<0.03){ ctx.font="800 12px Archivo,Arial,sans-serif"; ctx.fillStyle="rgba(47,111,107,.75)";
+    [["Palm Springs",-116.535,33.83],["Cathedral City",-116.465,33.80],["Desert Hot Springs",-116.50,33.97],["Palm Desert",-116.375,33.735],["Indio",-116.215,33.72],["La Quinta",-116.31,33.66],["Coachella",-116.175,33.68],["Yucca Valley",-116.43,34.13],["Joshua Tree",-116.315,34.135],["Thousand Palms",-116.39,33.825]].forEach(([n,lo,la])=>{ const [x,y]=toS(wx(lo),wy(la)); if(x>20&&x<W-20&&y>10&&y<Ht-10) ctx.fillText(n,x,y); }); }
+  // scale bar
+  const mpx=1/s; let mi=[0.1,0.25,0.5,1,2,5,10].find(m=>m*1609.34/mpx>60)||10; const bw=mi*1609.34*s;
+  ctx.strokeStyle="#5f6b64"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(12,Ht-14); ctx.lineTo(12+bw,Ht-14); ctx.moveTo(12,Ht-18); ctx.lineTo(12,Ht-10); ctx.moveTo(12+bw,Ht-18); ctx.lineTo(12+bw,Ht-10); ctx.stroke();
+  ctx.fillStyle="#5f6b64"; ctx.font="600 10px Inter,system-ui,sans-serif"; ctx.textAlign="left"; ctx.fillText((mi<1?mi+" mi":mi+(mi===1?" mile":" miles")),12,Ht-24);
+  // north arrow
+  ctx.save(); ctx.translate(W-24,24); ctx.fillStyle="#5f6b64"; ctx.beginPath(); ctx.moveTo(0,-12); ctx.lineTo(6,6); ctx.lineTo(0,2); ctx.lineTo(-6,6); ctx.closePath(); ctx.fill(); ctx.textAlign="center"; ctx.font="700 10px Inter,sans-serif"; ctx.fillText("N",0,17); ctx.restore();
+}
+// ---------- tags (SVG overlay): full tag -> price pill -> dot, never overlapping
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+let sel=null;
+function drawTags(){
+  if(!W) return; ov.innerHTML="";
+  const vis=H.filter(pass);
+  const items=vis.map(h=>{const [x,y]=toS(h.x,h.y);return {h,x,y};}).filter(o=>o.x>-20&&o.x<W+20&&o.y>-20&&o.y<Ht+20);
+  const pri=o=>o.h.id===sel?-100:o.h.t==="pend"?50:-(o.h.sc.v||0);
+  items.sort((a,b)=>pri(a)-pri(b));
+  const placed=[];
+  const zc=document.querySelector(".zoomctl").getBoundingClientRect(), wr=wrap.getBoundingClientRect();
+  placed.push({x:zc.left-wr.left-4,y:zc.top-wr.top-4,w:zc.width+8,h:zc.height+8});
+  placed.push({x:W-44,y:4,w:40,h:40}); placed.push({x:4,y:Ht-38,w:120,h:34});
+  const pop=$("pop"); if(!pop.hidden){ const pr=pop.getBoundingClientRect(); placed.push({x:pr.left-wr.left,y:pr.top-wr.top,w:pr.width,h:pr.height}); }
+  const dots=items.map(o=>[o.x,o.y]);
+  const clash=(r,self)=>r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>Ht-2||placed.some(q=>r.x<q.x+q.w+3&&r.x+r.w+3>q.x&&r.y<q.y+q.h+3&&r.y+r.h+3>q.y)||dots.some(([x,y],i)=>i!==self&&x>r.x-6&&x<r.x+r.w+6&&y>r.y-6&&y<r.y+r.h+6);
+  const D16=[]; for(let i=0;i<16;i++){const t=-Math.PI/2+i*Math.PI/8;D16.push([Math.cos(t),Math.sin(t)]);}
+  const spot=(x,y,w,h,steps,self,pad=0)=>{ for(const d of steps) for(const [ux,uy] of D16){ const r={x:x+ux*(d+w/2)-w/2,y:y+uy*(d+h/2)-h/2,w,h}; if(!clash({x:r.x,y:r.y-pad,w:r.w+pad,h:r.h+pad},self)) return r; } return null; };
+  const gL=el("g",{},ov), gD=el("g",{},ov), gT=el("g",{},ov);
+  let nShort=0,nDot=0;
+  items.forEach((o,i)=>{ const h=o.h, on=h.id===sel, col=TCOLHEX[h.t], bg=TBG[h.t];
+    const l1=k$(h.p), l2=`${h.sf.toLocaleString()} sf · $${h.psf}/sf`;
+    const w=Math.max(l1.length*8.2,l2.length*5.6)+16, hh=34;
+    const bp=h.sc.v!=null?10:0; let r=spot(o.x,o.y,w,hh,[12,22,34,48,64],i,bp), compact=false;
+    if(!r&&on) r=spot(o.x,o.y,w,hh,[80,100,130],i,bp);
+    if(!r){ const cw=l1.length*7.4+14; r=spot(o.x,o.y,cw,22,[9,16,26,38],i); compact=!!r; }
+    if(r){ placed.push(compact?r:{x:r.x,y:r.y-bp,w:r.w+bp,h:r.h+bp}); if(compact) nShort++;
+      const bx=Math.max(r.x,Math.min(o.x,r.x+r.w)), by=Math.max(r.y,Math.min(o.y,r.y+r.h));
+      el("line",{x1:o.x,y1:o.y,x2:bx,y2:by,stroke:col,"stroke-width":1.3,opacity:.85},gL);
+      const g=el("g",{class:"tag",tabindex:0,role:"button","aria-label":`${h.a}, ${fmt(h.p)}, ${typeName(h)}`},gT);
+      const filled=on||h.t!=="pend";
+      el("rect",{x:r.x,y:r.y,width:r.w,height:r.h,rx:compact?r.h/2:6,fill:on?col:(h.t==="pend"?bg:"#fff"),stroke:on?"#f2b33d":col,"stroke-width":on?3:2,"stroke-dasharray":h.t==="pend"&&!on?"4 3":"",filter:""},g);
+      if(!compact&&!on) el("rect",{x:r.x,y:r.y,width:5,height:r.h,rx:2,fill:col},g);
+      const tc=on?"#fff":col;
+      if(compact){ const t=el("text",{x:r.x+r.w/2,y:r.y+r.h/2+4.3,"text-anchor":"middle","font-size":12,"font-weight":800,fill:tc},g); t.textContent=l1; }
+      else { const t=el("text",{x:r.x+r.w/2+2,y:r.y+15,"text-anchor":"middle","font-size":13.5,"font-weight":800,fill:on?"#fff":"#1d2420","font-family":"Archivo,Arial,sans-serif"},g); t.textContent=l1;
+        const t2=el("text",{x:r.x+r.w/2+2,y:r.y+28,"text-anchor":"middle","font-size":10,"font-weight":600,fill:tc},g); t2.textContent=l2; }
+      if(h.sc.v!=null&&!compact){ const sx=r.x+r.w, sy=r.y; el("circle",{cx:sx,cy:sy,r:9,fill:scoreCol(h.sc.v),stroke:"#fff","stroke-width":1.5},g); const st=el("text",{x:sx,y:sy+3.6,"text-anchor":"middle","font-size":10,"font-weight":800,fill:"#fff"},g); st.textContent=h.sc.v; }
+      g.addEventListener("click",e=>{e.stopPropagation();select(h.id);});
+      g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(h.id);}});
+    } else nDot++;
+    el("circle",{cx:o.x,cy:o.y,r:on?8:r?5:6.5,fill:h.t==="pend"?"#fff":col,stroke:on?"#f2b33d":h.t==="pend"?col:"#fff","stroke-width":on?3:2},gD);
+    const hit=el("circle",{cx:o.x,cy:o.y,r:14,fill:"transparent"},gD); hit.style.cursor="pointer"; hit.addEventListener("click",e=>{e.stopPropagation();select(h.id);});
+  });
+  $("mhint").textContent=nDot?`Crowded here, so some tags show just the price and ${nDot} ${nDot===1?"home is a dot":"homes are dots"}. Zoom in or tap a dot.`:nShort?"Crowded here, so some tags show just the price. Zoom in for sqft and $/sqft.":"Tap any tag or dot for details. The circle on each tag is its Deal Score.";
+}
+// ---------- gestures: one finger scrolls the page, two fingers move the map
+let drag=null, moved=false;
+function zoomAt(f,sx,sy){ const [x,y]=toW(sx,sy); view.s=Math.max(MINS,Math.min(MAXS,view.s*f)); const [x2,y2]=toW(sx,sy); view.cx+=x-x2; view.cy+=y-y2; draw(); }
+const isFS=()=>$("sec-map").classList.contains("fs");
+wrap.addEventListener("touchstart",e=>{ moved=false;
+  if(e.touches.length===2||(isFS()&&e.touches.length===1)){ e.preventDefault(); startTouch(e); }
+  else if(e.touches.length===1){ nudgeT=setTimeout(()=>{},0); touch1={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}; } },{passive:false});
+let touch1=null,nudgeT=0;
+function startTouch(e){ const r=wrap.getBoundingClientRect(); const ts=[...e.touches].map(t=>[t.clientX-r.left,t.clientY-r.top]);
+  if(ts.length===2) drag={two:true,d:Math.hypot(ts[0][0]-ts[1][0],ts[0][1]-ts[1][1]),mx:(ts[0][0]+ts[1][0])/2,my:(ts[0][1]+ts[1][1])/2};
+  else drag={two:false,mx:ts[0][0],my:ts[0][1]}; }
+wrap.addEventListener("touchmove",e=>{ const r=wrap.getBoundingClientRect();
+  if(e.touches.length===2||(isFS()&&e.touches.length===1)){ e.preventDefault(); if(!drag||drag.two!==(e.touches.length===2)) startTouch(e);
+    const ts=[...e.touches].map(t=>[t.clientX-r.left,t.clientY-r.top]);
+    if(ts.length===2){ const d=Math.hypot(ts[0][0]-ts[1][0],ts[0][1]-ts[1][1]), mx=(ts[0][0]+ts[1][0])/2, my=(ts[0][1]+ts[1][1])/2;
+      view.cx-=(mx-drag.mx)/view.s; view.cy-=(my-drag.my)/view.s; zoomAt(d/drag.d,mx,my); drag.d=d; drag.mx=mx; drag.my=my; }
+    else { view.cx-=(ts[0][0]-drag.mx)/view.s; view.cy-=(ts[0][1]-drag.my)/view.s; drag.mx=ts[0][0]; drag.my=ts[0][1]; draw(); }
+    moved=true; }
+  else if(e.touches.length===1&&touch1&&!isFS()){ const dx=Math.abs(e.touches[0].clientX-touch1.x), dy=Math.abs(e.touches[0].clientY-touch1.y); if(dx>24&&dx>dy) showNudge(); } },{passive:false});
+wrap.addEventListener("touchend",e=>{ if(e.touches.length===0){ drag=null; touch1=null; } else if(drag) startTouch(e); });
+function showNudge(){ const n=$("mnudge"); n.classList.add("on"); clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove("on"),1600); }
+// mouse: drag to pan, wheel zooms only with ctrl (trackpad pinch) or in full screen
+wrap.addEventListener("mousedown",e=>{ if(e.button) return; drag={mx:e.clientX,my:e.clientY,mouse:true}; moved=false; });
+window.addEventListener("mousemove",e=>{ if(!drag||!drag.mouse) return; const dx=e.clientX-drag.mx, dy=e.clientY-drag.my; if(Math.abs(dx)+Math.abs(dy)>3) moved=true; view.cx-=dx/view.s; view.cy-=dy/view.s; drag.mx=e.clientX; drag.my=e.clientY; draw(); });
+window.addEventListener("mouseup",()=>{ if(drag&&drag.mouse) drag=null; });
+wrap.addEventListener("wheel",e=>{ if(!(e.ctrlKey||isFS())) return; e.preventDefault(); const r=wrap.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0025)),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+ov.addEventListener("click",()=>{ if(!moved&&sel) select(null); });
+$("zin").onclick=()=>zoomAt(1.6,W/2,Ht/2); $("zout").onclick=()=>zoomAt(1/1.6,W/2,Ht/2);
+$("zreset").onclick=()=>{ select(null); fitTo(H.filter(pass)); };
+function setFS(on){ $("sec-map").classList.toggle("fs",on); document.documentElement.classList.toggle("fs-lock",on); $("zfs").setAttribute("aria-label",on?"Exit full screen":"Full screen map");
+  setTimeout(()=>{ const c=[view.cx,view.cy]; resize(); view.cx=c[0]; view.cy=c[1]; draw(); },30); }
+$("zfs").onclick=()=>setFS(!isFS()); $("fsdone").onclick=()=>setFS(false);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&isFS()) setFS(false); });
+window.addEventListener("resize",()=>{ const c=[view.cx,view.cy]; resize(); view.cx=c[0]; view.cy=c[1]; draw(); });
+
+// ---------- explain dialog
+function openX(title,html){ $("xdt").textContent=title; $("xdb").innerHTML=html; const d=$("xd"); if(!d.open) d.showModal(); }
+document.querySelectorAll("dialog").forEach(d=>{ d.addEventListener("click",e=>{ if(e.target===d||e.target.closest("[data-close]")) d.close(); }); });
+const H$=id=>H.find(h=>h.id===id);
+function factsHTML(h){ const f=[["Beds / baths",h.bd!=null?`${h.bd} / ${h.ba}`:""],["Sqft",h.sf?h.sf.toLocaleString():""],["$/sqft","$"+h.psf],["Lot",h.lot?(h.lot>=43560?(h.lot/43560).toFixed(2)+" ac":h.lot.toLocaleString()+" sf"):""],["Year built",h.yr||""],["Pool",h.pool||""],["Garage",h.gar||""],["Days on market",h.dom!=null?h.dom:""],["HOA",h.hoa?fmt(h.hoa)+"/mo":"None"]];
+  return '<div class="facts">'+f.map(([k,v])=>`<div><b>${k}</b>${v===""?'<span class="nv">Blank</span>':esc(v)}</div>`).join("")+"</div>"; }
+function flipBoxes(h){ if(!h.f) return `<p class="fine">No flip numbers: ${h.land?"this is a land and cabin play with no like-for-like sales nearby.":"not enough nearby sales."}</p>`;
+  const f=h.f; return `<div class="flip4">
+   <button type="button" class="fx" data-x="rehab" data-h="${h.id}"><span class="k">Rehab</span><span class="v">${k$(h.rcost)}</span></button>
+   <button type="button" class="fx" data-x="arv" data-h="${h.id}"><span class="k">ARV</span><span class="v">${k$(h.arv)}</span></button>
+   <button type="button" class="fx ${f.spread>=0?"g":"r"}" data-x="spread" data-h="${h.id}"><span class="k">Spread</span><span class="v">${k$(f.spread)}</span></button>
+   <button type="button" class="fx ${f.profit>=0?"g":"r"}" data-x="profit" data-h="${h.id}"><span class="k">Est. profit</span><span class="v">${k$(f.profit)}</span></button></div>`; }
+function scoreBtn(h){ const v=h.sc.v; return `<button type="button" class="score" data-x="score" data-h="${h.id}"><span class="sb" style="background:${scoreCol(v)}">${v==null?"—":v+"/10"}</span><span class="sr">${esc(h.sc.why)} ›</span></button>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-x]"); if(!b) return; e.stopPropagation(); const h=b.dataset.h?H$(b.dataset.h):null; EXPL[b.dataset.x]&&EXPL[b.dataset.x](h); });
+const compsTable=h=>`<table class="mini"><tr><th>Sold nearby</th><th class="r">Price</th><th class="r">Sqft</th><th class="r">$/sf</th><th class="r">Mi</th></tr>${h.comps.map((c,i)=>{const top=topIdx(h).includes(i);return `<tr><td>${esc(c[0])}<br><span class="fine">${new Date(c[2]+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</span></td><td class="r">${k$(c[1])}</td><td class="r">${c[3].toLocaleString()}</td><td class="r">${top?"<b>":""}$${Math.round(c[1]/c[3])}${top?"</b>":""}</td><td class="r">${c[4]}</td></tr>`;}).join("")}</table>`;
+const topIdx=h=>h.comps.map((c,i)=>[c[1]/c[3],i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+const EXPL={
+ arv:h=>{ const t=topIdx(h).map(i=>h.comps[i]); const avg=Math.round(t.reduce((a,c)=>a+c[1]/c[3],0)/t.length);
+  openX("ARV (after-repair value)",`<div class="bigv">${fmt(h.arv)}</div><p><b>What it means:</b> what ${esc(h.a)} could sell for once it's fixed up.</p><p><b>How it's figured:</b> we took the 5 sales closest in size and distance from the last 6 months. The top 3 (in bold) average <b>$${avg}/sqft</b>. $${avg} × ${h.sf.toLocaleString()} sqft = ${fmt(h.arv)}, rounded.</p>${compsTable(h)}<p class="mut">We use the upper end because a finished flip competes with the best homes nearby. Sales are from public records. Check condition with photos before you trust any one comp.</p>`); },
+ rehab:h=>openX("Rehab estimate",`<div class="bigv">${fmt(h.rcost)}</div><p><b>Level: ${RL[h.rehab]}</b> (typical ${RR[h.rehab]}/sqft). We use $${A[{light:"rl",medium:"rm",heavy:"rh"}[h.rehab]]}/sqft × ${h.sf.toLocaleString()} sqft.</p><p><b>Why ${RL[h.rehab].toLowerCase()}:</b> ${esc(h.cond)} Built ${h.yr||"year not verified"}.</p><ul class="risks"><li><b>Light:</b> paint, flooring, fixtures, landscaping.</li><li><b>Medium:</b> kitchen, baths, flooring, some systems.</li><li><b>Heavy:</b> roof, plumbing, electrical, HVAC, layout changes.</li></ul><p class="mut">Walk it with your own bids. You can change the $/sqft for each level in the calculator.</p>`),
+ spread:h=>{const f=h.f;openX("Spread",`<div class="bigv">${fmt(f.spread)}</div><p><b>What it means:</b> the raw room in the deal before any costs.</p><div class="brk"><span>ARV</span><span>${fmt(h.arv)}</span><span>− Purchase (list price)</span><span>${fmt(h.p)}</span><span>− Rehab</span><span>${fmt(h.rcost)}</span><span class="t">Spread</span><span class="t">${fmt(f.spread)}</span></div><p><b>70% rule max offer:</b> ${fmt(h.arv)} × 70% − ${fmt(h.rcost)} = <b>${fmt(h.mao)}</b>. List is ${h.p<=h.mao?k$(h.mao-h.p)+" under":k$(h.p-h.mao)+" over"} that.</p>`);},
+ profit:h=>{const f=h.f;openX("Estimated profit with hard money",`<div class="bigv">${fmt(f.profit)}</div>${brkHTML(f)}<p class="mut">Buying at list with the calculator's loan terms (${A.rate}% interest, ${A.pts} points, ${A.months} months). Change them in the calculator and every home updates.</p><button type="button" class="btn" data-calc="${h.id}">Open in the calculator</button>`);},
+ score:h=>{const s=h.sc;openX("Deal Score",`<div class="bigv" style="color:${scoreCol(s.v)}">${s.v==null?"Not scored":s.v+"/10"}</div><p>Starts at 5, then:</p><table class="mini">${s.pts.map(p=>`<tr><td>${esc(p[0])}</td><td class="r"><b>${p[1]>0?"+":""}${p[1]}</b></td></tr>`).join("")}<tr><th>Score (1 to 10)</th><th class="r">${s.v==null?"—":s.v}</th></tr></table><p class="mut">Profit margin points: 20%+ of ARV adds 4, 15% adds 3, 10% adds 2, 5% adds 1, a loss takes off 2 or 3. It changes when you change the loan terms or rehab costs.</p>`);},
+ rent:h=>{const r=FMR[Math.min(4,h.bd)];openX("Rent if you hold it",`<div class="bigv">${fmt(r)}/mo</div><p><b>Source:</b> HUD FY2026 Fair Market Rent, Riverside–San Bernardino–Ontario metro, ${h.bd||0}-bedroom. That is roughly what a housing voucher can cover. Open-market rents in the High Desert often run lower, so check local rentals.</p>${rentHTML(h,true)}`);},
+ dom:h=>openX("Days on market",`<div class="bigv">${h.dom} days</div><p>From the public listing page as of ${window.ASOF}. ${h.dom>=120?"A long run usually means the seller is more flexible on price.":h.dom<=10?"Brand new, so expect other offers.":""}</p>`),
+};
+function brkHTML(f){ return `<div class="brk"><span>ARV (resale)</span><span>${fmt(f.arv)}</span><span>− Purchase</span><span>${fmt(f.price)}</span><span>− Rehab</span><span>${fmt(f.rehab)}</span><span>− Buying closing (${A.bc}%)</span><span>${fmt(f.buyC)}</span><span>− Points (${A.pts}% of ${k$(f.loan)} loan)</span><span>${fmt(f.pts)}</span><span>− Lender fees</span><span>${fmt(f.fees)}</span><span>− Interest, ${f.m} mo (rehab draws average half out)</span><span>${fmt(f.interest)}</span><span>− Taxes, insurance, utilities, HOA</span><span>${fmt(f.hold)}</span><span>− Selling costs (${A.sc}%)</span><span>${fmt(f.sellC)}</span><span class="t">Est. profit</span><span class="t">${fmt(f.profit)}</span></div>`; }
+function rentHTML(h,full){ const rent=FMR[Math.min(4,h.bd)], tax=h.p*A.tax/100/12, ins=125, maint=rent*0.08, vac=rent*0.05, mgmt=rent*0.08, hoa=h.hoa||0;
+  const noi=(rent-ins-maint-vac-mgmt-hoa)*12-h.p*A.tax/100; const cap=noi/h.p*100;
+  const cash=h.p*0.25+h.p*0.03; const loan=h.p*0.75, r=7.0/100/12, pi=loan*r/(1-Math.pow(1+r,-360)); const cf=noi/12-pi; const coc=cf*12/cash*100;
+  const boxes=`<div class="rent3"><button type="button" class="fx" data-x="rent" data-h="${h.id}"><span class="k">Rent (HUD)</span><span class="v">${k$(rent)}/mo</span></button><div class="fx" style="cursor:default"><span class="k">Cap rate</span><span class="v">${pct(cap,1)}</span></div><div class="fx ${cf>=0?"g":"r"}" style="cursor:default"><span class="k">Cash flow</span><span class="v">${fmt(cf)}/mo</span></div></div>`;
+  if(!full) return boxes;
+  return `<div class="brk"><span>Rent</span><span>${fmt(rent)}</span><span>− Vacancy 5%, repairs 8%, management 8%</span><span>${fmt(vac+maint+mgmt)}</span><span>− Insurance (est.)</span><span>${fmt(ins)}</span><span>− Property tax (${A.tax}%/yr)</span><span>${fmt(tax)}</span>${hoa?`<span>− HOA</span><span>${fmt(hoa)}</span>`:""}<span class="t">Net operating income</span><span class="t">${fmt(noi/12)}/mo</span><span>Cap rate (NOI ÷ price)</span><span>${pct(cap,1)}</span><span>− Mortgage, 25% down, 7.0%, 30 yr</span><span>${fmt(pi)}</span><span class="t">Cash flow</span><span class="t">${fmt(cf)}/mo</span><span>Cash-on-cash (25% down + 3% closing)</span><span>${pct(coc,1)}</span></div><p class="mut">Hold numbers assume the home is bought at list and rented as-is after light work. Estimates only.</p>`; }
+
+// ---------- pop card
+function select(id){ sel=sel===id?null:id; const h=sel?H$(sel):null; const pop=$("pop");
+  document.querySelectorAll(".deal").forEach(d=>d.classList.toggle("on",d.dataset.id===sel));
+  if(!h){ pop.hidden=true; draw(); return; }
+  if(view.s<0.05){ view.s=0.05; }
+  view.cx=h.x; view.cy=h.y+(Ht*0.18)/view.s;
+  pop.innerHTML=`<div class="ph"><div><div class="pk" style="color:${TCOL[h.t]}">${typeName(h)}${h.t==="pend"?"":" · "+AREA[h.area]}</div><div class="pa">${esc(h.a)}</div><div class="pc">${esc(h.c)}, CA ${h.z}</div></div><button class="x" aria-label="Close details">×</button></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pp">${fmt(h.p)}</span>${scoreBtn(h)}</div>
+   ${h.op>h.p?`<div class="pc">Was ${fmt(h.op)}, cut ${fmt(h.op-h.p)}</div>`:""}
+   ${factsHTML(h)}
+   <div class="why"><b>Why it's a deal:</b> ${esc(h.why)}</div>
+   ${flipBoxes(h)}
+   <div class="btns"><a class="btn z" href="${zillow(h)}" target="_blank" rel="noopener">Zillow</a><a class="btn g" href="${gmap(h)}" target="_blank" rel="noopener">Google Maps</a>
+   ${isActive(h)?`<a class="btn show" href="${showSms(h)}">Request a showing</a>`:""}
+   <button type="button" class="btn ghost" data-goto="${h.id}">Full analysis ↓</button><button type="button" class="btn ghost" data-calc="${h.id}">Run in calculator</button></div>`;
+  pop.hidden=false; pop.classList.remove("top");
+  pop.querySelector(".x").onclick=e=>{e.stopPropagation();select(null);};
+  draw(); }
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-goto]"); if(g){ if(isFS()) setFS(false); const d=document.querySelector(`.deal[data-id="${g.dataset.goto}"]`); if(d){ d.querySelector("details.more").open=true; d.scrollIntoView({behavior:"smooth",block:"start"}); } }
+  const c=e.target.closest("[data-calc]"); if(c){ if(isFS()) setFS(false); $("xd").open&&$("xd").close(); loadCalc(c.dataset.calc); $("sec-calc").scrollIntoView({behavior:"smooth",block:"start"}); }
+  const m=e.target.closest("[data-map]"); if(m){ $("sec-map").scrollIntoView({behavior:"smooth",block:"start"}); sel=null; select(m.dataset.map); } });
+
+// ---------- stats
+function renderStats(){ const v=H.filter(h=>pass(h)&&isActive(h)), fl=v.filter(h=>h.f);
+  if(!v.length){ $("sec-stats").innerHTML=""; return; }
+  const med=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;};
+  const best=fl.slice().sort((a,b)=>b.f.profit-a.f.profit)[0], top=v.slice().sort((a,b)=>(b.sc.v||0)-(a.sc.v||0))[0];
+  const disc=fl.length?Math.round(med(fl.map(h=>(1-h.p/h.arv)*100))):0;
+  $("sec-stats").innerHTML=`
+   <button type="button" class="stat" data-x="s-psf"><span class="k">Median list $/sqft</span><span class="v">$${Math.round(med(v.map(h=>h.psf)))}<small>/sqft</small></span><span class="n">${v.length} distressed homes</span></button>
+   <button type="button" class="stat" data-x="s-disc"><span class="k">Median discount to ARV</span><span class="v">${disc}%</span><span class="n">List price vs. resale value</span></button>
+   <button type="button" class="stat" data-x="s-best"><span class="k">Highest est. profit</span><span class="v">${best?k$(best.f.profit):"—"}</span><span class="n">${best?esc(best.a):""}</span></button>
+   <button type="button" class="stat" data-x="s-top"><span class="k">Top Deal Score</span><span class="v">${top.sc.v}/10</span><span class="n">${esc(top.a)}</span></button>`;
+  EXPL["s-psf"]=()=>openX("Median list $/sqft",`<div class="bigv">$${Math.round(med(v.map(h=>h.psf)))}/sqft</div><p>The middle asking price per sqft of the ${v.length} active homes shown. Half ask more, half ask less.</p>${rowsHTML(v.slice().sort((a,b)=>a.psf-b.psf),h=>"$"+h.psf+"/sf")}`);
+  EXPL["s-disc"]=()=>openX("Median discount to ARV",`<div class="bigv">${disc}%</div><p>For each home: 1 − list price ÷ ARV. A 30% discount means the asking price is 30% below the estimated resale value. The 70% rule wants about 30% plus rehab.</p>${rowsHTML(fl.slice().sort((a,b)=>a.p/a.arv-b.p/b.arv),h=>Math.round((1-h.p/h.arv)*100)+"%")}`);
+  EXPL["s-best"]=()=>openX("Highest estimated profit",`<p>Estimated profit after rehab, hard money costs, holding and selling, buying at list.</p>${rowsHTML(fl.slice().sort((a,b)=>b.f.profit-a.f.profit),h=>k$(h.f.profit))}`);
+  EXPL["s-top"]=()=>openX("Deal Scores",`<p>1 to 10. Profit margin matters most, then time on market and complications. Tap a home to see it on the map.</p>${rowsHTML(v.slice().sort((a,b)=>(b.sc.v||0)-(a.sc.v||0)),h=>h.sc.v+"/10")}`); }
+const rowsHTML=(list,val)=>`<div style="display:flex;flex-direction:column;gap:4px">${list.map(h=>`<button type="button" class="btn ghost" style="justify-content:space-between" data-map="${h.id}" onclick="document.getElementById('xd').close()"><span>${esc(h.a)}, ${esc(h.c)}</span><b>${val(h)}</b></button>`).join("")}</div>`;
+
+// ---------- deal list
+const cmpSet=new Set();
+function renderList(){ const v=H.filter(pass).sort((a,b)=>(b.sc.v??-1)-(a.sc.v??-1)||((b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9)));
+  $("dlist").innerHTML=v.map(h=>`<article class="deal${h.id===sel?" on":""}" data-id="${h.id}" style="--tc:${TCOL[h.t]}">
+   <div class="dh"><div><div class="dt">${typeName(h)} · ${AREA[h.area]}</div><button type="button" class="da" data-map="${h.id}">${esc(h.a)}</button><div class="dc">${esc(h.c)} · ${h.bd} bd · ${h.ba} ba · ${h.sf.toLocaleString()} sqft · $${h.psf}/sf</div></div><div class="dp">${fmt(h.p)}${h.op>h.p?`<small>cut ${k$(h.op-h.p)}</small>`:""}</div></div>
+   ${scoreBtn(h)}
+   ${flipBoxes(h)}
+   <details class="more"><summary>Full analysis, comps and condition</summary>
+     <div style="display:flex;flex-direction:column;gap:9px;padding-top:4px">
+     <p style="margin:0;font-size:.86rem"><b>Description:</b> ${esc(h.desc)}</p>
+     <p style="margin:0;font-size:.86rem"><b>Condition:</b> ${esc(h.cond)}</p>
+     <div class="why"><b>Why it's a deal:</b> ${esc(h.why)}</div>
+     ${factsHTML(h)}
+     ${h.f?`<div><b style="font-size:.86rem">Flip with hard money</b>${brkHTML(h.f)}</div>
+     <div class="brk"><span>Cash you need to close and carry</span><span><b>${fmt(h.f.cash)}</b></span><span>Return on cash</span><span>${pct(h.f.roi)}</span><span>70% rule max offer</span><span>${fmt(h.mao)}</span></div>
+     <div><b style="font-size:.86rem">ARV comps</b> <span class="fine">(top 3 in bold set the ARV)</span>${compsTable(h)}</div>`:""}
+     <div><b style="font-size:.86rem">If you hold it as a rental</b>${rentHTML(h,false)}</div>
+     <div><b style="font-size:.86rem">Risks to check</b><ul class="risks">${(h.risks||[]).map(r=>`<li>${esc(r)}</li>`).join("")}<li>Flood zone, permits and septic or sewer on every home.</li></ul></div>
+     </div></details>
+   <div class="btns"><a class="btn z" href="${zillow(h)}" target="_blank" rel="noopener">Zillow</a><a class="btn g" href="${gmap(h)}" target="_blank" rel="noopener">Google Maps</a>
+   ${isActive(h)?`<a class="btn show" href="${showSms(h)}">Request a showing</a>`:""}</div>
+   <div class="row2" style="justify-content:space-between;align-items:center"><label class="cmpck"><input type="checkbox" data-cmp="${h.id}" ${cmpSet.has(h.id)?"checked":""}>Compare</label><button type="button" class="btn ghost" data-calc="${h.id}">Run in calculator</button></div>
+   </article>`).join("")||'<p class="fine">No homes match these filters. Tap a selected chip again to show everything.</p>';
+  $("dlist").querySelectorAll("[data-cmp]").forEach(c=>c.addEventListener("change",()=>{ if(c.checked){ if(cmpSet.size>=3){ c.checked=false; alert("Compare up to 3 homes at a time."); return; } cmpSet.add(c.dataset.cmp);} else cmpSet.delete(c.dataset.cmp); cmpBar(); })); }
+function cmpBar(){ const b=$("cmpbar"); b.hidden=cmpSet.size<2; b.textContent=`Compare ${cmpSet.size} homes`; }
+$("cmpbar").onclick=()=>{ const L=[...cmpSet].map(H$);
+  const rows=[["Price",h=>h.p,fmt,"min"],["Type",h=>typeName(h)],["Area",h=>AREA[h.area]],["Beds / baths",h=>`${h.bd} / ${h.ba}`],["Sqft",h=>h.sf,v=>v.toLocaleString(),"max"],["List $/sqft",h=>h.psf,v=>"$"+v,"min"],["Lot",h=>h.lot,v=>v>=43560?(v/43560).toFixed(2)+" ac":v.toLocaleString()+" sf","max"],["Year built",h=>h.yr,v=>v,"max"],["Pool",h=>h.pool],["Garage",h=>h.gar],["Days on market",h=>h.dom,v=>v,"max"],["HOA",h=>h.hoa,v=>v?fmt(v)+"/mo":"None","min"],["Condition",h=>h.cond],
+   ["Rehab",h=>h.f?h.rcost:null,fmt,"min"],["ARV",h=>h.arv,fmt,"max"],["ARV $/sqft",h=>h.arvpsf,v=>"$"+v,"max"],["Spread",h=>h.f?h.f.spread:null,fmt,"max"],["70% max offer",h=>h.mao,fmt,"max"],["Est. profit",h=>h.f?h.f.profit:null,fmt,"max"],["Cash needed",h=>h.f?h.f.cash:null,fmt,"min"],["Return on cash",h=>h.f?h.f.roi:null,v=>pct(v),"max"],["Rent (HUD)",h=>FMR[Math.min(4,h.bd)],v=>fmt(v)+"/mo","max"],["Deal Score",h=>h.sc.v,v=>v+"/10","max"]];
+  $("cmpdt").textContent=`Compare ${L.length} homes`;
+  $("cmpdb").innerHTML=`<table class="cmpt"><thead><tr><th></th>${L.map(h=>`<th>${esc(h.a)}<br><span class="fine">${esc(h.c)}</span></th>`).join("")}</tr></thead><tbody>${rows.map(([l,g,f,b])=>{ const vals=L.map(g); const nums=vals.filter(v=>typeof v==="number"); const bv=b&&nums.length>1?(b==="max"?Math.max(...nums):Math.min(...nums)):null;
+     return `<tr><td>${l}</td>${vals.map(v=>`<td class="${v!=null&&v===bv?"best":""}">${v==null||v===""?'<span class="fine">Blank</span>':esc(f?f(v):v)}${v!=null&&v===bv?" ★":""}</td>`).join("")}</tr>`; }).join("")}</tbody></table><p class="fine">★ marks the best value in each row. Flip numbers use the calculator's loan terms. Blank means not verified.</p>`;
+  $("cmpd").showModal(); };
+
+// ---------- chart: list $/sf vs ARV $/sf
+function renderChart(){ const v=H.filter(h=>pass(h)&&h.f).sort((a,b)=>(a.p/a.arv)-(b.p/b.arv)); const svg=$("chart"); svg.innerHTML="";
+  const Wc=640, rowH=26, top=24, left=170, right=20, Hc=top+v.length*rowH+30; svg.setAttribute("viewBox",`0 0 ${Wc} ${Hc}`);
+  if(!v.length) return;
+  const mx=Math.ceil(Math.max(...v.map(h=>Math.max(h.psf,h.arvpsf)))/100)*100; const X=x=>left+(x/mx)*(Wc-left-right);
+  for(let t=0;t<=mx;t+=100){ el("line",{x1:X(t),x2:X(t),y1:top-6,y2:Hc-26,stroke:"#e5e7e3"},svg); const tt=el("text",{x:X(t),y:Hc-10,"text-anchor":"middle","font-size":11,fill:"#5f6b64"},svg); tt.textContent="$"+t; }
+  const lt=el("text",{x:left,y:13,"font-size":11,fill:"#5f6b64","font-weight":600},svg); lt.textContent="$ per sqft";
+  v.forEach((h,i)=>{ const y=top+i*rowH+rowH/2; const g=el("g",{style:"cursor:pointer"},svg);
+    el("rect",{x:0,y:y-rowH/2,width:Wc,height:rowH,fill:h.id===sel?"#fff6e2":"transparent"},g);
+    const t=el("text",{x:left-8,y:y+4,"text-anchor":"end","font-size":11.5,"font-weight":600,fill:"#1d2420"},g); t.textContent=h.a.length>24?h.a.slice(0,23)+"…":h.a;
+    el("line",{x1:X(h.psf),x2:X(h.arvpsf),y1:y,y2:y,stroke:h.arvpsf>h.psf?"#9bd3c1":"#f3b4ae","stroke-width":6,"stroke-linecap":"round"},g);
+    el("circle",{cx:X(h.psf),cy:y,r:5.5,fill:"#6b7280"},g); el("circle",{cx:X(h.arvpsf),cy:y,r:5.5,fill:"#0f7a64"},g);
+    el("circle",{cx:X(h.psf)-9,cy:y,r:3.5,fill:TCOLHEX[h.t]},g);
+    g.addEventListener("mouseenter",()=>{ const tip=$("tip"); const r=svg.getBoundingClientRect(), k=r.width/Wc; tip.style.left=X(h.arvpsf)*k+"px"; tip.style.top=y*k+"px"; tip.textContent=`${h.a}: list $${h.psf}/sf, ARV $${h.arvpsf}/sf`; tip.hidden=false; });
+    g.addEventListener("mouseleave",()=>$("tip").hidden=true);
+    g.addEventListener("click",()=>{ $("sec-map").scrollIntoView({behavior:"smooth",block:"start"}); sel=null; select(h.id); }); });
+}
+
+// ---------- calculator
+const CI={price:"h-price",rehab:"h-rehab",arv:"h-arv",months:"h-months",rate:"h-rate",pts:"h-pts",ltc:"h-ltc",rfin:"h-rfin",arvcap:"h-arvcap",fees:"h-fees",tax:"h-tax",util:"h-util",hoa:"h-hoa",mr:"h-mr",bc:"h-bc",sc:"h-sc"};
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const setV=(k,v)=>{const e=$(CI[k]); e.value=e.hasAttribute("data-money")?money(v):v;};
+let calcH=null;
+function fillAssume(){ ["months","rate","pts","ltc","rfin","arvcap","fees","tax","util","bc","sc"].forEach(k=>setV(k,A[k])); }
+function loadCalc(id){ const h=H$(id)||H.filter(x=>x.f).sort((a,b)=>b.sc.v-a.sc.v)[0]; calcH=h; $("h-home").value=h.id;
+  setV("price",h.p); setV("rehab",h.rcost||0); setV("arv",h.arv||h.p); setV("hoa",h.hoa||0); setV("mr",0); runCalc(); }
+$("h-home").innerHTML=H.filter(h=>h.f).map(h=>`<option value="${h.id}">${esc(h.a)}, ${esc(h.c)} (${k$(h.p)})</option>`).join("");
+$("h-home").addEventListener("change",e=>loadCalc(e.target.value));
+function runCalc(){ const g=k=>num($(CI[k]).value);
+  ["months","rate","pts","ltc","rfin","arvcap","fees","tax","util","bc","sc"].forEach(k=>A[k]=g(k)); save();
+  const f=flip({price:g("price"),rehab:g("rehab"),arv:g("arv"),months:g("months"),hoa:g("hoa"),mr:g("mr")});
+  $("r-profit").textContent=fmt(f.profit); $("r-profit").style.color=f.profit>=0?"var(--good)":"var(--bad)";
+  $("r-cash").textContent=fmt(f.cash); $("r-roi").textContent=pct(f.roi); $("r-ann").textContent=pct(f.ann);
+  $("r-brk").innerHTML=brkHTML(f)+`<span style="grid-column:1/-1;font-weight:800;margin-top:8px">Loan and cash</span><span>Loan on purchase</span><span>${fmt(f.lp)}</span><span>Loan for rehab (paid in draws)</span><span>${fmt(f.lr)}</span><span>Total loan${f.capped?` (capped at ${A.arvcap}% of ARV)`:""}</span><span>${fmt(f.loan)}</span><span>Down payment</span><span>${fmt(f.down)}</span><span>Rehab you pay yourself</span><span>${fmt(f.rehabCash)}</span><span>Points + fees + buying closing</span><span>${fmt(f.pts+f.fees+f.buyC)}</span><span>Interest + holding (paid monthly)</span><span>${fmt(f.interest+f.hold)}</span><span class="t">Cash you need</span><span class="t">${fmt(f.cash)}</span>`;
+  $("calcFor").textContent=calcH?`Loaded with ${calcH.a}, ${calcH.c}. Change any number.`:"Type your own numbers.";
+  $("calcFine").innerHTML=`Estimate only, not a loan offer. Default loan terms are typical published California fix-and-flip terms (about 10% to 11% interest, 1 to 2 points, up to 90% of purchase and 100% of rehab, checked ${window.ASOF}). Lenders also cap the loan at a share of ARV. Interest is interest-only; rehab draws are assumed to be half drawn on average. Selling costs cover commissions, escrow, title and transfer tax. Ask your lender for real terms.`;
+  recalcAll(); renderList(); renderChart(); renderStats(); drawTags(); }
+Object.values(CI).forEach(id=>{ const e=$(id); e.addEventListener("input",()=>{ if(e.hasAttribute("data-money")){ const d=e.value.replace(/\D/g,"").slice(0,9); const f=d?money(+d):""; if(f!==e.value){ e.value=f; try{e.setSelectionRange(f.length,f.length);}catch(_){}} } clearTimeout(e._t); e._t=setTimeout(runCalc,180); }); });
+$("h-reset").onclick=()=>{ ["rate","pts","ltc","rfin","arvcap","fees","months","tax","util","bc","sc"].forEach(k=>A[k]=DEF[k]); fillAssume(); runCalc(); };
+$("m-l").textContent=`$${A.rl}`; $("m-m").textContent=`$${A.rm}`; $("m-h").textContent=`$${A.rh}`;
+
+// ---------- text Eric + more + quick nav
+const HI="Hi Eric, I saw your Fixer & Flip map. ";
+const OPTS=[["Set up showings",HI+"I'd like to see a few of these homes. When works for you?"],["Help me make an offer",HI+"I want to talk about making an offer on one of these."],["Send me new deals",HI+"Can you send me new distressed listings like these as they come up?"],["Hard money lender referral",HI+"Can you connect me with a hard money lender for a flip?"],["Something else",HI+"I have a question: "]];
+$("txl").innerHTML=OPTS.map(o=>`<a href="${sms(o[1])}"><b>${o[0]}</b>${esc(o[1])}</a>`).join("")+`<p class="fine">Opens your text app with the message ready. Prefer to talk? <a href="tel:${PH}">Call 760-766-3369</a>.</p>`;
+document.querySelectorAll("[data-txt]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault();
+  if(a.dataset.txt==="hm"&&calcH){ location.href=sms(`${HI}I ran ${fullAddr(calcH)} in the calculator at ${$("h-price").value}. Can we talk about it?`); return; }
+  $("txd").showModal(); }));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.go).scrollIntoView({behavior:"smooth",block:"start"})));
+const MORE=[["sec-stats","Summary","Tap any stat"],["sec-chart","$/sqft chart","List vs. resale"],["sec-method","How the numbers work","ARV, rehab, score"],["sec-contact","Contact Eric","Call or card"]];
+$("morg").innerHTML=MORE.map(m=>`<button type="button" data-mg="${m[0]}">${m[1]}<small>${m[2]}</small></button>`).join("");
+$("morg").addEventListener("click",e=>{ const b=e.target.closest("[data-mg]"); if(!b) return; $("mored").close(); $(b.dataset.mg).scrollIntoView({behavior:"smooth",block:"start"}); });
+$("qmore").onclick=()=>$("mored").showModal();
+
+// ---------- start
+fillAssume(); resize(); fitTo(H); refresh(); loadCalc(null);
+})();

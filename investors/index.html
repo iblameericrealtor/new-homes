@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>Fixer &amp; Flip Opportunities · Eric Cuahuizo</title>
+<meta name="description" content="Distressed MLS-listed homes for flippers and contractors in the Coachella Valley, Yucca Valley and Joshua Tree, with flip math, hard money costs and a Deal Score on every home.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fixer &amp; Flip"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+  --bg:#f5f6f3;--panel:#fff;--fg:#1d2420;--muted:#5f6b64;--line:#d9ded8;--teal:#2f6f6b;--teal-bg:#e6f0ef;
+  --reo:#0f7a64;--reo-bg:#e4f3ee;--ss:#2463c7;--ss-bg:#e6eefb;--prob:#7a45b8;--prob-bg:#f1e9fb;--fix:#b4540b;--fix-bg:#fdeedd;--pend:#6b7280;--pend-bg:#eef0f2;
+  --orange:#d9562b;--hi:#f2b33d;--good:#0f7a64;--warn:#b7791f;--bad:#b42318;
+  --map:#f2ecdf;--park:#d9eacb;--golf:#d3e7c3;--water:#bcdcef;--washln:#9cc6de;--comm:#f4e5e3;--school:#f6eecb;--casing:#e1d9c8;--major:#fff7e0;--majorcase:#e8d6a8;--hwy:#f3d9a4;--street:#fff;--stext:#6d776f;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--body)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+a{color:var(--teal)}
+.wrap{max-width:760px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(92px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+h2{font:800 1.08rem/1.25 var(--display);margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+/* hero */
+.hero{background:var(--teal);color:#fff;border-radius:12px;padding:11px 13px 12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 8px rgba(47,111,107,.22)}
+.hero .hk{font:700 .62rem/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;color:#cfe6e3}
+.hero h1{margin:0;font:800 1.3rem/1.15 var(--display);letter-spacing:-.005em}
+.hero .st{font:600 .86rem/1.3 var(--body);color:#e8f3f2}
+.hero .sm{font:600 .8rem/1.35 var(--body);font-variant-numeric:tabular-nums;margin-top:4px}
+.hero .asof{display:inline-block;margin-top:5px;align-self:flex-start;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 9px;font:700 .7rem var(--body);letter-spacing:.03em}
+.anote{font-size:.86rem;color:var(--muted);line-height:1.45;margin-top:-4px}
+.anote b{color:var(--fg)}
+/* chips */
+.legend{display:flex;flex-direction:column;gap:6px}
+.lrow{display:grid;gap:6px;align-items:center}
+.lrow .lab{font:700 .66rem var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.lrow.ar{grid-template-columns:48px repeat(3,minmax(0,1fr))}
+.lrow.ty{grid-template-columns:48px repeat(4,minmax(0,1fr))}
+.lrow.pr{grid-template-columns:48px repeat(3,minmax(0,1fr))}
+.chip{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;width:100%;height:34px;padding:0 4px;border-radius:999px;border:1.5px solid var(--cc,var(--line));background:var(--cbg,var(--panel));color:var(--ct,var(--fg));font:600 .76rem var(--body);white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.1);-webkit-tap-highlight-color:transparent}
+.chip span.t{overflow:hidden;text-overflow:ellipsis}
+.chip .sw{width:11px;height:11px;border-radius:50%;flex:none;background:var(--cc)}
+.chip[aria-pressed="true"]{background:var(--cc,var(--teal));color:#fff}
+.chip[aria-pressed="true"] .sw{background:#fff}
+.chip:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.chip.a{--cc:var(--teal);--cbg:var(--teal-bg);--ct:var(--teal)}
+.chip.p{--cc:#4b5563;--cbg:#f1f2f4;--ct:#374151}
+.c-reo{--cc:var(--reo);--cbg:var(--reo-bg);--ct:var(--reo)}
+.c-ss{--cc:var(--ss);--cbg:var(--ss-bg);--ct:var(--ss)}
+.c-prob{--cc:var(--prob);--cbg:var(--prob-bg);--ct:var(--prob)}
+.c-fix{--cc:var(--fix);--cbg:var(--fix-bg);--ct:var(--fix)}
+@media(max-width:380px){.lrow.ar,.lrow.pr{grid-template-columns:repeat(3,minmax(0,1fr))}.lrow.ty{grid-template-columns:repeat(4,minmax(0,1fr))}.lrow .lab{display:none}.chip{font-size:.7rem;gap:3px}.chip .sw{width:9px;height:9px}}
+.fcount{font-size:.78rem;color:var(--muted);min-height:1.2em}
+/* map */
+.mapbox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:10px}
+.mapwrap{position:relative;height:min(68vh,600px);min-height:380px;background:var(--map);overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mapwrap canvas,.mapwrap svg.ov{position:absolute;inset:0;width:100%;height:100%}
+.mapwrap svg.ov{font-family:var(--body)}
+.mapwrap svg.ov .tag{cursor:pointer}
+.zoomctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.zoomctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font:700 1.25rem var(--display);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
+.zoomctl .rs{font-size:.66rem}
+.zoomctl svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mnudge{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(20,28,25,.86);color:#fff;font:600 .85rem/1.35 var(--body);padding:10px 14px;border-radius:12px;text-align:center;max-width:78%;pointer-events:none;opacity:0;transition:opacity .2s;z-index:4}
+.mnudge.on{opacity:1}
+.mhint{font:600 .76rem/1.3 var(--body);color:var(--muted);padding:7px 12px;border-top:1px solid var(--line)}
+.mkey{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 12px;border-top:1px solid var(--line);font-size:.74rem;color:var(--muted)}
+.mkey span{display:inline-flex;align-items:center;gap:5px}
+.mkey i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.mapbox.fs{position:fixed;inset:0;z-index:2000;border:0;border-radius:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.mapbox.fs .mapwrap{flex:1;height:auto;min-height:0;touch-action:none}
+.mapbox.fs .mhint,.mapbox.fs .mkey{display:none}
+.fsbar{display:none}
+.mapbox.fs .fsbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.fsbar .ft{flex:1;font:700 .9rem var(--display)}
+.fsbar button{border:0;border-radius:999px;background:var(--orange);color:#fff;font:700 .85rem var(--body);padding:8px 14px;cursor:pointer}
+html.fs-lock,html.fs-lock body{overflow:hidden!important}
+html.fs-lock .qnav{display:none}
+/* pop card */
+.pop{position:absolute;left:10px;right:60px;bottom:10px;max-height:min(64%,430px);font-size:.86rem;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;box-shadow:0 6px 20px rgba(0,0,0,.24);z-index:5;display:flex;flex-direction:column;gap:5px}
+.pop.top{bottom:auto;top:10px;right:10px}
+.mapbox.fs .pop{max-width:460px}
+.pop .ph{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pop .pk{font:700 .66rem var(--body);letter-spacing:.06em;text-transform:uppercase}
+.pop .pa{font:800 1rem/1.2 var(--display)}
+.pop .pc{font-size:.8rem;color:var(--muted)}
+.pop .x{border:0;background:var(--bg);border-radius:10px;width:36px;height:36px;font-size:1.4rem;line-height:1;cursor:pointer;flex:none}
+.pp{font:800 1.4rem var(--display);font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;font-size:.8rem;font-variant-numeric:tabular-nums}
+.facts div{min-width:0}
+.facts b{display:block;font:700 .6rem var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.facts .nv{color:var(--muted)}
+.why{font-size:.84rem;background:var(--bg);border-radius:8px;padding:7px 9px}
+.why b{color:var(--teal)}
+.flip4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.fx{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:6px 6px 5px;text-align:left;cursor:pointer;min-width:0;position:relative}
+.fx:after{content:"i";position:absolute;top:4px;right:5px;width:12px;height:12px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:700 .5rem/9.5px var(--body);text-align:center}
+.fx .k{display:block;font:700 .58rem var(--body);text-transform:uppercase;letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+.fx .v{display:block;font:800 .98rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx.g .v{color:var(--good)} .fx.r .v{color:var(--bad)}
+.fx:focus-visible,.fx:hover{border-color:var(--hi);outline:none}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:10px;font:700 .86rem var(--body);text-decoration:none;cursor:pointer;border:1.5px solid var(--line);background:var(--panel);color:var(--fg);text-align:center;padding:0 8px}
+.btn.z{background:#006aff;border-color:#006aff;color:#fff;font-size:.95rem}
+.btn.g{color:var(--teal)}
+.btn.show{background:#ea7a1f;border-color:#ea7a1f;color:#fff;grid-column:1/-1}
+.btn.ghost{min-height:36px;font-size:.8rem}
+.btn:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.score{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.score .sb{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:26px;border-radius:999px;font:800 .86rem var(--display);color:#fff;padding:0 8px}
+.score .sr{font-size:.8rem;color:var(--muted)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 26px 9px 10px;cursor:pointer;min-width:0}
+.stat:after{content:"i";position:absolute;top:8px;right:8px;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--muted);color:var(--muted);font:700 .58rem/12px var(--body);text-align:center}
+.stat .k{display:block;font:600 .68rem var(--body);text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.stat .v{display:block;font:800 1.25rem var(--display);font-variant-numeric:tabular-nums}
+.stat .v small{font-size:.72rem;color:var(--muted);font-weight:600}
+.stat .n{display:block;font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:12px}
+.dlist{display:flex;flex-direction:column;gap:10px}
+.deal{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:12px}
+.deal.on{box-shadow:0 0 0 2px var(--hi)}
+.deal .dh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.deal .dt{font:700 .64rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--tc)}
+.deal .da{font:800 1.02rem/1.2 var(--display);border:0;background:none;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.deal .dc{font-size:.8rem;color:var(--muted)}
+.deal .dp{font:800 1.15rem var(--display);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.deal .dp small{display:block;font:600 .72rem var(--body);color:var(--muted)}
+details.more summary{cursor:pointer;font:700 .84rem var(--body);color:var(--teal);list-style:none;padding:4px 0}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:before{content:"▸ "} details.more[open] summary:before{content:"▾ "}
+.mini{width:100%;border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
+.mini th,.mini td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.mini th{font:700 .66rem var(--body);text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.mini td.r,.mini th.r{text-align:right}
+.risks{margin:0;padding-left:18px;font-size:.82rem;display:flex;flex-direction:column;gap:2px}
+.rent3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.row2{display:flex;gap:6px;flex-wrap:wrap}
+.cmpck{display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--body);color:var(--muted);cursor:pointer}
+.cmpck input{width:18px;height:18px;accent-color:var(--teal)}
+.cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--fg);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:700 .9rem var(--body);box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
+/* calculator */
+.calc .cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.calc label{display:flex;flex-direction:column;gap:3px;font:600 .68rem var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.calc input,.calc select{font:600 1rem var(--body);font-variant-numeric:tabular-nums;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 9px;width:100%;min-width:0}
+.calc .grp{font:800 .78rem var(--display);color:var(--teal);grid-column:1/-1;margin-top:4px;border-top:1px solid var(--line);padding-top:8px}
+.calc .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.calc .big{background:var(--teal-bg);border-radius:10px;padding:9px 11px}
+.calc .big b{display:block;font:800 1.35rem var(--display);font-variant-numeric:tabular-nums}
+.calc .big span{font:600 .72rem var(--body);text-transform:uppercase;letter-spacing:.03em;color:var(--teal)}
+.brk{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:.84rem;font-variant-numeric:tabular-nums}
+.brk .t{font-weight:800;border-top:1px solid var(--line);padding-top:4px}
+.fine{font-size:.76rem;color:var(--muted);margin:0}
+/* chart */
+#chart{width:100%;height:auto;display:block}
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg);padding:0;width:min(94vw,480px);max-height:86vh;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+dialog .ch b{font:800 1.02rem var(--display)}
+dialog .ch button{border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:1.5rem;line-height:1;cursor:pointer;width:44px;height:44px;flex:none}
+dialog .xb{padding:12px 14px 16px;font-size:.9rem;display:flex;flex-direction:column;gap:9px}
+dialog .xb p{margin:0}
+dialog .xb .bigv{font:800 1.5rem var(--display);font-variant-numeric:tabular-nums}
+dialog .xb .mut{font-size:.8rem;color:var(--muted)}
+.txl{display:flex;flex-direction:column;gap:8px;padding:12px 14px 16px}
+.txl a{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--fg);font-size:.82rem}
+.txl a b{display:block;font-size:.92rem;color:var(--teal)}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 16px}
+.mg button{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font:600 .86rem var(--body);cursor:pointer;text-align:left;padding:8px 12px;line-height:1.2}
+.mg button small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+.cmpt{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+.cmpt th,.cmpt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmpt thead th{background:var(--bg);font:700 .76rem var(--body)}
+.cmpt td:first-child{color:var(--muted);font:600 .7rem var(--body);text-transform:uppercase;letter-spacing:.03em;width:26%}
+.cmpt .best{color:var(--good);font-weight:800}
+/* footer bits */
+.agent{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.86rem}
+.agent b{font:800 1.02rem var(--display)}
+.agent .ab{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.socials{display:flex;gap:6px;flex-wrap:nowrap}
+.socials a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);text-decoration:none;font:600 clamp(.62rem,3.2vw,.82rem) var(--body);white-space:nowrap}
+.socials svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+footer{font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+/* quick nav */
+.qnav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px))}
+.qnav .qi{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.qnav button,.qnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border:0;border-radius:10px;background:var(--teal-bg);color:var(--teal);font:600 .68rem var(--body);text-decoration:none;cursor:pointer;padding:4px 2px}
+.qnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.qnav .qt{background:var(--orange);color:#fff}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:#fff;font-size:.76rem;padding:5px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-120%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero" aria-label="About this map">
+    <span class="hk">Eric's Investor CompMap</span>
+    <h1>Fixer &amp; Flip Opportunities</h1>
+    <span class="st">Distressed properties for flippers and contractors</span>
+    <span class="sm" id="heroSum"></span>
+    <span class="asof" id="asof">Data as of Dec 18, 2026</span>
+  </header>
+  <p class="anote">Bank-owned, short sale, probate and fixer homes listed on the MLS, so your agent can represent you. Every home has flip math with <b>hard money costs</b> and a <b>Deal Score</b>. Tap any number to see how it was figured. <b>Blank means not verified.</b></p>
+
+  <div class="legend" role="group" aria-label="Filter homes">
+    <div class="lrow ar"><span class="lab">Area</span>
+      <button class="chip a" data-f="area" data-v="cv" aria-pressed="false"><span class="t">Coachella Valley</span></button>
+      <button class="chip a" data-f="area" data-v="yv" aria-pressed="false"><span class="t">Yucca Valley</span></button>
+      <button class="chip a" data-f="area" data-v="jt" aria-pressed="false"><span class="t">Joshua Tree</span></button>
+    </div>
+    <div class="lrow ty"><span class="lab">Type</span>
+      <button class="chip c-reo" data-f="type" data-v="reo" aria-pressed="false"><span class="sw"></span><span class="t">Bank-owned</span></button>
+      <button class="chip c-ss" data-f="type" data-v="ss" aria-pressed="false"><span class="sw"></span><span class="t">Short sale</span></button>
+      <button class="chip c-prob" data-f="type" data-v="prob" aria-pressed="false"><span class="sw"></span><span class="t">Probate</span></button>
+      <button class="chip c-fix" data-f="type" data-v="fix" aria-pressed="false"><span class="sw"></span><span class="t">Fixer</span></button>
+    </div>
+    <div class="lrow pr"><span class="lab">Price</span>
+      <button class="chip p" data-f="price" data-v="lo" aria-pressed="false"><span class="t">Under $300K</span></button>
+      <button class="chip p" data-f="price" data-v="mid" aria-pressed="false"><span class="t">$300K–$500K</span></button>
+      <button class="chip p" data-f="price" data-v="hi" aria-pressed="false"><span class="t">$500K+</span></button>
+    </div>
+    <div class="fcount" id="fcount"></div>
+  </div>
+
+  <div class="mapbox" id="sec-map">
+    <div class="fsbar"><span class="ft">Fixer &amp; Flip map</span><button type="button" id="fsdone">Done</button></div>
+    <div class="mapwrap" id="mapwrap">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <svg class="ov" id="ov" role="img" aria-label="Map of distressed homes with price tags"></svg>
+      <div class="mnudge" id="mnudge">Use two fingers to move the map, or tap <b>⛶</b> for full screen</div>
+      <div class="zoomctl">
+        <button type="button" id="zfs" aria-label="Full screen map"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+        <button type="button" id="zout" aria-label="Zoom out">−</button>
+        <button type="button" id="zreset" class="rs" aria-label="Show all homes">All</button>
+      </div>
+      <div class="pop" id="pop" hidden></div>
+    </div>
+    <div class="mkey"><span><i style="background:var(--reo)"></i>Bank-owned</span><span><i style="background:var(--ss)"></i>Short sale</span><span><i style="background:var(--prob)"></i>Probate / court</span><span><i style="background:var(--fix)"></i>Fixer</span><span><i style="background:var(--pend-bg);border:1.5px dashed var(--pend)"></i>Pending (reference)</span></div>
+    <div class="mhint" id="mhint">Tap any tag or dot for details.</div>
+  </div>
+
+  <section class="stats" id="sec-stats" aria-label="Summary"></section>
+
+  <section class="card" id="sec-chart">
+    <div><h2>List price vs. resale value, per sqft</h2><p class="sub">Gray dot is the asking $/sqft. Green dot is the estimated resale (ARV) $/sqft from nearby sales. A longer bar means more room for rehab and profit. Tap a row to see the home on the map.</p></div>
+    <div style="position:relative"><svg id="chart" role="img" aria-label="Chart of list price per square foot against estimated resale price per square foot for each home"></svg><div class="tip" id="tip" hidden></div></div>
+  </section>
+
+  <section class="card calc" id="sec-calc" aria-labelledby="calch">
+    <div><h2 id="calch">Hard money flip calculator</h2><p class="sub" id="calcFor">Pick a home below, or type your own numbers.</p></div>
+    <label>Home<select id="h-home"></select></label>
+    <div class="cg">
+      <div class="grp">Deal</div>
+      <label>Purchase price<input id="h-price" inputmode="numeric" data-money></label>
+      <label>Rehab budget<input id="h-rehab" inputmode="numeric" data-money></label>
+      <label>Resale value (ARV)<input id="h-arv" inputmode="numeric" data-money></label>
+      <label>Months to finish and sell<input id="h-months" type="number" inputmode="decimal" min="1" max="24" step="1"></label>
+      <div class="grp">Hard money loan</div>
+      <label>Interest rate %<input id="h-rate" type="number" inputmode="decimal" step="0.1" min="0"></label>
+      <label>Points %<input id="h-pts" type="number" inputmode="decimal" step="0.25" min="0"></label>
+      <label>Loan-to-cost on purchase %<input id="h-ltc" type="number" inputmode="decimal" step="5" min="0" max="100"></label>
+      <label>Rehab financed (draws) %<input id="h-rfin" type="number" inputmode="decimal" step="5" min="0" max="100"></label>
+      <label>Max loan, % of ARV<input id="h-arvcap" type="number" inputmode="decimal" step="5" min="0" max="100"></label>
+      <label>Lender fees<input id="h-fees" inputmode="numeric" data-money></label>
+      <div class="grp">Holding and selling</div>
+      <label>Property tax %/yr<input id="h-tax" type="number" inputmode="decimal" step="0.05" min="0"></label>
+      <label>Insurance + utilities $/mo<input id="h-util" inputmode="numeric" data-money></label>
+      <label>HOA $/mo<input id="h-hoa" inputmode="numeric" data-money></label>
+      <label>Mello-Roos $/yr<input id="h-mr" inputmode="numeric" data-money></label>
+      <label>Buying closing costs %<input id="h-bc" type="number" inputmode="decimal" step="0.25" min="0"></label>
+      <label>Selling costs %<input id="h-sc" type="number" inputmode="decimal" step="0.5" min="0"></label>
+    </div>
+    <div class="res">
+      <div class="big"><span>Est. profit</span><b id="r-profit">$0</b></div>
+      <div class="big"><span>Cash you need</span><b id="r-cash">$0</b></div>
+      <div class="big"><span>Return on cash</span><b id="r-roi">0%</b></div>
+      <div class="big"><span>Annualized</span><b id="r-ann">0%</b></div>
+    </div>
+    <div class="brk" id="r-brk"></div>
+    <p class="fine" id="calcFine"></p>
+    <div class="row2"><button type="button" class="btn ghost" id="h-reset">Reset loan terms</button><a class="btn ghost" href="#" data-txt="hm">Text Eric about this deal</a></div>
+  </section>
+
+  <section id="sec-deals" style="scroll-margin-top:12px;display:flex;flex-direction:column;gap:10px">
+    <div><h2>Deal analysis, best score first</h2><p class="sub">Each home's flip numbers use the calculator's loan terms. Change them above and every home updates.</p></div>
+    <div class="dlist" id="dlist"></div>
+  </section>
+
+  <section class="card" id="sec-method">
+    <h2>How the numbers work</h2>
+    <ul class="risks" style="font-size:.84rem;gap:5px">
+      <li><b>ARV (resale value):</b> the 5 closest sales in size and distance from the last 6 months, then the average $/sqft of the top 3 of those, times this home's sqft. A finished flip competes with the best homes nearby, so we use the upper end, not the median.</li>
+      <li><b>Rehab:</b> light (cosmetic) <span id="m-l"></span>, medium (kitchen, baths, flooring) <span id="m-m"></span>, heavy (systems, roof, layout) <span id="m-h"></span> per sqft. The level is picked from the listing description and age.</li>
+      <li><b>Spread:</b> ARV minus purchase price minus rehab, before any costs.</li>
+      <li><b>Est. profit:</b> spread minus buying and selling costs, hard money points, fees and interest, and holding costs.</li>
+      <li><b>70% rule max offer:</b> ARV × 70% minus rehab. A quick check many flippers use.</li>
+      <li><b>Deal Score:</b> starts at 5, adds points for profit margin and long time on market, and takes points off for deal complications. Tap any score for the breakdown.</li>
+      <li><b>Rent (if you hold it):</b> HUD's FY2026 Fair Market Rent for the Riverside–San Bernardino metro by bedroom count, which is what a housing voucher can cover. Open-market rents in the High Desert often run lower.</li>
+    </ul>
+    <p class="fine">Days on market, beds, baths, sqft, lot, year built, pool and garage come from public listing pages and county records, checked Dec 18, 2026. Hazard and permit checks: <a href="https://msc.fema.gov/portal/home" target="_blank" rel="noopener">FEMA flood map</a> · <a href="https://www.countyofriverside.us/" target="_blank" rel="noopener">Riverside County</a> · <a href="https://www.sbcounty.gov/" target="_blank" rel="noopener">San Bernardino County</a>.</p>
+  </section>
+
+  <div class="agent" id="sec-contact">
+    <b>Eric Cuahuizo</b>
+    <span>The Obsidian Group · Brokered by eXp Realty · CA DRE #02439244</span>
+    <div class="ab"><a class="btn" href="tel:+17607663369">Call 760-766-3369</a><a class="btn z" href="https://s.blinq.me/cmvdyklen05k50bs6vu84blcl?bs=icl" target="_blank" rel="noopener" style="background:var(--teal);border-color:var(--teal)">Contact Eric</a></div>
+  </div>
+  <div class="socials" aria-label="Eric on social media">
+    <a href="https://www.instagram.com/iblameeric_/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>Instagram</a>
+    <a href="https://www.tiktok.com/@iblameeric_realtor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.4 5 4.6"/></svg>TikTok</a>
+    <a href="https://www.youtube.com/@iblameericrealtor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>YouTube</a>
+    <a href="tel:+17607663369"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</a>
+  </div>
+  <footer>
+    <span><b>Based on public listing pages and records. Estimates are not guarantees. Verify independently.</b></span>
+    <span>Data as of Dec 18, 2026. Blank means not verified. Listings can sell or change at any time. Nothing here is an appraisal, a loan offer, or legal or tax advice. Map: © OpenStreetMap contributors, Overture Maps Foundation.</span>
+  </footer>
+</div>
+
+<button type="button" class="cmpbar" id="cmpbar" hidden>Compare</button>
+
+<nav class="qnav" aria-label="Jump to"><div class="qi">
+  <button type="button" data-go="sec-map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+  <button type="button" data-go="sec-deals"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>Deals</button>
+  <button type="button" data-go="sec-calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M8 18h2M14 18h2"/></svg>Calculator</button>
+  <button type="button" id="qmore"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
+  <a href="#" class="qt" data-txt="menu"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Text Eric</a>
+</div></nav>
+
+<dialog id="xd" aria-labelledby="xdt"><div class="ch"><b id="xdt"></b><button type="button" aria-label="Close" data-close>×</button></div><div class="xb" id="xdb"></div></dialog>
+<dialog id="txd" aria-labelledby="txdt"><div class="ch"><b id="txdt">Text Eric</b><button type="button" aria-label="Close" data-close>×</button></div><div class="txl" id="txl"></div></dialog>
+<dialog id="mored" aria-labelledby="moret"><div class="ch"><b id="moret">Jump to</b><button type="button" aria-label="Close" data-close>×</button></div><div class="mg" id="morg"></div></dialog>
+<dialog id="cmpd" aria-labelledby="cmpdt" style="width:min(96vw,620px)"><div class="ch"><b id="cmpdt">Compare</b><button type="button" aria-label="Close" data-close>×</button></div><div class="xb" id="cmpdb" style="overflow-x:auto"></div></dialog>
+
+<script>window.ASOF="Dec 18, 2026";window.HOMES=[{"id":"deborah","a":"2285 N Deborah Rd","c":"Palm Springs","z":"92262","area":"cv","t":"prob","p":515000,"op":515000,"bd":3,"ba":2,"sf":1824,"yr":1984,"lot":10890,"pool":"No","gar":"3-car garage","dom":14,"hoa":0,"lat":33.850225,"lon":-116.526532,"rehab":"heavy","why":"Probate fixer on fee land in Desert Park Estates, 3-car garage and a big lot. Listing says bring your contractor, and court confirmation is not required, so it can close like a normal sale.","risks":["Probate: sold as-is","Listing calls it a fixer, so budget a full interior"],"comps":[["2139 N Deborah Rd",999000,"2026-07-20",1927,0.08],["2625 N Cypress Rd",570000,"2026-09-28",1862,0.25],["2123 E Nicola Rd",800000,"2026-12-08",1995,0.14],["2765 N Cerritos Rd",700000,"2026-08-07",1860,0.34],["2155 E Nicola Rd",984500,"2026-07-10",2108,0.11]],"desc":"Single-story 3 bed, 2 bath in Desert Park Estates on fee land, with mountain views, a 3-car garage and a large backyard.","cond":"Fixer. The listing calls it a diamond in the rough that needs a full transformation. Sold as-is."},{"id":"sunrise","a":"715 N Sunrise Way","c":"Palm Springs","z":"92262","area":"cv","t":"reo","p":515000,"op":562500,"bd":3,"ba":2,"sf":1584,"yr":1956,"lot":5663,"pool":"Private in-ground pool","gar":"No garage (off-street parking)","dom":155,"hoa":0,"lat":33.833136,"lon":-116.528488,"rehab":"medium","why":"Bank-owned Mid-Century near Movie Colony East with a pool, cut $47,500. The third bedroom was turned into a dining room, so restoring it adds a bedroom. Nearby sales run far above list per sqft.","risks":["1956 build: plan on plumbing, electrical and roof","Listing says solar; check if it is owned or leased","155 days on market"],"comps":[["1538 E Verbena Dr",1000000,"2026-07-02",1431,0.13],["777 N Calle Rolph",900000,"2026-09-02",1408,0.1],["1820 E Park Dr",899000,"2026-06-08",1423,0.3],["835 N Farrell Dr",885000,"2026-10-01",1516,0.56],["511 N Cantera Cir",735000,"2026-10-29",1304,0.35]],"desc":"Single-story 1956 Mid-Century near Movie Colony East with a private in-ground pool, solar, central air and a separate-entry flex room.","cond":"Dated, livable. Built as 3 bedrooms; the third was turned into a dining room. Needs updating throughout."},{"id":"vistachino","a":"67710 Vista Chino","c":"Cathedral City","z":"92234","area":"cv","t":"prob","p":455000,"op":455000,"bd":3,"ba":3,"sf":1608,"yr":1983,"lot":8712,"pool":"No","gar":"2-car garage","dom":4,"hoa":0,"lat":33.845163,"lon":-116.480746,"rehab":"medium","why":"New probate listing (4 days) with a new roof, a possible 4th bedroom and mountain views. No HOA. Fresh listings like this move fast.","risks":["Probate: sold as-is","Fronts busy Vista Chino (traffic noise cuts resale)"],"comps":[["67690 Peineta Rd",350000,"2026-06-18",1702,0.06],["67420 Quijo Rd",434000,"2026-12-07",1619,0.39],["27305 Hombria Dr",420000,"2026-10-23",1531,0.32],["68073 Madrid Rd",526500,"2026-06-09",1580,0.44],["68090 Santelmo Rd",515000,"2026-06-08",1681,0.54]],"desc":"Single-story 3 bed, 3 bath built in 1983 with mountain views, a 2-car garage and a possible 4th bedroom. No HOA.","cond":"Fair. New roof per the listing. Interior condition not described."},{"id":"shadowcrest","a":"27136 Shadowcrest Ln","c":"Cathedral City","z":"92234","area":"cv","t":"reo","p":400000,"op":400000,"bd":3,"ba":2,"sf":1931,"yr":1987,"lot":11326,"pool":"Community pool","gar":"2-car garage","dom":86,"hoa":429,"lat":33.851787,"lon":-116.483101,"rehab":"light","why":"Fannie Mae HomePath bank-owned home at $207/sqft, the lowest on the map in the Coachella Valley. Kitchen already updated, so this is a cosmetic flip. Gated community with pool and tennis.","risks":["$429/mo HOA","HomePath: first-look period for owner-occupants may apply"],"comps":[["67462 Rio Naches Rd",496500,"2026-06-10",1924,0.19],["67373 Rio Largo Rd",479900,"2026-08-10",1924,0.19],["27205 Hombria Dr",590000,"2026-06-30",1828,0.11],["27250 Nortada Dr",590000,"2026-07-07",2139,0.16],["67420 Quijo Rd",434000,"2026-12-07",1619,0.22]],"desc":"3 bed, 2 bath in Shadow Crest, a small gated community with a pool, spa and tennis. Big lot with mature trees; primary suite has a retreat room.","cond":"Good. Kitchen updated with quartz and white cabinets, guest bath updated. Some listing photos were digitally altered."},{"id":"vistadr","a":"38211 Vista Dr","c":"Cathedral City","z":"92234","area":"cv","t":"reo","p":639900,"op":689900,"bd":3,"ba":2.5,"sf":1728,"yr":1979,"lot":11326,"pool":"Private in-ground pool","gar":"2-car garage","dom":62,"hoa":0,"lat":33.770714,"lon":-116.472909,"rehab":"light","why":"Bank-owned pool home on a flag lot in Cathedral City Cove, cut $50,000. Two-story with a mountain-view deck. Cove sales near $420 to $530/sqft leave room after a cosmetic refresh.","risks":["Two-story (smaller buyer pool here)","Tight spread at list"],"comps":[["68425 Indigo Ln",750000,"2026-12-07",1872,0.15],["68195 Grandview Ave",590000,"2026-06-22",1828,0.21],["38053 Chris Dr",763000,"2026-10-28",1440,0.11],["39091 Paradise Way",770000,"2026-07-17",1806,0.48],["38400 Dorn Rd",685000,"2026-11-25",1476,0.3]],"desc":"Two-story 3 bed, 2.5 bath on a flag lot in Cathedral City Cove with a heated private pool and an upstairs mountain-view deck.","cond":"Fair to good. Primary suite is on the main floor. No major repairs described."},{"id":"camacho","a":"52233 Calle Camacho","c":"Coachella","z":"92236","area":"cv","t":"ss","p":430000,"op":430000,"bd":4,"ba":2,"sf":1464,"yr":1977,"lot":7841,"pool":"No","gar":"2-car garage","dom":29,"hoa":0,"lat":33.669693,"lon":-116.18324,"rehab":"medium","why":"Short sale sold as-is, 4 bedrooms with a big backyard and room for a pool or ADU. No HOA. Lower IID power rates in Coachella help resale.","risks":["Short sale: lender must approve the price","Sold as-is, no repairs"],"comps":[["51724 Douma St",300000,"2026-06-03",1440,0.33],["51946 Douma St",443000,"2026-08-19",1539,0.29],["84850 Calle Lya",430000,"2026-08-18",1248,0.25],["84532 Vermouth Dr",450000,"2026-07-08",1401,0.55],["85416 Cairo St",440000,"2026-11-25",1554,0.52]],"desc":"Single-story 4 bed, 2 bath in an established Coachella neighborhood near parks, with a large backyard and room for a pool or ADU.","cond":"Needs work. Sold strictly as-is, seller will make no repairs."},{"id":"nogales","a":"77595 Calle Nogales","c":"La Quinta","z":"92253","area":"cv","t":"prob","p":359000,"op":359000,"bd":2,"ba":1,"sf":872,"yr":1951,"lot":4792,"pool":"No","gar":"No garage","dom":77,"hoa":0,"lat":33.665219,"lon":-116.311235,"rehab":"heavy","why":"La Quinta Cove probate fixer, cheapest way into La Quinta. Listing says it is built as 3 bed, 2 bath but records show 2 bed, 1 bath, so permits matter.","risks":["Records show 2 bd/1 ba; listing says 3/2 (permit check)","1951 build: heavy rehab","Small lot"],"comps":[["52415 Avenida Velasco",330000,"2026-07-10",720,0.22],["52295 Avenida Alvarado",280000,"2026-08-24",1068,0.29],["52860 Avenida Ramirez",479000,"2026-04-17",1380,0.05],["52880 Avenida Navarro",415000,"2026-04-29",1230,0.4],["53175 Avenida Juarez",500000,"2026-10-16",1248,0.38]],"desc":"Small 1951 home in the La Quinta Cove, close to shopping, dining and golf.","cond":"Fixer. Probate sale, as-is. Laid out as 3 bed, 2 bath, though records show 2 bed, 1 bath."},{"id":"altaloma","a":"12735 Avenida Alta Loma","c":"Desert Hot Springs","z":"92240","area":"cv","t":"ss","p":349000,"op":430000,"bd":3,"ba":2,"sf":1624,"yr":1989,"lot":8276,"pool":"No","gar":"2-car garage","dom":431,"hoa":0,"lat":33.956593,"lon":-116.473666,"rehab":"light","why":"Short sale cut $81,000 from the original price after a long run. Already updated (kitchen, paint), so it is a light-touch resale or rental.","risks":["Short sale: lender sets the price","Leased solar the buyer may need to assume","431 days on market"],"comps":[["13151 Cuando Way",415000,"2026-12-15",1598,0.45],["12795 Casa Loma Rd",510000,"2026-09-29",1730,0.71],["12074 Tamar Dr",425000,"2026-08-05",1651,0.86],["12723 Parma Dr",411000,"2026-10-15",1866,0.75],["12275 Verbena Dr",365000,"2026-09-03",1616,1.11]],"desc":"Single-story 3 bed, 2 bath in the Desert Hot Springs hills with panoramic views, a stone fireplace and a 2-car garage.","cond":"Updated. Remodeled kitchen with stainless appliances, updated primary bath, newer paint. Leased solar."},{"id":"sanbruno","a":"66977 San Bruno Rd","c":"Desert Hot Springs","z":"92240","area":"cv","t":"reo","p":450000,"op":450000,"bd":4,"ba":2.5,"sf":2149,"yr":2007,"lot":12196,"pool":"No","gar":"2-car garage","dom":203,"hoa":0,"lat":33.970912,"lon":-116.492895,"rehab":"light","why":"Bank-owned 4-bedroom, 2007 build on a corner lot with RV parking. Newer build means fewer surprises behind the walls.","risks":["Tenant occupied: no access without notice","Desert Hot Springs resale $/sqft is low"],"comps":[["11565 Ambrosio Dr",275000,"2026-06-04",1739,0.44],["12074 Tamar Dr",425000,"2026-08-05",1651,0.75],["12275 Verbena Dr",365000,"2026-09-03",1616,0.8],["12723 Parma Dr",411000,"2026-10-15",1866,1.06],["12795 Casa Loma Rd",510000,"2026-09-29",1730,1.13]],"desc":"Custom-built 2007 single-story 4 bed, 2.5 bath on a corner lot with RV parking, a covered patio and desert views.","cond":"Good. Tile and carpet, low-care landscaping. Tenant occupied."},{"id":"falsetto","a":"78954 Falsetto Dr","c":"Palm Desert","z":"92211","area":"cv","t":"reo","p":550000,"op":550000,"bd":2,"ba":2,"sf":2156,"yr":2003,"lot":7405,"pool":"No","gar":"Garage not listed","dom":30,"hoa":156,"lat":33.794404,"lon":-116.284052,"rehab":"light","why":"Bank-owned in Palm Desert's Sun City area at $255/sqft. Big floor plan, 2003 build. Nearby sales are steady, so the margin comes from a cosmetic refresh.","risks":["$156/mo HOA","Likely a 55+ community (check)","Only 2 bedrooms"],"comps":[["78874 Falsetto Dr",565000,"2026-06-30",1914,0.11],["78520 Rainswept Way",526000,"2026-08-25",2142,0.32],["35236 Minuet Dr",556000,"2026-08-17",2102,0.29],["34901 Staccato St",530000,"2026-09-09",2065,0.31],["78743 Yellen Dr",435000,"2026-11-12",2045,0.31]],"desc":"Large single-story 2 bed, 2 bath in a Palm Desert community, with an open layout and a covered patio.","cond":"Average. Neutral finishes, no repairs or upgrades described."},{"id":"pansy","a":"47801 Pansy St","c":"Indio","z":"92201","area":"cv","t":"fix","p":520000,"op":520000,"bd":4,"ba":3,"sf":1769,"yr":1999,"lot":8276,"pool":"Pool + spa","gar":"2-car garage","dom":69,"hoa":0,"lat":33.700269,"lon":-116.26331,"rehab":"medium","why":"Fixer with a pool and spa, no HOA, and an attached casita with its own entrance. Listing says it needs repairs throughout. Nearby Indio sales run $300 to $430/sqft.","risks":["Occupied: do not disturb","Repairs needed throughout","Two-story"],"comps":[["80687 Veranda Ln",760000,"2026-09-01",1769,0.39],["80663 Martinique Ave",640000,"2026-08-17",1650,0.41],["47496 Manteca Ct",540000,"2026-07-24",2035,0.34],["48701 Gibraltar St",725000,"2026-09-16",2008,0.43],["48180 Chandler Ct",537000,"2026-06-09",1873,0.62]],"desc":"Two-story 4 bed, 3 bath with a pool and spa, no HOA, and an attached 1 bed, 1 bath casita with its own entrance.","cond":"Needs repairs and improvements throughout, per the listing. Occupied."},{"id":"vialeon","a":"32320 Via Leon","c":"Thousand Palms","z":"92276","area":"cv","t":"fix","p":295000,"op":295000,"bd":3,"ba":1,"sf":1038,"yr":1969,"lot":7841,"pool":"No","gar":"No garage","dom":196,"hoa":0,"lat":33.81395,"lon":-116.345511,"rehab":"heavy","why":"Handyman special on an R-2 zoned lot, so there may be room to add a unit. Cheapest Coachella Valley house on the map.","risks":["Only 1 bath","1969 build: heavy rehab","R-2 plans need county approval"],"comps":[["33873 Drifting Sands Cir",399000,"2026-07-24",1397,1.72],["33854 Palm Lake Cir",355000,"2026-05-28",1397,1.77],["30651 Desert Moon Dr",450000,"2026-12-09",1258,2.15],["30590 Arbol Real",370000,"2026-07-14",960,2.68],["31474 Via Ventana",375000,"2026-05-15",1164,2.86]],"desc":"Single-story 3 bed, 1 bath on an R-2 zoned lot in Thousand Palms.","cond":"Handyman special. Needs updating throughout."},{"id":"iona","a":"55519 Iona Ln","c":"Yucca Valley","z":"92284","area":"yv","t":"reo","p":249900,"op":264900,"bd":4,"ba":2,"sf":1571,"yr":1972,"lot":14850,"pool":"No","gar":"No garage (detached outbuilding)","dom":198,"hoa":0,"lat":34.103615,"lon":-116.452944,"rehab":"medium","why":"Bank-owned 4-bedroom under $250K after a $15,000 cut. Listed as a renovation candidate with mountain views and an outbuilding.","risks":["Fell out of escrow once","No garage","Septic likely"],"comps":[["7552 Elk Trl",410000,"2026-08-27",1348,0.82],["56771 Piute Trl",405000,"2026-10-02",1550,1.57],["6910 Wamego Trl",420000,"2026-11-24",1621,1.68],["7674 Rockaway Ave",395000,"2026-07-21",1896,1.45],["7092 Mohawk Trl",350000,"2026-07-24",1264,1.61]],"zpid":17489657,"desc":"Single-level 4 bed, 2 bath on about a third of an acre with mountain views, a brick fireplace, a covered patio and a detached outbuilding.","cond":"Needs renovation. Listing pitches a kitchen redesign and updates."},{"id":"hanford","a":"7009 Hanford Ave","c":"Yucca Valley","z":"92284","area":"yv","t":"reo","p":299900,"op":299900,"bd":3,"ba":2,"sf":1412,"yr":1981,"lot":18020,"pool":"No","gar":"Garage not listed","dom":8,"hoa":0,"lat":34.125745,"lon":-116.393119,"rehab":"medium","why":"New bank-owned listing (8 days) after a foreclosure sale. 3 bed, 2 bath on a 0.41-acre lot near town.","risks":["Condition not described","Septic likely"],"comps":[["6829 Palisade Way",315000,"2026-12-15",1368,0.3],["6946 Lennox Ave",459000,"2026-06-11",1620,0.13],["7348 Palomar Ave",320000,"2026-06-09",1719,0.47],["7504 Balsa Ave",374000,"2026-07-13",1658,0.66],["58357 Delano Trl",300000,"2026-12-09",1092,0.62]],"zpid":17499356,"desc":"Single-story 3 bed, 2 bath, about 1,412 sqft, on a 0.41-acre lot in an established part of Yucca Valley.","cond":"Not described. Bank-owned after foreclosure, so expect as-is."},{"id":"redondo","a":"57523 Redondo St","c":"Yucca Valley","z":"92284","area":"yv","t":"reo","p":324900,"op":324900,"bd":3,"ba":3,"sf":2144,"yr":1959,"lot":18731,"pool":"No","gar":"Carports, no garage","dom":214,"hoa":0,"lat":34.138653,"lon":-116.40867,"rehab":"heavy","why":"Biggest house on the map at $152/sqft. 1959 build, so price in systems. 214 days on market gives room to offer under list.","risks":["1959 build: plumbing, electrical, roof","Large homes resell lower per sqft","Septic likely"],"comps":[["57361 Saint Marys Dr",363000,"2026-10-05",1507,0.59],["5073 Wallaby St",427000,"2026-07-02",2154,1.76],["6946 Lennox Ave",459000,"2026-06-11",1620,1.28],["6829 Palisade Way",315000,"2026-12-15",1368,1.28],["7348 Palomar Ave",320000,"2026-06-09",1719,1.7]],"zpid":17496545,"desc":"Large 1959 home, 3 bed, 3 bath, 2,144 sqft, on 0.43 acres with two carports.","cond":"Dated. Bank-owned. Plan on plumbing, electrical and roof for a home this age."},{"id":"pueblo","a":"58298 Pueblo Trl","c":"Yucca Valley","z":"92284","area":"yv","t":"reo","p":259900,"op":259900,"bd":2,"ba":2,"sf":1310,"yr":1962,"lot":19602,"pool":"No","gar":"2-car garage","dom":178,"hoa":0,"lat":34.116352,"lon":-116.392426,"rehab":"heavy","why":"Bank-owned project with a 2-car garage on nearly half an acre. 178 days on market.","risks":["Only 2 bedrooms","1962 build: heavy rehab","Septic likely"],"comps":[["58357 Delano Trl",300000,"2026-12-09",1092,0.08],["7504 Balsa Ave",374000,"2026-07-13",1658,0.23],["7348 Palomar Ave",320000,"2026-06-09",1719,0.26],["7891 Victor Vista Ave",350000,"2026-10-29",1285,0.93],["6829 Palisade Way",315000,"2026-12-15",1368,0.88]],"zpid":17493368,"desc":"1962 home, 2 bed, 2 bath, on nearly half an acre with a 2-car garage.","cond":"Project. Bank-owned and marketed to investors."},{"id":"pimlico","a":"58068 Pimlico St","c":"Yucca Valley","z":"92284","area":"yv","t":"prob","p":157500,"op":162500,"bd":3,"ba":1.5,"sf":1100,"yr":1984,"lot":17860,"pool":"No","gar":"2-car garage","dom":289,"hoa":0,"lat":34.18532,"lon":-116.396416,"rehab":"heavy","why":"Court-ordered receiver sale, the cheapest 3-bedroom on the map at $143/sqft. Corner lot with a 2-car garage. Listing says it needs substantial rehab and wants experienced buyers, which fits a contractor.","risks":["Court approval may be needed (longer close)","Needs substantial rehab","Buyer must show rehab experience"],"comps":[["4374 Linda Lee Dr",400000,"2026-07-28",1551,1.36],["58859 Campero Dr",310000,"2026-07-02",1338,1.88],["5161 Linda Lee Dr",224900,"2026-06-10",1298,2.16],["5073 Wallaby St",427000,"2026-07-02",2154,2.27],["6829 Palisade Way",315000,"2026-12-15",1368,3.91]],"zpid":17497996,"desc":"3 bed, 1.5 bath, 1984 build, on a 0.41-acre corner lot with a 2-car garage.","cond":"Needs substantial rehab, per the court-appointed receiver. Sold as-is."},{"id":"lindalee","a":"5731 Linda Lee Dr","c":"Yucca Valley","z":"92284","area":"yv","t":"reo","p":198000,"op":198000,"bd":3,"ba":2,"sf":1456,"yr":1982,"lot":46174,"pool":"Lap pool","gar":"4-car garage","dom":9,"hoa":0,"lat":34.148823,"lon":-116.375725,"rehab":"medium","why":"Bank-owned 3 bed on 1.06 acres with a 4-car garage and a lap pool for $136/sqft. Listed 9 days ago and priced to draw offers.","risks":["Dirt road","Heating not listed","Will draw multiple offers"],"comps":[["5161 Linda Lee Dr",224900,"2026-06-10",1298,0.72],["58859 Campero Dr",310000,"2026-07-02",1338,0.93],["6829 Palisade Way",315000,"2026-12-15",1368,1.58],["4374 Linda Lee Dr",400000,"2026-07-28",1551,1.78],["6946 Lennox Ave",459000,"2026-06-11",1620,1.75]],"zpid":17498878,"desc":"3 bed, 2 bath on 1.06 acres with a 4-car garage (2 attached, 2 detached), a lap pool and views.","cond":"Needs work. No heating system listed. On a dirt road."},{"id":"lamirada","a":"4805 Avenida La Mirada","c":"Joshua Tree","z":"92252","area":"jt","t":"reo","p":213750,"op":213750,"bd":3,"ba":2,"sf":1120,"yr":1958,"lot":20909,"pool":"No","gar":"1-car garage","dom":11,"hoa":0,"lat":34.165825,"lon":-116.30891,"rehab":"medium","why":"Bank-owned 3-bedroom in Joshua Tree at $191/sqft, on a paved road with central air. Cash only, which keeps out most owner-occupants.","risks":["Cash only","1958 build","Septic"],"comps":[["4884 Avenida Del Sol",360000,"2026-07-15",1289,0.46],["61587 Desert Air Rd",316500,"2026-11-13",1080,2.4],["61869 Grand View Cir",352500,"2026-08-18",1261,2.51],["61714 Alta Mesa Dr",390000,"2026-12-03",1275,3.07],["61619 Granada Dr",285000,"2026-08-18",1448,2.84]],"zpid":17498715,"desc":"3 bed, 2 bath, 1958 build, on about half an acre on a paved road, with central heat and air and a 1-car garage.","cond":"Fair. Bank-owned, cash only, priced to move."},{"id":"sunset","a":"7815 Sunset Rd","c":"Joshua Tree","z":"92252","area":"jt","t":"prob","p":500000,"op":500000,"bd":3,"ba":2,"sf":1610,"yr":1988,"lot":18085,"pool":"No","gar":"2-car garage","dom":42,"hoa":0,"lat":34.111019,"lon":-116.317614,"rehab":"light","why":"Probate with full authority (IAEA), so no court confirmation. Close to the National Park entrance with a sunroom and a big lot.","risks":["Probate: seller has no knowledge of condition","Tight spread at list"],"comps":[["61714 Alta Mesa Dr",390000,"2026-12-03",1275,0.75],["61619 Granada Dr",285000,"2026-08-18",1448,1.0],["61869 Grand View Cir",352500,"2026-08-18",1261,1.3],["61587 Desert Air Rd",316500,"2026-11-13",1080,1.46],["4884 Avenida Del Sol",360000,"2026-07-15",1289,3.68]],"desc":"3 bed, 2 bath on an 18,085 sqft lot near the National Park, with a sunroom and a landscaped backyard.","cond":"Unknown. Probate seller has no knowledge of condition. Sold as-is."},{"id":"blair","a":"62660 Blair Ln","c":"Joshua Tree","z":"92252","area":"jt","t":"ss","p":195000,"op":195000,"bd":0,"ba":1,"sf":1000,"yr":1955,"lot":217800,"pool":"Spa","gar":"No garage","dom":9,"hoa":0,"lat":34.196073,"lon":-116.295796,"rehab":"heavy","land":true,"why":"Short sale cabin on 5 acres. Listing says zoning may allow two homes plus guest units, so this is a build or land play rather than a flip.","risks":["Short sale: lender approval","Studio cabin (0 bedrooms on record)","Zoning claims need county check"],"comps":[],"desc":"Studio cabin on 5 acres with south-facing park views, a covered spa and a fire pit. Room for RVs and horses.","cond":"Rustic. Zoning may allow two homes plus guest units (buyer to verify)."},{"id":"murrieta","a":"6343 Murrieta Ave","c":"Yucca Valley","z":"92284","area":"yv","t":"pend","p":299000,"op":299000,"bd":2,"ba":1.5,"sf":1534,"yr":1960,"lot":17860,"pool":"No","gar":"2-car garage","dom":42,"hoa":0,"lat":34.13798,"lon":-116.407486,"rehab":"heavy","why":"Bank-owned and now pending. Kept on the map to show how fast these move.","risks":["Pending: back-up offers only"],"comps":[["57361 Saint Marys Dr",363000,"2026-10-05",1507,0.57],["6946 Lennox Ave",459000,"2026-06-11",1620,1.2],["6829 Palisade Way",315000,"2026-12-15",1368,1.2],["7504 Balsa Ave",374000,"2026-07-13",1658,1.61],["7348 Palomar Ave",320000,"2026-06-09",1719,1.63]],"zpid":17496556,"desc":"2 bed, 1.5 bath, 1960 build, on 0.41 acres with a 2-car garage and wide views.","cond":"Investment opportunity per listing. Now pending."}];</script>
+<script src="mapdata.js?v=20261218b"></script>
+<script src="app.js?v=20261218b"></script>
+</body>
+</html>
