@@ -456,7 +456,7 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
       <div class="pop" id="pop" hidden></div>
     </div>
     <div class="mhint" id="mhint">Tap any tag or dot for details.</div>
-    <details class="note mnote"><summary><span class="ni">i</span>How to use the map<span class="nc">© OpenStreetMap · Census · Overture</span></summary><div class="nb">Streets and pin locations come from US Census map data. Land colors (green parks and golf, blue washes, sand desert, lighter neighborhoods) come from OpenStreetMap contributors via Overture Maps. Rings show ¼, ½ and 1 mile from the subject. North is up. Pinch with two fingers or use + and − to zoom, and two fingers move the map. Tap ⛶ for full screen, where one finger moves it. When it gets crowded, tags shrink to just the price; zoom in for the full tags. Tap any tag or dot for details, Google Maps and Zillow.</div></details>
+    <details class="note mnote"><summary><span class="ni">i</span>How to use the map<span class="nc">© OpenStreetMap · Census · Overture</span></summary><div class="nb">Streets and pin locations come from US Census map data. Land colors (green parks and golf, blue washes, sand desert, lighter neighborhoods) come from OpenStreetMap contributors via Overture Maps. Rings show ¼, ½ and 1 mile from the open house property. North is up. Pinch with two fingers or use + and − to zoom, and two fingers move the map. Tap ⛶ for full screen, where one finger moves it. When it gets crowded, tags shrink to just the price; zoom in for the full tags. Tap any tag or dot for details, Google Maps and Zillow.</div></details>
   </div>
     <section class="summary sumb" aria-label="Summary">
     <div class="stats">
@@ -741,7 +741,7 @@ function draw(){
   const st=el("text",{x:14,y:VH-24,"font-size":10,"font-weight":600,fill:C.muted}); st.textContent=bl;
 
   const shown=D.filter(o=>(!window.BUDGET||o.p<=window.BUDGET)&&(filters.size?(o.k==="active"&&szOf(o)===filters.size):filters.top?o.best:filters[o.k]));
-  const items=[{...S,k:"subject",label:"SUBJECT $715K",l2:"1,870 sf · $382/sf"}].concat(shown.slice().sort((a,b)=>(b.best||0)-(a.best||0)).map(o=>({...o,label:o.k==="sold"?short(o.p)+" · "+o.d.split(" ")[0]:o.k==="pending"?short(o.p)+" pending":short(o.p)+" asking",l2:o.sf.toLocaleString("en-US")+" sf · $"+Math.round(o.p/o.sf)+"/sf"})));
+  const items=[{...S,k:"subject",label:"OPEN HOUSE PROPERTY $715K",l2:"1,870 sf · $382/sf"}].concat(shown.slice().sort((a,b)=>(b.best||0)-(a.best||0)).map(o=>({...o,label:o.k==="sold"?short(o.p)+" · "+o.d.split(" ")[0]:o.k==="pending"?short(o.p)+" pending":short(o.p)+" asking",l2:o.sf.toLocaleString("en-US")+" sf · $"+Math.round(o.p/o.sf)+"/sf"})));
   // CROWD-V1 tags: subject + selected first, then top comps, then nearest. Full tags when there is room,
   // short price pills when crowded, a plain dot (still tappable) when even a pill would overlap.
   const pri=o=>o.k==="subject"?0:o.a===sel?1:o.best?2:3;
@@ -772,7 +772,7 @@ function draw(){
     const [x,y]=dots[i];
     const isOn=sel===o.a, forced=o.k==="subject"||isOn;
     const fs=(o.k==="subject"?12.5:11.5)*TS, fs2=fs-2*TS, w=Math.max(o.label.length*fs*0.6,o.l2.length*fs2*0.56)+14*TS, h=fs+fs2+13*TS;
-    const cl=o.k==="subject"?"SUBJECT":short(o.p), cfs=12*TS, cw=cl.length*cfs*0.6+12*TS, ch=cfs+9*TS;
+    const cl=o.k==="subject"?"OPEN HOUSE":short(o.p), cfs=12*TS, cw=cl.length*cfs*0.6+12*TS, ch=cfs+9*TS;
     let best=null, compact=false;
     if(forced||!dense) best=spot(x,y,w,h,[14,26,40,56,74,94],false);
     if(!best&&!forced){ best=spot(x,y,cw,ch,[7,14,24,36,50],false); compact=!!best; }
