@@ -321,6 +321,15 @@ function flipBoxes(h){ if(!h.f) return `<p class="fine">No flip numbers: ${h.lan
    <button type="button" class="fx" data-x="arv" data-h="${h.id}"><span class="k">ARV</span><span class="v">${k$(h.arv)}</span></button>
    <button type="button" class="fx ${f.spread>=0?"g":"r"}" data-x="spread" data-h="${h.id}"><span class="k">Spread</span><span class="v">${k$(f.spread)}</span></button>
    <button type="button" class="fx ${f.profit>=0?"g":"r"}" data-x="profit" data-h="${h.id}"><span class="k">Est. profit</span><span class="v">${k$(f.profit)}</span></button></div>`; }
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const dfmt=d=>{ if(!d) return ""; const [y,m,dd]=d.split("-").map(Number); return `${MON[m-1]} ${dd}, ${y}`; };
+function tlSum(h){ const t=h.tl||[], cuts=t.length-1, drop=(t[0]?t[0][0]:h.p)-h.p;
+  return cuts>0?`${cuts} price cut${cuts>1?"s":""}, −${k$(drop)} (${Math.round(drop/t[0][0]*100)}%)`:"No price cuts"; }
+function tlStrip(h){ const t=h.tl||[]; return `<button type="button" class="tlstrip" data-x="tl" data-h="${h.id}"><span>Listed ${dfmt(t[0]&&t[0][1])}</span><span class="${t.length>1?"cut":""}">${tlSum(h)}</span><span>${h.dom} days on market</span><span class="go">Timeline ›</span></button>`; }
+function tlHTML(h){ const t=h.tl||[]; let prev=null;
+  return `<ol class="tl">${t.map((e,i)=>{ const [p,d,l]=e; const ch=prev!=null?p-prev:0; prev=p;
+    return `<li class="${i?"cut":"lst"}"><span class="td">${d?dfmt(d):"Date not published"}</span><span class="tt"><b>${l==="Listed"?"Listed at":"Price cut to"} ${fmt(p)}</b>${ch?` <span class="neg">−${fmt(-ch)}</span>`:""}</span></li>`; }).join("")}
+    <li class="now"><span class="td">${window.ASOF}</span><span class="tt"><b>Now ${fmt(h.p)}</b> · ${h.dom} days on market${h.t==="pend"?" · pending":""}</span></li></ol>`; }
 function scoreBtn(h){ const v=h.sc.v; return `<button type="button" class="score" data-x="score" data-h="${h.id}"><span class="sb" style="background:${scoreCol(v)}">${v==null?"—":v+"/10"}</span><span class="sr">${esc(h.sc.why)} ›</span></button>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-x]"); if(!b) return; e.stopPropagation(); const h=b.dataset.h?H$(b.dataset.h):null; EXPL[b.dataset.x]&&EXPL[b.dataset.x](h); });
 const compsTable=h=>`<table class="mini"><tr><th>Sold nearby</th><th class="r">Price</th><th class="r">Sqft</th><th class="r">$/sf</th><th class="r">Mi</th></tr>${h.comps.map((c,i)=>{const top=topIdx(h).includes(i);return `<tr><td>${esc(c[0])}<br><span class="fine">${new Date(c[2]+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</span></td><td class="r">${k$(c[1])}</td><td class="r">${c[3].toLocaleString()}</td><td class="r">${top?"<b>":""}$${Math.round(c[1]/c[3])}${top?"</b>":""}</td><td class="r">${c[4]}</td></tr>`;}).join("")}</table>`;
@@ -333,6 +342,7 @@ const EXPL={
  profit:h=>{const f=h.f;openX("Estimated profit with hard money",`<div class="bigv">${fmt(f.profit)}</div>${brkHTML(f)}<p class="mut">Buying at list with the calculator's loan terms (${A.rate}% interest, ${A.pts} points, ${A.months} months). Change them in the calculator and every home updates.</p><button type="button" class="btn" data-calc="${h.id}">Open in the calculator</button>`);},
  score:h=>{const s=h.sc;openX("Deal Score",`<div class="bigv" style="color:${scoreCol(s.v)}">${s.v==null?"Not scored":s.v+"/10"}</div><p>Starts at 5, then:</p><table class="mini">${s.pts.map(p=>`<tr><td>${esc(p[0])}</td><td class="r"><b>${p[1]>0?"+":""}${p[1]}</b></td></tr>`).join("")}<tr><th>Score (1 to 10)</th><th class="r">${s.v==null?"—":s.v}</th></tr></table><p class="mut">Profit margin points: 20%+ of ARV adds 4, 15% adds 3, 10% adds 2, 5% adds 1, a loss takes off 2 or 3. It changes when you change the loan terms or rehab costs.</p>`);},
  rent:h=>{const r=FMR[Math.min(4,h.bd)];openX("Rent if you hold it",`<div class="bigv">${fmt(r)}/mo</div><p><b>Source:</b> HUD FY2026 Fair Market Rent, Riverside–San Bernardino–Ontario metro, ${h.bd||0}-bedroom. That is roughly what a housing voucher can cover. Open-market rents in the High Desert often run lower, so check local rentals.</p>${rentHTML(h,true)}`);},
+tl:h=>openX("Price history and timeline",`<div class="bigv">${tlSum(h)}</div>${tlHTML(h)}<p>${h.dom>=120?"A long time on the market and price cuts usually mean the seller is more open to a lower offer.":h.dom<=14?"A new listing, so expect other offers. Cuts haven't had time to happen yet.":"Watch for the next price cut. Sellers often cut again after 30 to 60 more days."}</p><p class="fine">From this listing's public price history as of ${window.ASOF}. Days on market is the listing page's count. Some earlier cut dates aren't published.</p>`),
  dom:h=>openX("Days on market",`<div class="bigv">${h.dom} days</div><p>From the public listing page as of ${window.ASOF}. ${h.dom>=120?"A long run usually means the seller is more flexible on price.":h.dom<=10?"Brand new, so expect other offers.":""}</p>`),
 };
 function brkHTML(f){ return `<div class="brk"><span>ARV (resale)</span><span>${fmt(f.arv)}</span><span>− Purchase</span><span>${fmt(f.price)}</span><span>− Rehab</span><span>${fmt(f.rehab)}</span><span>− Buying closing (${A.bc}%)</span><span>${fmt(f.buyC)}</span><span>− Points (${A.pts}% of ${k$(f.loan)} loan)</span><span>${fmt(f.pts)}</span><span>− Lender fees</span><span>${fmt(f.fees)}</span><span>− Interest, ${f.m} mo (rehab draws average half out)</span><span>${fmt(f.interest)}</span><span>− Taxes, insurance, utilities, HOA</span><span>${fmt(f.hold)}</span><span>− Selling costs (${A.sc}%)</span><span>${fmt(f.sellC)}</span><span class="t">Est. profit</span><span class="t">${fmt(f.profit)}</span></div>`; }
@@ -351,7 +361,7 @@ function select(id){ sel=sel===id?null:id; const h=sel?H$(sel):null; const pop=$
   view.cx=h.x; view.cy=h.y+(Ht*0.18)/view.s;
   pop.innerHTML=`<div class="ph"><div><div class="pk" style="color:${TCOL[h.t]}">${typeName(h)}${h.t==="pend"?"":" · "+AREA[h.area]}</div><div class="pa">${esc(h.a)}</div><div class="pc">${esc(h.c)}, CA ${h.z}</div></div><button class="x" aria-label="Close details">×</button></div>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pp">${fmt(h.p)}</span>${scoreBtn(h)}</div>
-   ${h.op>h.p?`<div class="pc">Was ${fmt(h.op)}, cut ${fmt(h.op-h.p)}</div>`:""}
+   ${tlStrip(h)}
    ${factsHTML(h)}
    <div class="why"><b>Why it's a deal:</b> ${esc(h.why)}</div>
    ${flipBoxes(h)}
@@ -385,16 +395,18 @@ const rowsHTML=(list,val)=>`<div style="display:flex;flex-direction:column;gap:4
 
 // ---------- deal list
 const cmpSet=new Set();
-function renderList(){ const v=H.filter(pass).sort((a,b)=>(b.sc.v??-1)-(a.sc.v??-1)||((b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9)));
+function renderList(){ const v=H.filter(pass); const nA=v.filter(h=>h.t!=="pend").length; const dt=$("dealsT"); if(dt) dt.textContent=`All ${nA} ${nA===1?"property":"properties"}: full deal analysis`; v.sort((a,b)=>(b.sc.v??-1)-(a.sc.v??-1)||((b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9)));
   $("dlist").innerHTML=v.map(h=>`<article class="deal${h.id===sel?" on":""}" data-id="${h.id}" style="--tc:${TCOL[h.t]}">
    <div class="dh"><div><div class="dt">${typeName(h)} · ${AREA[h.area]}</div><button type="button" class="da" data-map="${h.id}">${esc(h.a)}</button><div class="dc">${esc(h.c)} · ${h.bd} bd · ${h.ba} ba · ${h.sf.toLocaleString()} sqft · $${h.psf}/sf</div></div><div class="dp">${fmt(h.p)}${h.op>h.p?`<small>cut ${k$(h.op-h.p)}</small>`:""}</div></div>
    ${scoreBtn(h)}
+   ${tlStrip(h)}
    ${flipBoxes(h)}
-   <details class="more"><summary>Full analysis, comps and condition</summary>
+   <details class="more"><summary>Full analysis, price history, comps and condition</summary>
      <div style="display:flex;flex-direction:column;gap:9px;padding-top:4px">
      <p style="margin:0;font-size:.86rem"><b>Description:</b> ${esc(h.desc)}</p>
      <p style="margin:0;font-size:.86rem"><b>Condition:</b> ${esc(h.cond)}</p>
      <div class="why"><b>Why it's a deal:</b> ${esc(h.why)}</div>
+     <div><b style="font-size:.86rem">Price history and timeline</b>${tlHTML(h)}</div>
      ${factsHTML(h)}
      ${h.f?`<div><b style="font-size:.86rem">Flip with hard money</b>${brkHTML(h.f)}</div>
      <div class="brk"><span>Cash you need to close and carry</span><span><b>${fmt(h.f.cash)}</b></span><span>Return on cash</span><span>${pct(h.f.roi)}</span><span>70% rule max offer</span><span>${fmt(h.mao)}</span></div>
@@ -418,22 +430,33 @@ $("cmpbar").onclick=()=>{ const L=[...cmpSet].map(H$);
   $("cmpd").showModal(); };
 
 // ---------- chart: list $/sf vs ARV $/sf
-function renderChart(){ const v=H.filter(h=>pass(h)&&h.f).sort((a,b)=>(a.p/a.arv)-(b.p/b.arv)); const svg=$("chart"); svg.innerHTML="";
-  const Wc=640, rowH=26, top=24, left=170, right=20, Hc=top+v.length*rowH+30; svg.setAttribute("viewBox",`0 0 ${Wc} ${Hc}`);
-  if(!v.length) return;
-  const mx=Math.ceil(Math.max(...v.map(h=>Math.max(h.psf,h.arvpsf)))/100)*100; const X=x=>left+(x/mx)*(Wc-left-right);
-  for(let t=0;t<=mx;t+=100){ el("line",{x1:X(t),x2:X(t),y1:top-6,y2:Hc-26,stroke:"#e5e7e3"},svg); const tt=el("text",{x:X(t),y:Hc-10,"text-anchor":"middle","font-size":11,fill:"#5f6b64"},svg); tt.textContent="$"+t; }
-  const lt=el("text",{x:left,y:13,"font-size":11,fill:"#5f6b64","font-weight":600},svg); lt.textContent="$ per sqft";
-  v.forEach((h,i)=>{ const y=top+i*rowH+rowH/2; const g=el("g",{style:"cursor:pointer"},svg);
-    el("rect",{x:0,y:y-rowH/2,width:Wc,height:rowH,fill:h.id===sel?"#fff6e2":"transparent"},g);
-    const t=el("text",{x:left-8,y:y+4,"text-anchor":"end","font-size":11.5,"font-weight":600,fill:"#1d2420"},g); t.textContent=h.a.length>24?h.a.slice(0,23)+"…":h.a;
-    el("line",{x1:X(h.psf),x2:X(h.arvpsf),y1:y,y2:y,stroke:h.arvpsf>h.psf?"#9bd3c1":"#f3b4ae","stroke-width":6,"stroke-linecap":"round"},g);
-    el("circle",{cx:X(h.psf),cy:y,r:5.5,fill:"#6b7280"},g); el("circle",{cx:X(h.arvpsf),cy:y,r:5.5,fill:"#0f7a64"},g);
-    el("circle",{cx:X(h.psf)-9,cy:y,r:3.5,fill:TCOLHEX[h.t]},g);
-    g.addEventListener("mouseenter",()=>{ const tip=$("tip"); const r=svg.getBoundingClientRect(), k=r.width/Wc; tip.style.left=X(h.arvpsf)*k+"px"; tip.style.top=y*k+"px"; tip.textContent=`${h.a}: list $${h.psf}/sf, ARV $${h.arvpsf}/sf`; tip.hidden=false; });
-    g.addEventListener("mouseleave",()=>$("tip").hidden=true);
-    g.addEventListener("click",()=>{ $("sec-map").scrollIntoView({behavior:"smooth",block:"start"}); sel=null; select(h.id); }); });
+const medS=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;};
+function renderChart(){ const v=H.filter(h=>pass(h)&&h.f&&h.t!=="pend").map(h=>({h,ps:h.arvpsf-h.psf,tot:h.arv-h.p})).sort((a,b)=>b.ps-a.ps);
+  const box=$("spread"); if(!v.length){ box.innerHTML=`<p class="fine">No homes with ARV in this filter.</p>`; $("spTop").innerHTML=""; return; }
+  const mx=Math.ceil(Math.max(...v.map(o=>Math.max(o.h.psf,o.h.arvpsf)))/100)*100, P=x=>(x/mx*100).toFixed(2)+"%";
+  const b=v[0], neg=v.filter(o=>o.ps<=0).length;
+  $("spTop").innerHTML=`<button type="button" class="spstat" data-x="sp-row" data-h="${b.h.id}"><span class="k">Biggest spread</span><b>+$${b.ps}/sf</b><span>${esc(b.h.a)} · ${k$(b.tot)} total</span></button>
+   <div class="spstat"><span class="k">Median spread</span><b>${(()=>{const m=medS(v.map(o=>o.ps));return (m>=0?"+$":"−$")+Math.abs(Math.round(m))+"/sf";})()}</b><span>${v.length} homes${neg?` · ${neg} with no spread at list`:""}</span></div>`;
+  let ticks=""; for(let t=0;t<=mx;t+=100) ticks+=`<span style="left:${P(t)}">$${t}</span>`;
+  box.innerHTML=`<div class="spaxis">${ticks}</div>`+v.map(({h,ps,tot})=>{ const lo=Math.min(h.psf,h.arvpsf), hi=Math.max(h.psf,h.arvpsf), ok=ps>0;
+    return `<button type="button" class="sprow${h.id===sel?" on":""}" data-x="sp-row" data-h="${h.id}" aria-label="${esc(h.a)}: list $${h.psf} per sqft, resale $${h.arvpsf} per sqft">
+      <span class="spt"><b>${esc(h.a)}</b><span class="${ok?"spv":"spv neg"}">${ok?`+$${ps}/sf · ${k$(tot)} spread`:"No spread at list price"}</span></span>
+      <span class="sptrk"><span class="spbar ${ok?"":"neg"}" style="left:${P(lo)};width:calc(${P(hi)} - ${P(lo)})"></span><span class="spd l" style="left:${P(h.psf)}"></span><span class="spd a" style="left:${P(h.arvpsf)}"></span></span></button>`; }).join("");
 }
+EXPL["sp-why"]=()=>openX("Why the spread matters",`<p><b>The spread is the gap between what a home asks and what fixed-up homes nearby sold for.</b> It's the only money available to pay for everything a flip costs:</p>
+ <ul class="risks" style="font-size:.9rem;gap:4px"><li><b>Rehab</b>, usually $30 to $85 per sqft here depending on how much work it needs.</li><li><b>Hard money</b>: points, interest and lender fees, often 5% to 8% of the loan over a 6-month flip.</li><li><b>Buying and selling</b>: about 1.5% to buy and 7% to sell (commissions, escrow, title, transfer tax).</li><li><b>Your profit.</b></li></ul>
+ <p><b>Quick check:</b> spread per sqft − rehab per sqft = what's left for costs and profit. Example: a $100/sf spread on 1,500 sqft is $150,000 to work with. A medium rehab at $55/sf uses $82,500, and loan, buying and selling costs often take another $50,000 to $60,000, which leaves little profit.</p>
+ <p><b>Why contractors should care:</b> a big spread leaves room for a full rehab and still a profit. Doing the work yourself turns part of the rehab budget into your margin. A small spread means the deal only works at a lower offer.</p>
+ <p><b>No spread at list price</b> (red) means the asking $/sqft is at or above recent resale $/sqft. It only pencils if you negotiate the price down.</p>
+ <p class="fine">Resale $/sqft (ARV) is the average of the top 3 of 5 nearby sales. Tap any row to see its numbers.</p>`);
+EXPL["sp-row"]=h=>{ if(!h) return; const ps=h.arvpsf-h.psf, tot=h.arv-h.p, rc=h.rcost||0, left=tot-rc;
+  openX(h.a,`<div class="bigv" style="color:${ps>0?"var(--good)":"var(--bad)"}">${ps>0?`+$${ps}/sqft`:"No spread at list price"}</div>
+  <div class="brk"><span>Asking</span><span>$${h.psf}/sf · ${fmt(h.p)}</span><span>Resale value (ARV)</span><span>$${h.arvpsf}/sf · ${fmt(h.arv)}</span><span><b>Spread</b></span><span><b>${ps>=0?"+":"−"}$${Math.abs(ps)}/sf · ${fmt(tot)}</b></span>
+  <span>− Rehab estimate</span><span>${fmt(rc)}</span><span>Left for loan, closing, selling and profit</span><span><b>${fmt(left)}</b></span>
+  <span>Est. profit after hard money</span><span style="color:${h.f.profit>=0?"var(--good)":"var(--bad)"}"><b>${fmt(h.f.profit)}</b></span></div>
+  <p class="fine">${esc(h.sf.toLocaleString())} sqft. The spread is resale value minus list price. Profit buys at list with the calculator's loan terms.</p>
+  <div class="btns"><button type="button" class="btn g" id="spmap">Show on map</button><button type="button" class="btn g" data-x="sp-why">Why this matters</button></div>`);
+  const m=$("spmap"); if(m) m.onclick=()=>{ $("xd").close(); $("sec-map").scrollIntoView({behavior:"smooth",block:"start"}); sel=null; select(h.id); }; };
 
 // ---------- calculator
 const CI={price:"h-price",rehab:"h-rehab",arv:"h-arv",months:"h-months",rate:"h-rate",pts:"h-pts",ltc:"h-ltc",rfin:"h-rfin",arvcap:"h-arvcap",fees:"h-fees",tax:"h-tax",util:"h-util",hoa:"h-hoa",mr:"h-mr",bc:"h-bc",sc:"h-sc"};
@@ -466,7 +489,7 @@ document.querySelectorAll("[data-txt]").forEach(a=>a.addEventListener("click",e=
   if(a.dataset.txt==="hm"&&calcH){ location.href=sms(`${HI}I ran ${fullAddr(calcH)} in the calculator at ${$("h-price").value}. Can we talk about it?`); return; }
   $("txd").showModal(); }));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.go).scrollIntoView({behavior:"smooth",block:"start"})));
-const MORE=[["sec-stats","Summary","Tap any stat"],["sec-chart","$/sqft chart","List vs. resale"],["sec-method","How the numbers work","ARV, rehab, score"],["sec-contact","Contact Eric","Call or card"]];
+const MORE=[["sec-stats","Summary","Tap any stat"],["sec-chart","Spread chart","List vs. resale, and why it matters"],["sec-method","How the numbers work","ARV, rehab, score"],["sec-contact","Contact Eric","Call or card"]];
 $("morg").innerHTML=MORE.map(m=>`<button type="button" data-mg="${m[0]}">${m[1]}<small>${m[2]}</small></button>`).join("");
 $("morg").addEventListener("click",e=>{ const b=e.target.closest("[data-mg]"); if(!b) return; $("mored").close(); $(b.dataset.mg).scrollIntoView({behavior:"smooth",block:"start"}); });
 $("qmore").onclick=()=>$("mored").showModal();
