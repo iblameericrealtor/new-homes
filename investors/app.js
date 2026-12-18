@@ -106,18 +106,34 @@ const POLYS=MD.polys.map(p=>{const rings=p[1].map(r=>dec(r,0));return {k:p[0],ri
 const LINES=MD.lines.map(l=>{const c=dec(l,1);return {c,b:bb(c)};});
 const LBL=MD.labels.map(l=>({k:l[0],n:l[1],x:wx(l[2]),y:wy(l[3])}));
 H.forEach(h=>{h.x=wx(h.lon);h.y=wy(h.lat);});
+const GX=window.GEO||{}; const gpoly=k=>(GX[k]||[]).map(r=>dec(r,0));
+const JT=gpoly("jtnp"), SS=gpoly("salton"), SRSJ=gpoly("srsj");
+const SHIELDS=(GX.shields||[]).map(([t,n,lo,la])=>({t,n,x:wx(lo),y:wy(la)}));
+const TER=new Image(); let terOK=false; TER.onload=()=>{terOK=true;draw();}; TER.src="terrain.jpg?v="+(window.VER||"1");
+const TOWNS=[["Palm Springs",-116.535,33.83,1],["Cathedral City",-116.465,33.80,1],["Desert Hot Springs",-116.50,33.965,1],["Palm Desert",-116.375,33.735,1],["Indio",-116.215,33.72,1],["La Quinta",-116.31,33.66,1],["Coachella",-116.175,33.68,1],["Yucca Valley",-116.43,34.118,1],["Joshua Tree",-116.315,34.135,1],["Thousand Palms",-116.39,33.825,1],["Rancho Mirage",-116.415,33.76,0],["Indian Wells",-116.34,33.71,0],["Bermuda Dunes",-116.285,33.745,0],["Twentynine Palms",-116.054,34.136,1],["Morongo Valley",-116.58,34.05,0],["Thermal",-116.14,33.64,0],["Mecca",-116.077,33.572,0],["Sky Valley",-116.35,33.89,0]];
+const RANGES=[["San Jacinto Mountains",-116.70,33.79],["Santa Rosa Mountains",-116.42,33.555],["Little San Bernardino Mountains",-116.34,33.975],["San Bernardino Mountains",-116.74,34.19],["Joshua Tree National Park",-116.08,33.92,1],["Salton Sea",-115.93,33.43,2]];
+function rings(rs,fill,stroke,dash,lw){ if(!rs.length) return; ctx.beginPath(); rs.forEach(r=>{ for(let i=0;i<r.length;i+=2){ const x=(r[i]-view.cx)*view.s+W/2,y=(r[i+1]-view.cy)*view.s+Ht/2; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.closePath(); });
+  if(fill){ ctx.fillStyle=fill; ctx.fill("evenodd"); } if(stroke){ ctx.setLineDash(dash||[]); ctx.strokeStyle=stroke; ctx.lineWidth=lw||1; ctx.stroke(); ctx.setLineDash([]); } }
+function shield(t,n,x,y){ const w=n.length>2?26:22, h=18; ctx.save(); ctx.translate(x,y);
+  if(t==="I"){ ctx.beginPath(); ctx.moveTo(-w/2,-h/2); ctx.lineTo(w/2,-h/2); ctx.lineTo(w/2,h/4); ctx.quadraticCurveTo(w/2,h/2+2,0,h/2+3); ctx.quadraticCurveTo(-w/2,h/2+2,-w/2,h/4); ctx.closePath(); ctx.fillStyle="#1f4fa3"; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle="#fff"; ctx.stroke(); ctx.fillStyle="#c8102e"; ctx.fillRect(-w/2+1,-h/2+1,w-2,4); }
+  else { ctx.beginPath(); ctx.roundRect?ctx.roundRect(-w/2,-h/2,w,h,5):ctx.rect(-w/2,-h/2,w,h); ctx.fillStyle="#2a7a4b"; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle="#fff"; ctx.stroke(); }
+  ctx.fillStyle="#fff"; ctx.font="800 10px Inter,Arial,sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(n,0,t==="I"?2:0.5); ctx.restore(); }
 const wrap=$("mapwrap"), cv=$("cv"), ctx=cv.getContext("2d"), ov=$("ov");
 let W=0,Ht=0,DPR=1;
-const view={s:0.01,cx:0,cy:0}; // s = px per meter, center in world meters
+const view={s:0.01,cx:0,cy:0}; window.__view=view; // s = px per meter, center in world meters
 const toS=(x,y)=>[(x-view.cx)*view.s+W/2,(y-view.cy)*view.s+Ht/2];
 const toW=(sx,sy)=>[(sx-W/2)/view.s+view.cx,(sy-Ht/2)/view.s+view.cy];
 const MINS=0.004, MAXS=1.6;
 function resize(){ const r=wrap.getBoundingClientRect(); W=r.width; Ht=r.height; DPR=Math.min(2.5,window.devicePixelRatio||1);
   cv.width=Math.round(W*DPR); cv.height=Math.round(Ht*DPR); ov.setAttribute("viewBox",`0 0 ${W} ${Ht}`); }
+let baseS=0.01;
+const zoomedIn=()=>view.s>baseS*1.3;
+const oneFinger=()=>isFS()||zoomedIn();
+function syncTouch(){ const on=zoomedIn()&&!isFS(); wrap.style.touchAction=oneFinger()?"none":"pan-y"; const b=$("mpan"); if(b) b.hidden=!on; }
 function fitTo(list,pad){ if(!list.length) list=H; if(!W) resize();
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; list.forEach(h=>{x0=Math.min(x0,h.x);x1=Math.max(x1,h.x);y0=Math.min(y0,h.y);y1=Math.max(y1,h.y);});
   const p=pad||70; const sx=(W-2*p)/Math.max(400,x1-x0), sy=(Ht-2*p-30)/Math.max(400,y1-y0);
-  view.s=Math.max(MINS,Math.min(0.06,Math.min(sx,sy))); view.cx=(x0+x1)/2; view.cy=(y0+y1)/2+12/view.s; draw(); }
+  view.s=Math.max(MINS,Math.min(0.06,Math.min(sx,sy))); baseS=view.s; view.cx=(x0+x1)/2; view.cy=(y0+y1)/2+12/view.s; draw(); }
 const CSS=getComputedStyle(document.documentElement);
 const cssv=v=>CSS.getPropertyValue(v).trim();
 const PC=[cssv("--golf"),cssv("--park"),cssv("--school"),cssv("--comm"),cssv("--water")];
@@ -128,6 +144,10 @@ function paint(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle=cssv("--map"); ctx.fillRect(0,0,W,Ht);
   const s=view.s;
+  if(terOK&&GX.ext){ const [a,b]=toS(wx(GX.ext[0]),wy(GX.ext[3])),[c,d]=toS(wx(GX.ext[2]),wy(GX.ext[1])); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high"; ctx.globalAlpha=s>0.15?0.75:1; ctx.drawImage(TER,a,b,c-a,d-b); ctx.globalAlpha=1; }
+  rings(JT,"rgba(118,158,92,.14)","rgba(78,128,66,.6)",[7,4],1.6);
+  if(s<0.03) rings(SRSJ,null,"rgba(120,100,70,.35)",[3,4],1.2);
+  rings(SS,cssv("--water"),"#8dbbd6",null,1);
   // land tints
   POLYS.forEach(p=>{ if(!visible(p.b,20)) return; if(p.k!==0&&s<0.012) return;
     ctx.beginPath(); p.rings.forEach(r=>{ for(let i=0;i<r.length;i+=2){ const x=(r[i]-view.cx)*s+W/2,y=(r[i+1]-view.cy)*s+Ht/2; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.closePath(); });
@@ -159,14 +179,12 @@ function paint(){
     const mx=(g.ax+g.bx)/2,my=(g.ay+g.by)/2; if(used.some(u=>Math.hypot(u[0]-mx,u[1]-my)<60)) return; used.push([mx,my]);
     let ang=Math.atan2(g.by-g.ay,g.bx-g.ax); if(ang>Math.PI/2)ang-=Math.PI; if(ang<-Math.PI/2)ang+=Math.PI;
     ctx.save(); ctx.translate(mx,my); ctx.rotate(ang); ctx.lineWidth=3; ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.strokeText(n,0,0); ctx.fillText(n,0,0); ctx.restore(); });
-  // town names at regional zoom
-  if(s<0.03){ ctx.font="800 12px Archivo,Arial,sans-serif"; ctx.fillStyle="rgba(47,111,107,.75)";
-    [["Palm Springs",-116.535,33.83],["Cathedral City",-116.465,33.80],["Desert Hot Springs",-116.50,33.97],["Palm Desert",-116.375,33.735],["Indio",-116.215,33.72],["La Quinta",-116.31,33.66],["Coachella",-116.175,33.68],["Yucca Valley",-116.43,34.13],["Joshua Tree",-116.315,34.135],["Thousand Palms",-116.39,33.825]].forEach(([n,lo,la])=>{ const [x,y]=toS(wx(lo),wy(la)); if(x>20&&x<W-20&&y>10&&y<Ht-10) ctx.fillText(n,x,y); }); }
   // scale bar
   const mpx=1/s; let mi=[0.1,0.25,0.5,1,2,5,10].find(m=>m*1609.34/mpx>60)||10; const bw=mi*1609.34*s;
   ctx.strokeStyle="#5f6b64"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(12,Ht-14); ctx.lineTo(12+bw,Ht-14); ctx.moveTo(12,Ht-18); ctx.lineTo(12,Ht-10); ctx.moveTo(12+bw,Ht-18); ctx.lineTo(12+bw,Ht-10); ctx.stroke();
   ctx.fillStyle="#5f6b64"; ctx.font="600 10px Inter,system-ui,sans-serif"; ctx.textAlign="left"; ctx.fillText((mi<1?mi+" mi":mi+(mi===1?" mile":" miles")),12,Ht-24);
   // north arrow
+  syncTouch();
   ctx.save(); ctx.translate(W-24,24); ctx.fillStyle="#5f6b64"; ctx.beginPath(); ctx.moveTo(0,-12); ctx.lineTo(6,6); ctx.lineTo(0,2); ctx.lineTo(-6,6); ctx.closePath(); ctx.fill(); ctx.textAlign="center"; ctx.font="700 10px Inter,sans-serif"; ctx.fillText("N",0,17); ctx.restore();
 }
 // ---------- tags (SVG overlay): full tag -> price pill -> dot, never overlapping
@@ -186,21 +204,27 @@ function drawTags(){
   const placed=[];
   const zc=document.querySelector(".zoomctl").getBoundingClientRect(), wr=wrap.getBoundingClientRect();
   placed.push({x:zc.left-wr.left-4,y:zc.top-wr.top-4,w:zc.width+8,h:zc.height+8});
-  placed.push({x:W-44,y:4,w:40,h:40}); placed.push({x:4,y:Ht-38,w:120,h:34});
+  placed.push({x:W-44,y:4,w:40,h:40}); const mp=$("mpan"); if(mp&&!mp.hidden) placed.push({x:6,y:6,w:mp.offsetWidth+8,h:mp.offsetHeight+8}); placed.push({x:4,y:Ht-38,w:120,h:34});
   const pop=$("pop"); if(!pop.hidden){ const pr=pop.getBoundingClientRect(); placed.push({x:pr.left-wr.left,y:pr.top-wr.top,w:pr.width,h:pr.height}); }
   const dots=items.map(o=>[o.x,o.y]);
-  const clash=(r,self)=>r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>Ht-2||placed.some(q=>r.x<q.x+q.w+3&&r.x+r.w+3>q.x&&r.y<q.y+q.h+3&&r.y+r.h+3>q.y)||dots.some(([x,y],i)=>i!==self&&x>r.x-6&&x<r.x+r.w+6&&y>r.y-6&&y<r.y+r.h+6);
+  const TS=view.s<0.035; ctx.font="800 13px Archivo,Arial,sans-serif";
+  const towns=TS?TOWNS.map(([n,lo,la,maj])=>{ const [x,y]=toS(wx(lo),wy(la)); const w=ctx.measureText(n).width+6; return {n,x,y,maj,r:{x:x-w/2,y:y-10,w,h:18}}; }).filter(t=>t.x>t.r.w/2&&t.x<W-t.r.w/2&&t.y>12&&t.y<Ht-12):[];
+  let useTowns=true; const tagR=[];
+  const hitTown=r=>useTowns&&towns.some(t=>t.maj&&r.x<t.r.x+t.r.w&&r.x+r.w>t.r.x&&r.y<t.r.y+t.r.h&&r.y+r.h>t.r.y);
+  const clash=(r,self)=>hitTown(r)||r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>Ht-2||placed.some(q=>r.x<q.x+q.w+3&&r.x+r.w+3>q.x&&r.y<q.y+q.h+3&&r.y+r.h+3>q.y)||dots.some(([x,y],i)=>i!==self&&x>r.x-6&&x<r.x+r.w+6&&y>r.y-6&&y<r.y+r.h+6);
   const D16=[]; for(let i=0;i<16;i++){const t=-Math.PI/2+i*Math.PI/8;D16.push([Math.cos(t),Math.sin(t)]);}
   const spot=(x,y,w,h,steps,self,pad=0)=>{ for(const d of steps) for(const [ux,uy] of D16){ const r={x:x+ux*(d+w/2)-w/2,y:y+uy*(d+h/2)-h/2,w,h}; if(!clash({x:r.x,y:r.y-pad,w:r.w+pad,h:r.h+pad},self)) return r; } return null; };
-  const gL=el("g",{},ov), gD=el("g",{},ov), gT=el("g",{},ov);
+  const gN=el("g",{"pointer-events":"none"},ov), gL=el("g",{},ov), gD=el("g",{},ov), gT=el("g",{},ov);
   let nShort=0,nDot=0;
   items.forEach((o,i)=>{ const h=o.h, on=h.id===sel, col=TCOLHEX[h.t], bg=TBG[h.t];
     const l1=k$(h.p), l2=`${h.sf.toLocaleString()} sf · $${h.psf}/sf`;
     const w=Math.max(l1.length*8.2,l2.length*5.6)+16, hh=34;
     const bp=h.sc.v!=null?10:0; let r=spot(o.x,o.y,w,hh,[12,22,34,48,64],i,bp), compact=false;
     if(!r&&on) r=spot(o.x,o.y,w,hh,[80,100,130],i,bp);
-    if(!r){ const cw=l1.length*7.4+14; r=spot(o.x,o.y,cw,22,[9,16,26,38],i); compact=!!r; }
-    if(r){ placed.push(compact?r:{x:r.x,y:r.y-bp,w:r.w+bp,h:r.h+bp}); if(compact) nShort++;
+    const cw=l1.length*7.4+14;
+    if(!r){ r=spot(o.x,o.y,cw,22,[9,16,26,38],i); compact=!!r; }
+    if(!r){ useTowns=false; r=spot(o.x,o.y,cw,22,[9,16,26],i); compact=!!r; useTowns=true; }
+    if(r){ placed.push(compact?r:{x:r.x,y:r.y-bp,w:r.w+bp,h:r.h+bp}); tagR.push(placed[placed.length-1]); if(compact) nShort++;
       const bx=Math.max(r.x,Math.min(o.x,r.x+r.w)), by=Math.max(r.y,Math.min(o.y,r.y+r.h));
       el("line",{x1:o.x,y1:o.y,x2:bx,y2:by,stroke:col,"stroke-width":1.3,opacity:.85},gL);
       const g=el("g",{class:"tag",tabindex:0,role:"button","aria-label":`${h.a}, ${fmt(h.p)}, ${typeName(h)}`},gT);
@@ -212,12 +236,30 @@ function drawTags(){
       else { const t=el("text",{x:r.x+r.w/2+2,y:r.y+15,"text-anchor":"middle","font-size":13.5,"font-weight":800,fill:on?"#fff":"#1d2420","font-family":"Archivo,Arial,sans-serif"},g); t.textContent=l1;
         const t2=el("text",{x:r.x+r.w/2+2,y:r.y+28,"text-anchor":"middle","font-size":10,"font-weight":600,fill:tc},g); t2.textContent=l2; }
       if(h.sc.v!=null&&!compact){ const sx=r.x+r.w, sy=r.y; el("circle",{cx:sx,cy:sy,r:9,fill:scoreCol(h.sc.v),stroke:"#fff","stroke-width":1.5},g); const st=el("text",{x:sx,y:sy+3.6,"text-anchor":"middle","font-size":10,"font-weight":800,fill:"#fff"},g); st.textContent=h.sc.v; }
-      g.addEventListener("click",e=>{e.stopPropagation();select(h.id);});
+      g.addEventListener("click",e=>{e.stopPropagation(); if(moved) return; select(h.id);});
       g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(h.id);}});
     } else nDot++;
     el("circle",{cx:o.x,cy:o.y,r:on?8:r?5:6.5,fill:h.t==="pend"?"#fff":col,stroke:on?"#f2b33d":h.t==="pend"?col:"#fff","stroke-width":on?3:2},gD);
-    const hit=el("circle",{cx:o.x,cy:o.y,r:14,fill:"transparent"},gD); hit.style.cursor="pointer"; hit.addEventListener("click",e=>{e.stopPropagation();select(h.id);});
+    const hit=el("circle",{cx:o.x,cy:o.y,r:14,fill:"transparent"},gD); hit.style.cursor="pointer"; hit.addEventListener("click",e=>{e.stopPropagation(); if(moved) return; select(h.id);});
   });
+  const shownT=[]; towns.sort((a,b)=>b.maj-a.maj).forEach(t=>{ let r=null;
+    for(const [ox,oy] of (t.maj?[[0,0],[0,16],[0,-16],[0,30],[0,-30],[40,0],[-40,0]]:[[0,0]])){ const c={x:t.r.x+ox,y:t.r.y+oy,w:t.r.w,h:t.r.h}; const ov2=q=>c.x<q.x+q.w&&c.x+c.w>q.x&&c.y<q.y+q.h&&c.y+c.h>q.y;
+      if(c.x<2||c.x+c.w>W-2||c.y<2||c.y+c.h>Ht-2) continue;
+      if(placed.some(ov2)||shownT.some(ov2)||(!t.maj&&dots.some(([x,y])=>x>c.x-3&&x<c.x+c.w+3&&y>c.y-3&&y<c.y+c.h+3))) continue; r=c; break; }
+    if(!r) return; shownT.push(r);
+    const tx=el("text",{x:r.x+r.w/2,y:r.y+13.5,"text-anchor":"middle","font-size":t.maj?13:11.5,"font-weight":800,"font-family":"Archivo,Arial,sans-serif",fill:t.maj?"#24524e":"#4d6f6b",stroke:"#fff","stroke-width":3.5,"stroke-linejoin":"round","paint-order":"stroke"},gN); tx.textContent=t.n; });
+  if(view.s<0.05){ ctx.font="italic 600 11px Inter,Arial,sans-serif";
+    RANGES.forEach(([n,lo,la,k])=>{ const [x,y]=toS(wx(lo),wy(la)); const t=k?n:n.toUpperCase(); const w=ctx.measureText(t).width*(k?1.05:1.2)+8, r={x:x-w/2,y:y-9,w,h:16};
+      if(r.x<4||r.x+r.w>W-4||r.y<4||r.y+r.h>Ht-4) return; const ov2=q=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y;
+      if(placed.some(ov2)||shownT.some(ov2)) return; shownT.push(r);
+      const tx=el("text",{x,y:y+4,"text-anchor":"middle","font-size":k?12:11,"font-style":"italic","font-weight":k?700:600,"letter-spacing":k?0:1.6,"font-family":"Inter,Arial,sans-serif",fill:k===2?"#3f7ea3":k===1?"#3f6e35":"#7a6040",stroke:"rgba(255,255,255,.75)","stroke-width":3,"stroke-linejoin":"round","paint-order":"stroke"},gN); tx.textContent=t; }); }
+  if(view.s<0.09){ const done=[]; SHIELDS.forEach(h=>{ const [x,y]=toS(h.x,h.y); const w=h.n.length>2?26:22, r={x:x-w/2-2,y:y-11,w:w+4,h:23};
+      if(r.x<4||r.x+r.w>W-4||r.y<4||r.y+r.h>Ht-4) return; if(done.some(q=>Math.hypot(q[0]-x,q[1]-y)<70)) return;
+      const ov2=q=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y; if(placed.some(ov2)||shownT.some(ov2)) return; done.push([x,y]); shownT.push(r);
+      const g=el("g",{transform:`translate(${x},${y})`},gN);
+      if(h.t==="I"){ el("path",{d:`M${-w/2},-9 H${w/2} V4 Q${w/2},11 0,12 Q${-w/2},11 ${-w/2},4 Z`,fill:"#1f4fa3",stroke:"#fff","stroke-width":1.5},g); el("rect",{x:-w/2+1,y:-8,width:w-2,height:4,fill:"#c8102e"},g); }
+      else el("rect",{x:-w/2,y:-9,width:w,height:18,rx:5,fill:"#2a7a4b",stroke:"#fff","stroke-width":1.5},g);
+      const t=el("text",{x:0,y:h.t==="I"?6:4,"text-anchor":"middle","font-size":10,"font-weight":800,"font-family":"Inter,Arial,sans-serif",fill:"#fff"},g); t.textContent=h.n; }); }
   $("mhint").textContent=nDot?`Crowded here, so some tags show just the price and ${nDot} ${nDot===1?"home is a dot":"homes are dots"}. Zoom in or tap a dot.`:nShort?"Crowded here, so some tags show just the price. Zoom in for sqft and $/sqft.":"Tap any tag or dot for details. The circle on each tag is its Deal Score.";
 }
 // ---------- gestures: one finger scrolls the page, two fingers move the map
@@ -225,20 +267,21 @@ let drag=null, moved=false;
 function zoomAt(f,sx,sy){ const [x,y]=toW(sx,sy); view.s=Math.max(MINS,Math.min(MAXS,view.s*f)); const [x2,y2]=toW(sx,sy); view.cx+=x-x2; view.cy+=y-y2; draw(); }
 const isFS=()=>$("sec-map").classList.contains("fs");
 wrap.addEventListener("touchstart",e=>{ moved=false;
-  if(e.touches.length===2||(isFS()&&e.touches.length===1)){ e.preventDefault(); startTouch(e); }
+  if(e.touches.length===2){ e.preventDefault(); startTouch(e); }
+  else if(e.touches.length===1&&oneFinger()){ startTouch(e); }
   else if(e.touches.length===1){ nudgeT=setTimeout(()=>{},0); touch1={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}; } },{passive:false});
 let touch1=null,nudgeT=0;
 function startTouch(e){ const r=wrap.getBoundingClientRect(); const ts=[...e.touches].map(t=>[t.clientX-r.left,t.clientY-r.top]);
   if(ts.length===2) drag={two:true,d:Math.hypot(ts[0][0]-ts[1][0],ts[0][1]-ts[1][1]),mx:(ts[0][0]+ts[1][0])/2,my:(ts[0][1]+ts[1][1])/2};
-  else drag={two:false,mx:ts[0][0],my:ts[0][1]}; }
+  else drag={two:false,mx:ts[0][0],my:ts[0][1],x0:ts[0][0],y0:ts[0][1]}; }
 wrap.addEventListener("touchmove",e=>{ const r=wrap.getBoundingClientRect();
-  if(e.touches.length===2||(isFS()&&e.touches.length===1)){ e.preventDefault(); if(!drag||drag.two!==(e.touches.length===2)) startTouch(e);
+  if(e.touches.length===2||(drag&&!drag.mouse&&e.touches.length===1)){ e.preventDefault(); if(!drag||drag.two!==(e.touches.length===2)) startTouch(e);
     const ts=[...e.touches].map(t=>[t.clientX-r.left,t.clientY-r.top]);
     if(ts.length===2){ const d=Math.hypot(ts[0][0]-ts[1][0],ts[0][1]-ts[1][1]), mx=(ts[0][0]+ts[1][0])/2, my=(ts[0][1]+ts[1][1])/2;
       view.cx-=(mx-drag.mx)/view.s; view.cy-=(my-drag.my)/view.s; zoomAt(d/drag.d,mx,my); drag.d=d; drag.mx=mx; drag.my=my; }
     else { view.cx-=(ts[0][0]-drag.mx)/view.s; view.cy-=(ts[0][1]-drag.my)/view.s; drag.mx=ts[0][0]; drag.my=ts[0][1]; draw(); }
-    moved=true; }
-  else if(e.touches.length===1&&touch1&&!isFS()){ const dx=Math.abs(e.touches[0].clientX-touch1.x), dy=Math.abs(e.touches[0].clientY-touch1.y); if(dx>24&&dx>dy) showNudge(); } },{passive:false});
+    if(ts.length===2||Math.hypot(ts[0][0]-(drag.x0??ts[0][0]),ts[0][1]-(drag.y0??ts[0][1]))>8) moved=true; }
+  else if(e.touches.length===1&&touch1&&!oneFinger()){ const dx=Math.abs(e.touches[0].clientX-touch1.x), dy=Math.abs(e.touches[0].clientY-touch1.y); if(dx>24&&dx>dy) showNudge(); } },{passive:false});
 wrap.addEventListener("touchend",e=>{ if(e.touches.length===0){ drag=null; touch1=null; } else if(drag) startTouch(e); });
 function showNudge(){ const n=$("mnudge"); n.classList.add("on"); clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove("on"),1600); }
 // mouse: drag to pan, wheel zooms only with ctrl (trackpad pinch) or in full screen
@@ -255,6 +298,7 @@ $("zin").onclick=()=>{ // zoom toward the homes on screen so "+" never lands on 
       px=near.reduce((s,p)=>s+p[0],0)/near.length; py=near.reduce((s,p)=>s+p[1],0)/near.length; } }
   const [wx,wy]=toW(px,py); view.s=Math.max(MINS,Math.min(MAXS,view.s*1.6)); view.cx=wx; view.cy=wy; draw(); }; $("zout").onclick=()=>zoomAt(1/1.6,W/2,Ht/2);
 $("zreset").onclick=()=>{ select(null); fitTo(H.filter(pass)); };
+$("mpan").onclick=e=>{ e.stopPropagation(); select(null); fitTo(H.filter(pass)); };
 function setFS(on){ $("sec-map").classList.toggle("fs",on); document.documentElement.classList.toggle("fs-lock",on); $("zfs").setAttribute("aria-label",on?"Exit full screen":"Full screen map");
   setTimeout(()=>{ const c=[view.cx,view.cy]; resize(); view.cx=c[0]; view.cy=c[1]; draw(); },30); }
 $("zfs").onclick=()=>setFS(!isFS()); $("fsdone").onclick=()=>setFS(false);
