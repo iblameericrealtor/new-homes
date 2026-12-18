@@ -88,7 +88,7 @@ document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click"
   if(sel&&!pass(H.find(h=>h.id===sel))) select(null);
   refresh(); }));
 function refresh(){ const vis=H.filter(pass);
-  $("fcount").textContent=(F.area||F.type||F.price)?`Showing ${vis.length} of ${H.length} homes. Tap a selected chip again to show everything.`:`Showing all ${H.length} homes.`;
+  $("fcount").textContent=(F.area||F.type||F.price)?`Showing ${vis.length} of ${H.length} homes. Tap a selected chip again to show everything.`:(H.length-H.filter(isActive).length?`Showing all ${H.length} homes (${H.filter(isActive).length} for sale, ${H.length-H.filter(isActive).length} pending).`:`Showing all ${H.length} homes.`);
   drawTags(); renderList(); renderChart(); renderStats(); }
 // ---------- hero summary
 (()=>{const act=H.filter(isActive), ps=act.map(h=>h.p);
@@ -270,7 +270,7 @@ function drawTags(){
 let drag=null, moved=false;
 function zoomAt(f,sx,sy){ const [x,y]=toW(sx,sy); view.s=Math.max(MINS,Math.min(MAXS,view.s*f)); const [x2,y2]=toW(sx,sy); view.cx+=x-x2; view.cy+=y-y2; draw(); }
 const isFS=()=>$("sec-map").classList.contains("fs");
-wrap.addEventListener("touchstart",e=>{ moved=false;
+wrap.addEventListener("touchstart",e=>{ if(e.target.closest&&e.target.closest("#pop")){ drag=null; return; } moved=false;
   if(e.touches.length===2){ e.preventDefault(); startTouch(e); }
   else if(e.touches.length===1&&oneFinger()){ startTouch(e); }
   else if(e.touches.length===1){ nudgeT=setTimeout(()=>{},0); touch1={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}; } },{passive:false});
@@ -278,7 +278,7 @@ let touch1=null,nudgeT=0;
 function startTouch(e){ const r=wrap.getBoundingClientRect(); const ts=[...e.touches].map(t=>[t.clientX-r.left,t.clientY-r.top]);
   if(ts.length===2) drag={two:true,d:Math.hypot(ts[0][0]-ts[1][0],ts[0][1]-ts[1][1]),mx:(ts[0][0]+ts[1][0])/2,my:(ts[0][1]+ts[1][1])/2};
   else drag={two:false,mx:ts[0][0],my:ts[0][1],x0:ts[0][0],y0:ts[0][1]}; }
-wrap.addEventListener("touchmove",e=>{ const r=wrap.getBoundingClientRect();
+wrap.addEventListener("touchmove",e=>{ if(e.target.closest&&e.target.closest("#pop")) return; const r=wrap.getBoundingClientRect();
   if(e.touches.length===2||(drag&&!drag.mouse&&e.touches.length===1)){ e.preventDefault(); if(!drag||drag.two!==(e.touches.length===2)) startTouch(e);
     const ts=[...e.touches].map(t=>[t.clientX-r.left,t.clientY-r.top]);
     if(ts.length===2){ const d=Math.hypot(ts[0][0]-ts[1][0],ts[0][1]-ts[1][1]), mx=(ts[0][0]+ts[1][0])/2, my=(ts[0][1]+ts[1][1])/2;
@@ -289,7 +289,7 @@ wrap.addEventListener("touchmove",e=>{ const r=wrap.getBoundingClientRect();
 wrap.addEventListener("touchend",e=>{ if(e.touches.length===0){ drag=null; touch1=null; } else if(drag) startTouch(e); });
 function showNudge(){ const n=$("mnudge"); n.classList.add("on"); clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove("on"),1600); }
 // mouse: drag to pan, wheel zooms only with ctrl (trackpad pinch) or in full screen
-wrap.addEventListener("mousedown",e=>{ if(e.button) return; drag={mx:e.clientX,my:e.clientY,mouse:true}; moved=false; });
+wrap.addEventListener("mousedown",e=>{ if(e.button||(e.target.closest&&e.target.closest("#pop"))) return; drag={mx:e.clientX,my:e.clientY,mouse:true}; moved=false; });
 window.addEventListener("mousemove",e=>{ if(!drag||!drag.mouse) return; const dx=e.clientX-drag.mx, dy=e.clientY-drag.my; if(Math.abs(dx)+Math.abs(dy)>3) moved=true; view.cx-=dx/view.s; view.cy-=dy/view.s; drag.mx=e.clientX; drag.my=e.clientY; draw(); });
 window.addEventListener("mouseup",()=>{ if(drag&&drag.mouse) drag=null; });
 wrap.addEventListener("wheel",e=>{ if(!(e.ctrlKey||isFS())) return; e.preventDefault(); const r=wrap.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0025)),e.clientX-r.left,e.clientY-r.top); },{passive:false});
@@ -340,7 +340,19 @@ const EXPL={
  rehab:h=>openX("Rehab estimate",`<div class="bigv">${fmt(h.rcost)}</div><p><b>Level: ${RL[h.rehab]}</b> (typical ${RR[h.rehab]}/sqft). We use $${A[{light:"rl",medium:"rm",heavy:"rh"}[h.rehab]]}/sqft × ${h.sf.toLocaleString()} sqft.</p><p><b>Why ${RL[h.rehab].toLowerCase()}:</b> ${esc(h.cond)} Built ${h.yr||"year not verified"}.</p><ul class="risks"><li><b>Light:</b> paint, flooring, fixtures, landscaping.</li><li><b>Medium:</b> kitchen, baths, flooring, some systems.</li><li><b>Heavy:</b> roof, plumbing, electrical, HVAC, layout changes.</li></ul><p class="mut">Walk it with your own bids. You can change the $/sqft for each level in the calculator.</p>`),
  spread:h=>{const f=h.f;openX("Spread",`<div class="bigv">${fmt(f.spread)}</div><p><b>What it means:</b> the raw room in the deal before any costs.</p><div class="brk"><span>ARV</span><span>${fmt(h.arv)}</span><span>− Purchase (list price)</span><span>${fmt(h.p)}</span><span>− Rehab</span><span>${fmt(h.rcost)}</span><span class="t">Spread</span><span class="t">${fmt(f.spread)}</span></div><p><b>70% rule max offer:</b> ${fmt(h.arv)} × 70% − ${fmt(h.rcost)} = <b>${fmt(h.mao)}</b>. List is ${h.p<=h.mao?k$(h.mao-h.p)+" under":k$(h.p-h.mao)+" over"} that.</p>`);},
  profit:h=>{const f=h.f;openX("Estimated profit with hard money",`<div class="bigv">${fmt(f.profit)}</div>${brkHTML(f)}<p class="mut">Buying at list with the calculator's loan terms (${A.rate}% interest, ${A.pts} points, ${A.months} months). Change them in the calculator and every home updates.</p><button type="button" class="btn" data-calc="${h.id}">Open in the calculator</button>`);},
- score:h=>{const s=h.sc;openX("Deal Score",`<div class="bigv" style="color:${scoreCol(s.v)}">${s.v==null?"Not scored":s.v+"/10"}</div><p>Starts at 5, then:</p><table class="mini">${s.pts.map(p=>`<tr><td>${esc(p[0])}</td><td class="r"><b>${p[1]>0?"+":""}${p[1]}</b></td></tr>`).join("")}<tr><th>Score (1 to 10)</th><th class="r">${s.v==null?"—":s.v}</th></tr></table><p class="mut">Profit margin points: 20%+ of ARV adds 4, 15% adds 3, 10% adds 2, 5% adds 1, a loss takes off 2 or 3. It changes when you change the loan terms or rehab costs.</p>`);},
+ score:h=>{const s=h.sc, v=s.v; const BANDS=[[9,10,"Excellent","Big profit margin after hard money, few complications","#0f7a64"],[7,8,"Strong","Solid margin, worth a close look","#2f8f6b"],[5,6,"Fair","Thin margin or some complications, needs a lower offer","#b7791f"],[3,4,"Weak","Little or no profit at list price","#c2541b"],[1,2,"Poor","Loses money at list price","#b42318"]];
+  const segs=Array.from({length:10},(_,k)=>`<span style="background:${k+1<=(v||0)?scoreCol(k+1):"#e5e7e3"}"></span>`).join("");
+  openX("Deal Score",`<div class="bigv" style="color:${scoreCol(v)}">${v==null?"Not scored":v+" out of 10"}</div>
+  ${v==null?"":`<div class="scbar">${segs}</div><div class="scax"><span>1 weakest</span><span>10 best deal</span></div>`}
+  <table class="mini scb">${BANDS.map(b=>`<tr class="${v!=null&&v>=b[0]&&v<=b[1]?"on":""}"><td><b style="color:${b[4]}">${b[0]}–${b[1]} ${b[2]}</b><br><span class="mut">${b[3]}</span></td></tr>`).join("")}</table>
+  <p style="margin:10px 0 4px"><b>How this home got ${v==null?"its label":v}</b>. Every home starts at 5, then:</p>
+  <table class="mini">${s.pts.map(p=>`<tr><td>${esc(p[0])}</td><td class="r"><b>${p[1]>0?"+":""}${p[1]}</b></td></tr>`).join("")}<tr><th>Deal Score</th><th class="r">${v==null?"—":v+"/10"}</th></tr></table>
+  <p class="mut">Profit points: 20%+ of resale value adds 4, 15% adds 3, 10% adds 2, 5% adds 1, a loss takes off 2 or 3. Long time on market or a price cut adds 1. Short sale approval, occupied, high HOA or permit questions take off up to 2. The score updates when you change the calculator's loan terms.</p>`);},
+ skey:()=>{ const BANDS=[[9,10,"Excellent","Big profit margin after hard money, few complications","#0f7a64"],[7,8,"Strong","Solid margin, worth a close look","#2f8f6b"],[5,6,"Fair","Thin margin or some complications, needs a lower offer","#b7791f"],[3,4,"Weak","Little or no profit at list price","#c2541b"],[1,2,"Poor","Loses money at list price","#b42318"]];
+  const segs=Array.from({length:10},(_,k)=>`<span style="background:${scoreCol(k+1)}"></span>`).join("");
+  openX("Deal Score, 1 to 10",`<div class="bigv">10 is the best deal, 1 is the weakest</div><div class="scbar">${segs}</div><div class="scax"><span>1 weakest</span><span>10 best deal</span></div>
+  <table class="mini scb">${BANDS.map(b=>`<tr><td><b style="color:${b[4]}">${b[0]}–${b[1]} ${b[2]}</b><br><span class="mut">${b[3]}</span></td></tr>`).join("")}</table>
+  <p>Every home starts at 5. The profit left after hard money costs moves it most: 20%+ of resale value adds 4, 15% adds 3, 10% adds 2, 5% adds 1, and a loss takes off 2 or 3. A long time on market or a price cut adds 1. Short sale approval, occupied, high HOA or permit questions take off up to 2.</p><p class="mut">Tap any home's score to see how it got its number.</p>`);},
  rent:h=>{const r=FMR[Math.min(4,h.bd)];openX("Rent if you hold it",`<div class="bigv">${fmt(r)}/mo</div><p><b>Source:</b> HUD FY2026 Fair Market Rent, Riverside–San Bernardino–Ontario metro, ${h.bd||0}-bedroom. That is roughly what a housing voucher can cover. Open-market rents in the High Desert often run lower, so check local rentals.</p>${rentHTML(h,true)}`);},
 tl:h=>openX("Price history and timeline",`<div class="bigv">${tlSum(h)}</div>${tlHTML(h)}<p>${h.dom>=120?"A long time on the market and price cuts usually mean the seller is more open to a lower offer.":h.dom<=14?"A new listing, so expect other offers. Cuts haven't had time to happen yet.":"Watch for the next price cut. Sellers often cut again after 30 to 60 more days."}</p><p class="fine">From this listing's public price history as of ${window.ASOF}. Days on market is the listing page's count. Some earlier cut dates aren't published.</p>`),
  dom:h=>openX("Days on market",`<div class="bigv">${h.dom} days</div><p>From the public listing page as of ${window.ASOF}. ${h.dom>=120?"A long run usually means the seller is more flexible on price.":h.dom<=10?"Brand new, so expect other offers.":""}</p>`),
@@ -360,7 +372,7 @@ function select(id){ sel=sel===id?null:id; const h=sel?H$(sel):null; const pop=$
   if(view.s<0.05){ view.s=0.05; }
   view.cx=h.x; view.cy=h.y+(Ht*0.18)/view.s;
   pop.innerHTML=`<div class="ph"><div><div class="pk" style="color:${TCOL[h.t]}">${typeName(h)}${h.t==="pend"?"":" · "+AREA[h.area]}</div><div class="pa">${esc(h.a)}</div><div class="pc">${esc(h.c)}, CA ${h.z}</div></div><button class="x" aria-label="Close details">×</button></div>
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pp">${fmt(h.p)}</span>${scoreBtn(h)}</div>
+   <div class="pp">${fmt(h.p)}</div>${scoreBtn(h)}
    ${tlStrip(h)}
    ${factsHTML(h)}
    <div class="why"><b>Why it's a deal:</b> ${esc(h.why)}</div>
@@ -369,8 +381,11 @@ function select(id){ sel=sel===id?null:id; const h=sel?H$(sel):null; const pop=$
    <div class="btns"><a class="btn z" href="${zillow(h)}" target="_blank" rel="noopener">Zillow</a><a class="btn g" href="${gmap(h)}" target="_blank" rel="noopener">Google Maps</a>
    ${isActive(h)?`<a class="btn show" href="${showSms(h)}">Request a showing</a>`:""}
    <button type="button" class="btn ghost" data-goto="${h.id}">Full analysis ↓</button><button type="button" class="btn ghost" data-calc="${h.id}">Run in calculator</button></div>`;
-  pop.hidden=false; pop.classList.remove("top");
+  pop.hidden=false; pop.classList.remove("top"); pop.scrollTop=0;
   pop.querySelector(".x").onclick=e=>{e.stopPropagation();select(null);};
+  if(getComputedStyle(pop).position==="fixed"){ // phone bottom sheet: keep the home visible in the map area above it
+    const wr=wrap.getBoundingClientRect(), top=Math.max(0,wr.top), vis=Math.min(wr.bottom,pop.getBoundingClientRect().top)-top;
+    if(vis>80){ const ty=(top-wr.top)+vis/2; view.cx=h.x; view.cy=h.y-(ty-Ht/2)/view.s; } }
   draw(); }
 document.addEventListener("click",e=>{ const g=e.target.closest("[data-goto]"); if(g){ if(isFS()) setFS(false); const d=document.querySelector(`.deal[data-id="${g.dataset.goto}"]`); if(d){ d.querySelector("details.more").open=true; d.scrollIntoView({behavior:"smooth",block:"start"}); } }
   const c=e.target.closest("[data-calc]"); if(c){ if(isFS()) setFS(false); $("xd").open&&$("xd").close(); loadCalc(c.dataset.calc); $("sec-calc").scrollIntoView({behavior:"smooth",block:"start"}); }
