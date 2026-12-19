@@ -371,7 +371,22 @@ function flipBoxes(h){ if(!h.f) return `<p class="fine">No flip numbers: ${h.lan
    <button type="button" class="fx" data-x="arv" data-h="${h.id}"><span class="k">ARV${A.arvs!=="base"?" ("+ARVS[A.arvs].slice(0,4)+".)":""}</span><span class="v">${k$(h.arv)}</span><span class="rg">${k$(h.as.cons)}–${k$(h.as.opt)}</span></button>
    <button type="button" class="fx ${f.spread>=0?"g":"r"}" data-x="spread" data-h="${h.id}"><span class="k">Spread after rehab</span><span class="v">${k$(f.spread)}</span></button>
    <button type="button" class="fx ${f.profit>=0?"g":"r"}" data-x="profit" data-h="${h.id}"><span class="k">Est. net profit</span><span class="v">${k$(f.profit)}</span></button></div>
-   ${maoRow(h)}`; }
+   ${maoRow(h)}
+   ${offerBox(h)}`; }
+const OFF={};
+function offerCalc(h,p){ return flip({price:p,rehab:h.rcost,arv:h.arv,months:A.months,hoa:h.hoa,mr:0}); }
+function offerRes(h,p){ const f=offerCalc(h,p), d=f.profit-h.f.profit, c=v=>`color:${v>=0?"var(--good)":"var(--bad)"}`;
+  return `<div class="or"><div><span>Net profit</span><b style="${c(f.profit)}">${f.profit<0?"−":""}${k$(Math.abs(f.profit))}</b></div><div><span>Return</span><b>${pct(f.roi)}</b></div><div><span>Cash needed</span><b>${k$(f.cash)}</b></div></div>
+  <div class="on">${p<h.p?`${k$(h.p-p)} (${Math.round((h.p-p)/h.p*100)}%) under list adds ${k$(d)} profit. `:p>h.p?`${k$(p-h.p)} over list. `:"At list price. "}${f.profit>=A.tgt?`Clears your ${k$(A.tgt)} target.`:f.profit>=0?`Under your ${k$(A.tgt)} target.`:"Loses money at this price."} <a href="${sms(`Hi Eric, I'm thinking about offering ${fmt(p)} on ${fullAddr(h)} (asking ${fmt(h.p)}). Your map shows about ${fmt(f.profit)} net profit at that price. Can we talk?`)}">Text Eric this offer ›</a></div>`; }
+function offerBox(h){ const p=OFF[h.id]||h.p;
+  return `<div class="offerbox" data-ob="${h.id}"><div class="ot"><span>Try your own offer</span><span class="ci" role="button" tabindex="0" data-x="offer" data-h="${h.id}" aria-label="How the offer box works">i</span></div>
+  <input data-offer="${h.id}" inputmode="numeric" value="${money(p)}" aria-label="Your offer price for ${esc(h.a)}">
+  <div class="oc"><button type="button" data-oset="list" data-h="${h.id}">List</button><button type="button" data-oset="5" data-h="${h.id}">−5%</button><button type="button" data-oset="10" data-h="${h.id}">−10%</button>${h.maoT!=null?`<button type="button" data-oset="mao" data-h="${h.id}">Max offer</button>`:""}</div>
+  <div class="ores">${offerRes(h,p)}</div></div>`; }
+function setOffer(id,p,fromInput){ const h=H$(id); if(!h||!h.f) return; p=Math.max(0,Math.min(1e8,Math.round(p))); OFF[id]=p;
+  document.querySelectorAll(`[data-ob="${id}"]`).forEach(b=>{ const i=b.querySelector("[data-offer]"); if(!fromInput||i!==document.activeElement) i.value=money(p); b.querySelector(".ores").innerHTML=offerRes(h,p); }); }
+document.addEventListener("input",e=>{ const i=e.target.closest("[data-offer]"); if(!i) return; const d=i.value.replace(/\D/g,"").slice(0,9); const f=d?money(+d):""; if(f!==i.value){ i.value=f; try{i.setSelectionRange(f.length,f.length);}catch(_){} } if(d) setOffer(i.dataset.offer,+d,true); });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-oset]"); if(!b) return; e.stopPropagation(); const h=H$(b.dataset.h), v=b.dataset.oset; setOffer(h.id,v==="list"?h.p:v==="mao"?h.maoT:Math.round(h.p*(1-v/100)/500)*500); });
 function confChip(h){ const c=h.as.conf; return `<span class="conf" style="--cc:${CONFC[c]}">${c==="Insufficient data"?c:c+" confidence"}</span>`; }
 function maoRow(h){ const m=h.maoT, d=m==null?null:h.p-m;
   return `<button type="button" class="maorow" data-x="mao" data-h="${h.id}"><span class="mk">Max offer for ${k$(A.tgt)} profit${A.tgtroc>0?` and ${A.tgtroc}% return`:""}</span>
@@ -388,7 +403,8 @@ function tlHTML(h){ const t=h.tl||[]; let prev=null;
     return `<li class="${i?"cut":"lst"}"><span class="td">${d?dfmt(d):"Date not published"}</span><span class="tt"><b>${l==="Listed"?"Listed at":"Price cut to"} ${fmt(p)}</b>${ch?` <span class="neg">−${fmt(-ch)}</span>`:""}</span></li>`; }).join("")}
     <li class="now"><span class="td">${window.ASOF}</span><span class="tt"><b>Now ${fmt(h.p)}</b> · ${h.dom} days on market${h.t==="pend"?" · pending":""}</span></li></ol>`; }
 function scoreBtn(h){ const v=h.sc.v; return `<button type="button" class="score" data-x="score" data-h="${h.id}"><span class="sb" style="background:${scoreCol(v)}">${v==null?"—":v+"/10"}</span><span class="sr">${esc(h.sc.why)} ›</span></button>`; }
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-x]"); if(!b) return; e.stopPropagation(); const h=b.dataset.h?H$(b.dataset.h):null; EXPL[b.dataset.x]&&EXPL[b.dataset.x](h); });
+document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("ci")){ e.preventDefault(); e.target.click(); } });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-x]"); if(!b) return; e.stopPropagation(); if(b.classList.contains("ci")) e.preventDefault(); const h=b.dataset.h?H$(b.dataset.h):null; EXPL[b.dataset.x]&&EXPL[b.dataset.x](h); });
 const compsTable=h=>`<table class="mini"><tr><th>Sold nearby</th><th class="r">Price</th><th class="r">Sqft</th><th class="r">$/sf</th><th class="r">Mi</th></tr>${h.comps.map((c,i)=>{const top=topIdx(h).includes(i);return `<tr><td>${esc(c[0])}<br><span class="fine">${new Date(c[2]+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</span></td><td class="r">${k$(c[1])}</td><td class="r">${c[3].toLocaleString()}</td><td class="r">${top?"<b>":""}$${Math.round(c[1]/c[3])}${top?"</b>":""}</td><td class="r">${c[4]}</td></tr>`;}).join("")}</table>`;
 const topIdx=h=>h.comps.map((c,i)=>[c[1]/c[3],i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
 const EXPL={
@@ -569,6 +585,42 @@ EXPL["sp-row"]=h=>{ if(!h) return; const ps=h.arvpsf-h.psf, tot=h.arv-h.p, rc=h.
   <div class="btns"><button type="button" class="btn g" id="spmap">Show on map</button><button type="button" class="btn g" data-x="sp-why">Why this matters</button></div>`);
   const m=$("spmap"); if(m) m.onclick=()=>{ $("xd").close(); $("sec-map").scrollIntoView({behavior:"smooth",block:"start"}); sel=null; select(h.id); }; };
 
+// ---------- calculator explanations (tap the i)
+let CS=null;
+const CIX={
+ home:["Home","Pick any home on the map to load its list price, rehab estimate and ARV. Then change any number.",c=>`Loaded now: ${calcH?esc(calcH.a):"your own numbers"}.`],
+ price:["Purchase price","What you pay for the home. Start at list, then try your offer. Every result below updates.",c=>`At ${fmt(c.o.price)} you'd net ${fmt(c.f.profit)}. Try ${fmt(Math.round(c.o.price*0.95/1000)*1000)} (5% less) and watch profit go up.`],
+ rehab:["Rehab budget","Your cost to fix the home: materials, labor and permits. We start from the home's rehab level × sqft.",c=>`${fmt(c.o.rehab)} here. If your contractor bid comes in at ${fmt(c.o.rehab*1.2)} (20% more), profit drops by about ${fmt(c.o.rehab*0.2*(1+A.cont/100))}.`],
+ arvs:["ARV to use","Which resale value to run: Conservative (lower), Base (top 3 nearby sales) or Optimistic (+5%).",c=>"Use Conservative to stress test. If a deal still works there, it has a cushion."],
+ arv:["Resale value (ARV)","After-repair value: what the home should sell for once it's fixed, based on nearby sales.",c=>`At ${fmt(c.o.arv)}, selling costs are ${fmt(c.f.sellC)} (${A.sc}%). Every $10,000 lower ARV takes about ${fmt(10000*(1-A.sc/100))} off profit.`],
+ cont:["Rehab contingency","Extra cash set aside for surprises behind walls: plumbing, electrical, termite. Paid by you, not the lender.",c=>`${A.cont}% of ${fmt(c.o.rehab)} = ${fmt(c.f.cont)}.`],
+ months:["Months to finish and sell","From closing until the flip sells and closes. Interest and holding costs run every month.",c=>`${c.o.months} months costs ${fmt(c.f.interest+c.f.hold)} in interest and holding, about ${fmt((c.f.interest+c.f.hold)/c.o.months)} a month.`],
+ fin:["How you pay","Hard money loan: you put a little down and pay points and interest. All cash: no loan costs, but much more cash in the deal.",c=>`With ${c.f.hm?"hard money":"all cash"}, cash in the deal is ${fmt(c.f.cash)}.`],
+ rate:["Interest rate","Yearly interest on the hard money loan, paid monthly (interest only).",c=>`${A.rate}% on ${fmt(c.f.loan)} for ${c.o.months} months ≈ ${fmt(c.f.interest)} (rehab money is drawn over time, so it counts about half).`],
+ pts:["Points","An upfront lender fee. 1 point = 1% of the loan, paid at closing.",c=>`${A.pts} points on ${fmt(c.f.loan)} = ${fmt(c.f.pts)}.`],
+ ltc:["Loan-to-cost on purchase","The share of the purchase price the lender covers. You pay the rest as a down payment.",c=>`${A.ltc}% of ${fmt(c.o.price)} = ${fmt(c.f.lp)} loan, so ${fmt(c.f.down)} down.`],
+ rfin:["Rehab financed","The share of the rehab budget the lender pays, released in draws as work gets done.",c=>`${A.rfin}% of ${fmt(c.o.rehab)} = ${fmt(c.f.lr)} from the lender.`],
+ arvcap:["Max loan, % of ARV","Lenders also cap the total loan at a share of the resale value, whichever is lower.",c=>`Cap: ${A.arvcap}% of ${fmt(c.o.arv)} = ${fmt(c.f.cap)}. ${c.f.capped?"This deal hits the cap, so you bring more cash.":"This deal is under the cap."}`],
+ fees:["Lender fees","Flat fees for underwriting, processing and the appraisal or valuation.",c=>`${fmt(A.fees)} added to your costs and cash.`],
+ draws:["Rehab draws","The lender pays rehab in chunks after inspections. Usually you pay the contractor first and get paid back, so you front one draw.",c=>`${fmt(c.f.lr)} ÷ ${A.draws} draws ≈ ${fmt(c.f.lr/Math.max(1,A.draws))} you may need to front. That's why peak cash is higher.`],
+ tax:["Property tax","California is about 1.1% of the price per year, paid while you own it.",c=>`${A.tax}% × ${fmt(c.o.price)} ÷ 12 ≈ ${fmt(c.o.price*A.tax/100/12)} a month.`],
+ util:["Insurance + utilities","Vacant-home or builder's risk insurance, plus power, water and gas during the rehab.",c=>`${fmt(A.util)} × ${c.o.months} months = ${fmt(A.util*c.o.months)}.`],
+ hoa:["HOA","Monthly homeowners association dues, if any.",c=>`${fmt(c.o.hoa)} a month × ${c.o.months} months = ${fmt(c.o.hoa*c.o.months)}.`],
+ mr:["Mello-Roos","A yearly special tax in some newer areas. Most fixers here have none.",c=>`${fmt(c.o.mr)} a year.`],
+ bc:["Buying closing costs","Escrow, title and lender closing costs when you buy.",c=>`${A.bc}% of ${fmt(c.o.price)} = ${fmt(c.f.buyC)}.`],
+ sc:["Selling costs","Agent commissions, escrow, title and transfer tax when you sell the finished flip.",c=>`${A.sc}% of ${fmt(c.o.arv)} = ${fmt(c.f.sellC)}.`],
+ tgt:["Target profit","The least profit you'd accept. It sets the max offer on every home.",c=>`Target ${fmt(A.tgt)}: the max offer on this home is ${c.mao==null?"none (no price works)":fmt(c.mao)}.`],
+ tgtroc:["Target return on cash","Optional. The least return on the cash you put in. Leave at 0 to ignore it.",c=>A.tgtroc>0?`Max offer must also return ${A.tgtroc}% on cash.`:"Off right now."],
+ "r-profit":["Est. net profit","Resale value minus every cost: purchase, rehab, contingency, loan costs, holding, buying and selling.",c=>`${fmt(c.o.arv)} − ${fmt(c.f.total)} total cost = ${fmt(c.f.profit)}.`],
+ "r-cash":["Cash you need","All the cash you put in over the whole project: down payment, closing, points and fees, contingency, interest and holding.",c=>`${fmt(c.f.cash)} total, ${fmt(c.f.closeCash)} of it at closing.`],
+ "r-roi":["Return on cash","Profit ÷ cash you put in. Shows how hard your money works.",c=>`${fmt(c.f.profit)} ÷ ${fmt(c.f.cash)} = ${pct(c.f.roi)}.`],
+ "r-ann":["Annualized","Return on cash × 12 ÷ months, a simple way to compare deals of different lengths. Not a promised yearly return.",c=>`${pct(c.f.roi)} × 12 ÷ ${c.o.months} = ${pct(c.f.ann)}.`],
+ "r-peak":["Peak cash","The most cash you'll have in at one time, including a rehab draw you pay before the lender pays you back.",c=>`${fmt(c.f.cash)} + one draw ${c.f.hm?fmt(c.f.peak-c.f.cash):"$0"} = ${fmt(c.f.peak)}. Have at least this much ready.`],
+ "r-mao":["Max offer for your target","The highest price that still clears your target profit, with loan costs recalculated at each price.",c=>c.mao==null?`No price clears ${fmt(A.tgt)} with these numbers.`:`Pay up to ${fmt(c.mao)} and still make ${fmt(A.tgt)}. ${c.mao<c.o.price?`That's ${fmt(c.o.price-c.mao)} below your current price.`:`You have ${fmt(c.mao-c.o.price)} of room.`}`],
+ "r-bep":["Break-even purchase","The price where profit hits $0. Paying more than this loses money.",c=>c.bep==null?"No price breaks even.":`${fmt(c.bep)}.`],
+ "r-ber":["Break-even resale","The lowest the finished flip can sell for without losing money, at your price.",c=>c.ber==null?"—":`${fmt(c.ber)}, which is ${fmt(c.o.arv-c.ber)} (${Math.round((c.o.arv-c.ber)/c.o.arv*100)}%) under your ARV. That's your cushion.`]};
+Object.entries(CIX).forEach(([k,[t,d,ex]])=>{ EXPL["ci-"+k]=()=>{ if(!CS) runCalc(); openX(t,`<p>${d}</p><div class="why"><b>Example with your numbers:</b> ${ex(CS)}</div><p class="fine">Change any number in the calculator and every home on the map updates.</p>`); }; });
+EXPL.offer=h=>openX("Try your own offer",`<p>Type any price, or tap List, −5%, −10% or Max offer. Profit, return and cash update instantly for <b>${esc(h.a)}</b>, using the calculator's loan terms and the ${ARVS[A.arvs].toLowerCase()} ARV.</p><div class="why"><b>Example:</b> at list (${fmt(h.p)}) you'd net ${fmt(h.f.profit)}. At ${fmt(Math.round(h.p*0.9/500)*500)} (10% less) you'd net ${fmt(offerCalc(h,Math.round(h.p*0.9/500)*500).profit)}.</div><p class="mut">Tap "Text Eric this offer" to send him the price you're thinking about. Nothing is submitted until you talk.</p>`);
 // ---------- calculator
 const CI={price:"h-price",rehab:"h-rehab",arv:"h-arv",cont:"h-cont",draws:"h-draws",tgt:"h-tgt",tgtroc:"h-tgtroc",months:"h-months",rate:"h-rate",pts:"h-pts",ltc:"h-ltc",rfin:"h-rfin",arvcap:"h-arvcap",fees:"h-fees",tax:"h-tax",util:"h-util",hoa:"h-hoa",mr:"h-mr",bc:"h-bc",sc:"h-sc"};
 const money=n=>"$"+Math.round(n).toLocaleString("en-US");
@@ -584,7 +636,7 @@ $("h-home").addEventListener("change",e=>loadCalc(e.target.value));
 function runCalc(){ const g=k=>{ let v=num($(CI[k]).value); if(!isFinite(v)) v=k in DEF?DEF[k]:0; const L=LIM[k]; return L?Math.min(L[1],Math.max(L[0],v)):v; };
   AK.forEach(k=>A[k]=g(k)); A.fin=$("h-fin").value; A.arvs=$("h-arvs").value; save();
   const o={price:g("price"),rehab:g("rehab"),arv:g("arv"),months:g("months"),hoa:g("hoa"),mr:g("mr")}, f=flip(o);
-  const mao=maoOf(o), bep=bePrice(o), ber=beResale(o);
+  const mao=maoOf(o), bep=bePrice(o), ber=beResale(o); CS={o,f,mao,bep,ber};
   $("r-peak").textContent=fmt(f.peak); $("r-mao").textContent=mao==null?"No price works":fmt(mao); $("r-bep").textContent=bep==null?"None":fmt(bep); $("r-ber").textContent=ber==null?"—":fmt(ber);
   $("r-sens").innerHTML=sensHTML(o);
   $("r-profit").textContent=fmt(f.profit); $("r-profit").style.color=f.profit>=0?"var(--good)":"var(--bad)";
