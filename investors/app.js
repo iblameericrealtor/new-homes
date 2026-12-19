@@ -80,12 +80,15 @@ function calcHome(h){ const S=arvSet(h), arv=S.base?S[A.arvs]||S.base:null, reha
   h.sc=score(h); }
 function score(h){ const pts=[];
   if(h.t==="pend") return {v:null,pts:[["Pending: shown for reference only",0]],why:"Pending. Shown so you can see what is selling."};
-  if(!h.f){ pts.push(["No resale comps for a flip (land or cabin play)",-1]); }
-  else { const m=h.f.profit/h.arv*100;
+  const cut=h.op>h.p?(h.op-h.p)/h.op:0, neg=h.dom>=120||cut>=0.05?"High":h.dom>=60||cut>0?"Some":"Low";
+  if(!h.f) return {v:null,neg,pts:[["Not enough verified nearby sales to estimate a resale value",0]],why:"Not scored: not enough verified sales to estimate resale value."};
+  { const m=h.f.profit/h.arv*100;
     const p=m>=20?4:m>=15?3:m>=10?2:m>=5?1:m>=0?0:m>=-10?-2:-3;
     pts.push([`Profit after hard money is ${pct(m)} of resale value`,p]); }
-  if(h.dom>=120) pts.push([`${h.dom} days on market (seller may take less)`,1]);
-  else if(h.op>h.p) pts.push([`Price already cut ${k$(h.op-h.p)}`,1]);
+  if(h.as.conf==="Low") pts.push(["Low ARV confidence (nearby sales disagree or are far)",-1]);
+  if(h.fC&&h.fC.profit<0&&h.f.profit>0) pts.push([`Loses ${k$(-h.fC.profit)} if it resells at the conservative ARV`,-1]);
+  const nl=h.dom>=120?`${h.dom} days on market (seller may take less)`:h.op>h.p?`Price already cut ${k$(h.op-h.p)}`:null;
+  if(nl) pts.push(h.f.profit>=0?[nl,1]:[nl+". Not counted: it loses money at list",0]);
   if(h.dom<=10) pts.push(["Brand new listing (expect competition)",0]);
   const cx=[]; if(h.t==="ss") cx.push("lender approval"); if(/court|Court/.test((h.risks||[]).join()))cx.push("court approval");
   if(/[Tt]enant|Occupied/.test((h.risks||[]).join())) cx.push("occupied"); if(/Cash only/.test((h.risks||[]).join())) cx.push("cash only");
@@ -94,7 +97,7 @@ function score(h){ const pts=[];
   if(h.bd<3) pts.push(["Under 3 bedrooms (smaller resale market)",-1]);
   let v=5; pts.forEach(p=>v+=p[1]); v=Math.max(1,Math.min(10,v));
   const top=pts.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
-  return {v,pts,why:top?top[0]:""}; }
+  return {v,neg,pts,why:top?top[0]:""}; }
 const scoreCol=v=>v==null?"#6b7280":v>=7?"#0f7a64":v>=5?"#b7791f":"#b42318";
 function recalcAll(){ H.forEach(calcHome); }
 recalcAll();
@@ -103,11 +106,24 @@ const fullAddr=h=>`${h.a}, ${h.c}, CA ${h.z}`;
 const gmap=h=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(fullAddr(h));
 const zillow=h=>h.zpid?`https://www.zillow.com/homedetails/${h.zpid}_zpid/`:"https://www.zillow.com/homes/"+fullAddr(h).replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"-")+"_rb/";
 const sms=b=>`sms:${PH}?&body=${encodeURIComponent(b)}`;
+const discSms=h=>sms(`Hi Eric, I'm looking at ${fullAddr(h)} on your Fixer & Flip map. Asking ${fmt(h.p)}${h.maoT!=null?`, and my max offer for ${fmt(A.tgt)} profit shows ${fmt(h.maoT)}`:""}${h.f?` (est. net profit at list ${fmt(h.f.profit)})`:""}. Can we talk about an offer?`);
 const showSms=h=>sms(`Hi Eric, I saw your Fixer & Flip map. I'd like to see ${fullAddr(h)} (asking ${fmt(h.p)}). When can I tour it?`);
 // ---------- filters
 const F={area:null,type:null,price:null};
 const priceBand=p=>p<300000?"lo":p<500000?"mid":"hi";
-const pass=h=>(!F.area||h.area===F.area)&&(!F.type||h.t===F.type||(F.type==="reo"&&h.t==="pend"))&&(!F.price||priceBand(h.p)===F.price);
+const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem("ff-fav")||"[]");}catch(e){return [];}})());
+const saveFav=()=>{try{localStorage.setItem("ff-fav",JSON.stringify([...FAV]));}catch(e){}};
+const G={mp:"",mc:"",ms:"",ac:"",act:false,cut:false,fav:false,sort:"score"};
+const advOn=()=>!!(G.mp||G.mc||G.ms||G.ac||G.act||G.cut||G.fav);
+const pass0=h=>(!F.area||h.area===F.area)&&(!F.type||h.t===F.type||(F.type==="reo"&&h.t==="pend"))&&(!F.price||priceBand(h.p)===F.price);
+const pass=h=>pass0(h)&&(!G.mp||(h.f&&h.f.profit>=+G.mp))&&(!G.mc||(h.f&&h.f.cash<=+G.mc))&&(!G.ms||(h.sc.v!=null&&h.sc.v>=+G.ms))&&(!G.ac||(G.ac==="High"?h.as.conf==="High":h.as.conf==="High"||h.as.conf==="Medium"))&&(!G.act||isActive(h))&&(!G.cut||h.op>h.p)&&(!G.fav||FAV.has(h.id));
+const SORTS={score:(a,b)=>(b.sc.v??-1)-(a.sc.v??-1)||((b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9)),profit:(a,b)=>(b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9),gap:(a,b)=>((a.maoT==null?1e9:a.p-a.maoT)-(b.maoT==null?1e9:b.p-b.maoT)),roi:(a,b)=>(b.f?b.f.roi:-1e9)-(a.f?a.f.roi:-1e9),cash:(a,b)=>(a.f?a.f.cash:1e9)-(b.f?b.f.cash:1e9),plo:(a,b)=>a.p-b.p,dom:(a,b)=>b.dom-a.dom,new:(a,b)=>a.dom-b.dom};
+function wireAdv(){ const m={"f-mp":"mp","f-mc":"mc","f-ms":"ms","f-ac":"ac","f-sort":"sort"}, c={"f-act":"act","f-cut":"cut","f-fav":"fav"};
+  Object.entries(m).forEach(([id,k])=>$(id).addEventListener("change",e=>{G[k]=e.target.value; if(sel&&!pass(H$(sel))) select(null); refresh();}));
+  Object.entries(c).forEach(([id,k])=>$(id).addEventListener("change",e=>{G[k]=e.target.checked; if(sel&&!pass(H$(sel))) select(null); refresh();}));
+  $("f-reset").onclick=()=>{ Object.assign(G,{mp:"",mc:"",ms:"",ac:"",act:false,cut:false,fav:false,sort:"score"}); Object.assign(F,{area:null,type:null,price:null});
+    Object.keys(m).forEach(id=>$(id).value=G[m[id]]); Object.keys(c).forEach(id=>$(id).checked=false);
+    document.querySelectorAll(".chip[data-f]").forEach(x=>x.setAttribute("aria-pressed","false")); select(null); fitTo(H); refresh(); }; }
 document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click",()=>{
   const f=b.dataset.f,v=b.dataset.v; F[f]=F[f]===v?null:v;
   document.querySelectorAll(`.chip[data-f="${f}"]`).forEach(x=>x.setAttribute("aria-pressed",String(F[f]===x.dataset.v)));
@@ -115,7 +131,9 @@ document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click"
   if(sel&&!pass(H.find(h=>h.id===sel))) select(null);
   refresh(); }));
 function refresh(){ const vis=H.filter(pass);
-  $("fcount").textContent=(F.area||F.type||F.price)?`Showing ${vis.length} of ${H.length} homes. Tap a selected chip again to show everything.`:(H.length-H.filter(isActive).length?`Showing all ${H.length} homes (${H.filter(isActive).length} for sale, ${H.length-H.filter(isActive).length} pending).`:`Showing all ${H.length} homes.`);
+  const nAdv=[G.mp,G.mc,G.ms,G.ac,G.act,G.cut,G.fav].filter(Boolean).length; const ab=$("advn"); if(ab) ab.textContent=nAdv?` (${nAdv} on)`:"";
+  $("f-reset").hidden=!(F.area||F.type||F.price||nAdv||G.sort!=="score");
+  $("fcount").textContent=(F.area||F.type||F.price||advOn())?`Showing ${vis.length} of ${H.length} homes.${vis.length?"":" Try loosening a filter."} Tap Reset all to show everything.`:(H.length-H.filter(isActive).length?`Showing all ${H.length} homes (${H.filter(isActive).length} for sale, ${H.length-H.filter(isActive).length} pending).`:`Showing all ${H.length} homes.`);
   drawTags(); renderList(); renderChart(); renderStats(); }
 // ---------- hero summary
 (()=>{const act=H.filter(isActive), ps=act.map(h=>h.p);
@@ -218,6 +236,11 @@ function paint(){
   syncTouch();
   ctx.save(); ctx.translate(W-24,24); ctx.fillStyle="#5f6b64"; ctx.beginPath(); ctx.moveTo(0,-12); ctx.lineTo(6,6); ctx.lineTo(0,2); ctx.lineTo(-6,6); ctx.closePath(); ctx.fill(); ctx.textAlign="center"; ctx.font="700 10px Inter,sans-serif"; ctx.fillText("N",0,17); ctx.restore();
 }
+let MM="price";
+function tagText(h){ if(MM==="profit") return h.t==="pend"?["Pending",`list ${k$(h.p)}`]:h.f?[`${h.f.profit<0?"−":""}${k$(Math.abs(h.f.profit))}`,`net profit · list ${k$(h.p)}`]:["No comps",`list ${k$(h.p)}`];
+  if(MM==="mao") return h.t==="pend"?["Pending",`list ${k$(h.p)}`]:h.f?[h.maoT==null?"No price":k$(h.maoT),`max offer · list ${k$(h.p)}`]:["No comps",`list ${k$(h.p)}`];
+  if(MM==="score") return [h.sc.v==null?"Not scored":`${h.sc.v}/10`,`Deal Score · ${k$(h.p)}`];
+  return [k$(h.p),`${h.sf.toLocaleString()} sf · $${h.psf}/sf`]; }
 // ---------- tags (SVG overlay): full tag -> price pill -> dot, never overlapping
 const NS="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
@@ -248,7 +271,7 @@ function drawTags(){
   const gN=el("g",{"pointer-events":"none"},ov), gL=el("g",{},ov), gD=el("g",{},ov), gT=el("g",{},ov);
   let nShort=0,nDot=0;
   items.forEach((o,i)=>{ const h=o.h, on=h.id===sel, col=TCOLHEX[h.t], bg=TBG[h.t];
-    const l1=k$(h.p), l2=`${h.sf.toLocaleString()} sf · $${h.psf}/sf`;
+    const [l1,l2]=tagText(h);
     const w=Math.max(l1.length*8.2,l2.length*5.6)+16, hh=34;
     const bp=h.sc.v!=null?10:0; let r=spot(o.x,o.y,w,hh,[12,22,34,48,64],i,bp), compact=false;
     if(!r&&on) r=spot(o.x,o.y,w,hh,[80,100,130],i,bp);
@@ -388,12 +411,13 @@ const EXPL={
   <table class="mini scb">${BANDS.map(b=>`<tr class="${v!=null&&v>=b[0]&&v<=b[1]?"on":""}"><td><b style="color:${b[4]}">${b[0]}–${b[1]} ${b[2]}</b><br><span class="mut">${b[3]}</span></td></tr>`).join("")}</table>
   <p style="margin:10px 0 4px"><b>How this home got ${v==null?"its label":v}</b>. Every home starts at 5, then:</p>
   <table class="mini">${s.pts.map(p=>`<tr><td>${esc(p[0])}</td><td class="r"><b>${p[1]>0?"+":""}${p[1]}</b></td></tr>`).join("")}<tr><th>Deal Score</th><th class="r">${v==null?"—":v+"/10"}</th></tr></table>
-  <p class="mut">Profit points: 20%+ of resale value adds 4, 15% adds 3, 10% adds 2, 5% adds 1, a loss takes off 2 or 3. Long time on market or a price cut adds 1. Short sale approval, occupied, high HOA or permit questions take off up to 2. The score updates when you change the calculator's loan terms.</p>`);},
+  ${s.neg?`<p><b>Negotiation room: ${s.neg}</b> <span class="mut">(scored separately from the money. ${s.neg==="High"?"120+ days on market or a 5%+ price cut.":s.neg==="Some"?"60+ days on market or a price cut.":"New or no cuts yet."})</span></p>`:""}
+  <p class="mut">Profit points: 20%+ of resale value adds 4, 15% adds 3, 10% adds 2, 5% adds 1, a loss takes off 2 or 3. Low ARV confidence takes off 1, and so does losing money at the conservative ARV. Long time on market or a price cut adds 1, but only when the deal makes money at list. Short sale approval, occupied, high HOA or permit questions take off up to 2. The score updates when you change the calculator's loan terms.</p>`);},
  skey:()=>{ const BANDS=[[9,10,"Excellent","Big profit margin after hard money, few complications","#0f7a64"],[7,8,"Strong","Solid margin, worth a close look","#2f8f6b"],[5,6,"Fair","Thin margin or some complications, needs a lower offer","#b7791f"],[3,4,"Weak","Little or no profit at list price","#c2541b"],[1,2,"Poor","Loses money at list price","#b42318"]];
   const segs=Array.from({length:10},(_,k)=>`<span style="background:${scoreCol(k+1)}"></span>`).join("");
   openX("Deal Score, 1 to 10",`<div class="bigv">10 is the best deal, 1 is the weakest</div><div class="scbar">${segs}</div><div class="scax"><span>1 weakest</span><span>10 best deal</span></div>
   <table class="mini scb">${BANDS.map(b=>`<tr><td><b style="color:${b[4]}">${b[0]}–${b[1]} ${b[2]}</b><br><span class="mut">${b[3]}</span></td></tr>`).join("")}</table>
-  <p>Every home starts at 5. The profit left after hard money costs moves it most: 20%+ of resale value adds 4, 15% adds 3, 10% adds 2, 5% adds 1, and a loss takes off 2 or 3. A long time on market or a price cut adds 1. Short sale approval, occupied, high HOA or permit questions take off up to 2.</p><p class="mut">Tap any home's score to see how it got its number.</p>`);},
+  <p>Every home starts at 5. The profit left after hard money costs moves it most: 20%+ of resale value adds 4, 15% adds 3, 10% adds 2, 5% adds 1, and a loss takes off 2 or 3. Low ARV confidence or a loss at the conservative ARV takes off 1. A long time on market or a price cut adds 1, only if the deal makes money at list. Short sale approval, occupied, high HOA or permit questions take off up to 2.</p><p class="mut">Tap any home's score to see how it got its number.</p>`);},
  rent:h=>{const r=FMR[Math.min(4,h.bd)];openX("Rent if you hold it",`<div class="bigv">${fmt(r)}/mo</div><p><b>Source:</b> HUD FY2026 Fair Market Rent, Riverside–San Bernardino–Ontario metro, ${h.bd||0}-bedroom. That is roughly what a housing voucher can cover. Open-market rents in the High Desert often run lower, so check local rentals.</p>${rentHTML(h,true)}`);},
 tl:h=>openX("Price history and timeline",`<div class="bigv">${tlSum(h)}</div>${tlHTML(h)}<p>${h.dom>=120?"A long time on the market and price cuts usually mean the seller is more open to a lower offer.":h.dom<=14?"A new listing, so expect other offers. Cuts haven't had time to happen yet.":"Watch for the next price cut. Sellers often cut again after 30 to 60 more days."}</p><p class="fine">From this listing's public price history as of ${window.ASOF}. Days on market is the listing page's count. Some earlier cut dates aren't published.</p>`),
  dom:h=>openX("Days on market",`<div class="bigv">${h.dom} days</div><p>From the public listing page as of ${window.ASOF}. ${h.dom>=120?"A long run usually means the seller is more flexible on price.":h.dom<=10?"Brand new, so expect other offers.":""}</p>`),
@@ -402,6 +426,10 @@ const DEFS=`<ul class="risks defs"><li><b>Gross spread</b> = ARV − purchase pr
 function cashHTML(f){ return `<div class="brk"><span>Cash at closing</span><span>${fmt(f.closeCash)}</span><span>Total cash in the deal</span><span><b>${fmt(f.cash)}</b></span><span>Peak cash${f.hm&&f.lr>0?` (fronting 1 of ${A.draws} rehab draws before the lender pays it back)`:""}</span><span><b>${fmt(f.peak)}</b></span><span>Total project cost</span><span>${fmt(f.total)}</span><span>Profit margin (of ARV)</span><span>${pct(f.margin)}</span><span>Return on cash</span><span>${pct(f.roi)}</span></div>`; }
 function offerHTML(h){ const d=h.maoT==null?null:h.p-h.maoT;
   return `<div class="brk"><span>Asking price</span><span>${fmt(h.p)}</span><span>Max offer for ${fmt(A.tgt)} profit${A.tgtroc>0?` and ${A.tgtroc}% return`:""}</span><span><b>${h.maoT==null?"No price works":fmt(h.maoT)}</b></span>${d==null?"":`<span>${d>0?"Price cut needed":"Room under your target"}</span><span>${fmt(Math.abs(d))} (${Math.round(Math.abs(d)/h.p*100)}%)</span>`}<span>Break-even purchase price (profit $0)</span><span>${h.beP==null?"None":fmt(h.beP)}</span><span>Break-even resale price</span><span>${h.beR==null?"—":fmt(h.beR)}</span><span>70% rule (rule of thumb)</span><span>${fmt(h.mao)}</span></div>`; }
+function sensHTML(o){ const rows=[["Your numbers",{}],["ARV −5%",{arv:o.arv*0.95}],["ARV −10%",{arv:o.arv*0.9}],["ARV −15%",{arv:o.arv*0.85}],["Rehab +10%",{rehab:o.rehab*1.1}],["Rehab +20%",{rehab:o.rehab*1.2}],["Rehab +30%",{rehab:o.rehab*1.3}],["3 more months",{months:o.months+3}],["6 more months",{months:o.months+6}],["Rate +2 points",{rate:2}],["All bad: ARV −10%, rehab +20%, 3 more months",{arv:o.arv*0.9,rehab:o.rehab*1.2,months:o.months+3}]];
+  const r0=A.rate; const out=rows.map(([l,m])=>{ if(m.rate) A.rate=r0+m.rate; const f=flip({...o,...m}); A.rate=r0; const c=f.profit>=A.tgt?"sg":f.profit>=0?"sa":"sr";
+    return `<tr><td>${l}</td><td class="r ${c}">${f.profit<0?"−":""}${fmt(Math.abs(f.profit))}</td><td class="r">${pct(f.roi)}</td><td class="r">${fmt(f.peak)}</td></tr>`; }).join("");
+  return `<table class="mini sens"><tr><th>What if</th><th class="r">Net profit</th><th class="r">Return</th><th class="r">Peak cash</th></tr>${out}</table><p class="fine"><span class="sk sg"></span>clears your ${k$(A.tgt)} target <span class="sk sa"></span>makes money, under target <span class="sk sr"></span>loses money. Loan, interest, holding and cash are recalculated for each line.</p>`; }
 function scenHTML(h){ const S=h.as; if(!S.base) return ""; const row=(k,v,f)=>`<tr class="${A.arvs===k?"on":""}"><td><b>${ARVS[k]}</b>${A.arvs===k?" (in use)":""}</td><td class="r">${fmt(v)}</td><td class="r" style="color:${f.profit>=0?"var(--good)":"var(--bad)"}"><b>${k$(f.profit)}</b></td></tr>`;
   const o={price:h.p,rehab:h.rcost,months:A.months,hoa:h.hoa,mr:0};
   return `<table class="mini scen"><tr><th>ARV</th><th class="r">Resale</th><th class="r">Profit at list</th></tr>${row("cons",S.cons,flip({...o,arv:S.cons}))}${row("base",S.base,flip({...o,arv:S.base}))}${row("opt",S.opt,flip({...o,arv:S.opt}))}</table>`; }
@@ -453,12 +481,12 @@ function renderStats(){ const v=H.filter(h=>pass(h)&&isActive(h)), fl=v.filter(h
   EXPL["s-psf"]=()=>openX("Median list $/sqft",`<div class="bigv">$${Math.round(med(v.map(h=>h.psf)))}/sqft</div><p>The middle asking price per sqft of the ${v.length} active homes shown. Half ask more, half ask less.</p>${rowsHTML(v.slice().sort((a,b)=>a.psf-b.psf),h=>"$"+h.psf+"/sf")}`);
   EXPL["s-disc"]=()=>openX("Median discount to ARV",`<div class="bigv">${disc}%</div><p>For each home: 1 − list price ÷ ARV. A 30% discount means the asking price is 30% below the estimated resale value. The 70% rule wants about 30% plus rehab.</p>${rowsHTML(fl.slice().sort((a,b)=>a.p/a.arv-b.p/b.arv),h=>Math.round((1-h.p/h.arv)*100)+"%")}`);
   EXPL["s-best"]=()=>openX("Highest estimated profit",`<p>Estimated profit after rehab, hard money costs, holding and selling, buying at list.</p>${rowsHTML(fl.slice().sort((a,b)=>b.f.profit-a.f.profit),h=>k$(h.f.profit))}`);
-  EXPL["s-top"]=()=>openX("Deal Scores",`<p>1 to 10. Profit margin matters most, then time on market and complications. Tap a home to see it on the map.</p>${rowsHTML(v.slice().sort((a,b)=>(b.sc.v||0)-(a.sc.v||0)),h=>h.sc.v+"/10")}`); }
+  EXPL["s-top"]=()=>openX("Deal Scores",`<p>1 to 10. Profit margin matters most, then time on market and complications. Tap a home to see it on the map.</p>${rowsHTML(v.slice().sort((a,b)=>(b.sc.v||0)-(a.sc.v||0)),h=>h.sc.v==null?"Not scored":h.sc.v+"/10")}`); }
 const rowsHTML=(list,val)=>`<div style="display:flex;flex-direction:column;gap:4px">${list.map(h=>`<button type="button" class="btn ghost" style="justify-content:space-between" data-map="${h.id}" onclick="document.getElementById('xd').close()"><span>${esc(h.a)}, ${esc(h.c)}</span><b>${val(h)}</b></button>`).join("")}</div>`;
 
 // ---------- deal list
 const cmpSet=new Set();
-function renderList(){ const v=H.filter(pass); const nA=v.filter(h=>h.t!=="pend").length; const dt=$("dealsT"); if(dt) dt.textContent=`All ${nA} ${nA===1?"property":"properties"}: full deal analysis`; v.sort((a,b)=>(b.sc.v??-1)-(a.sc.v??-1)||((b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9)));
+function renderList(){ const v=H.filter(pass); const nA=v.filter(h=>h.t!=="pend").length; const dt=$("dealsT"); if(dt) dt.textContent=`All ${nA} ${nA===1?"property":"properties"}: full deal analysis`; v.sort(SORTS[G.sort]||SORTS.score);
   $("dlist").innerHTML=v.map(h=>`<article class="deal${h.id===sel?" on":""}" data-id="${h.id}" style="--tc:${TCOL[h.t]}">
    <div class="dh"><div><div class="dt">${typeName(h)} · ${AREA[h.area]}</div><button type="button" class="da" data-map="${h.id}">${esc(h.a)}</button><div class="dc">${esc(h.c)} · ${h.bd} bd · ${h.ba} ba · ${h.sf.toLocaleString()} sqft · $${h.psf}/sf</div></div><div class="dp">${fmt(h.p)}${h.op>h.p?`<small>cut ${k$(h.op-h.p)}</small>`:""}</div></div>
    ${scoreBtn(h)}
@@ -475,25 +503,43 @@ function renderList(){ const v=H.filter(pass); const nA=v.filter(h=>h.t!=="pend"
      ${cashHTML(h.f)}
      <div><b style="font-size:.86rem">Offer math</b>${offerHTML(h)}</div>
      <div><b style="font-size:.86rem">ARV scenarios</b> ${confChip(h)}${scenHTML(h)}</div>
+     <details class="sensd"><summary>What if? Stress test this deal</summary>${sensHTML({price:h.p,rehab:h.rcost,arv:h.arv,months:A.months,hoa:h.hoa,mr:0})}</details>
      <div><b style="font-size:.86rem">ARV comps</b> <span class="fine">(top 3 in bold set the base ARV)</span>${compsTable(h)}</div>`:""}
      <div><b style="font-size:.86rem">If you hold it as a rental</b>${rentHTML(h,false)}</div>
      ${privHTML(h)}
      <div><b style="font-size:.86rem">Risks to check</b><ul class="risks">${(h.risks||[]).map(r=>`<li>${esc(r)}</li>`).join("")}<li>Flood zone, permits and septic or sewer on every home.</li></ul></div>
      </div></details>
    <div class="btns"><a class="btn z" href="${zillow(h)}" target="_blank" rel="noopener">Zillow</a><a class="btn g" href="${gmap(h)}" target="_blank" rel="noopener">Google Maps</a>
-   ${isActive(h)?`<a class="btn show" href="${showSms(h)}">Request a showing</a>`:""}</div>
+   ${isActive(h)?`<a class="btn show" href="${showSms(h)}">Request a showing</a><a class="btn disc" href="${discSms(h)}">Discuss this deal with Eric</a>`:""}</div>
+   <div class="tools"><button type="button" class="btn ghost ${FAV.has(h.id)?"on":""}" data-fav="${h.id}" aria-pressed="${FAV.has(h.id)}">${FAV.has(h.id)?"★ Saved":"☆ Save"}</button><button type="button" class="btn ghost" data-share="${h.id}">Share</button><button type="button" class="btn ghost" data-print="${h.id}">Print / PDF</button></div>
    <div class="row2" style="justify-content:space-between;align-items:center"><label class="cmpck"><input type="checkbox" data-cmp="${h.id}" ${cmpSet.has(h.id)?"checked":""}>Compare</label><button type="button" class="btn ghost" data-calc="${h.id}">Run in calculator</button></div>
-   </article>`).join("")||'<p class="fine">No homes match these filters. Tap a selected chip again to show everything.</p>';
+   </article>`).join("")||'<p class="fine">No homes match these filters. Tap Reset all to show everything.</p>';
   $("dlist").querySelectorAll("[data-cmp]").forEach(c=>c.addEventListener("change",()=>{ if(c.checked){ if(cmpSet.size>=3){ c.checked=false; toast("Compare up to 3 homes at a time. Uncheck one first."); return; } cmpSet.add(c.dataset.cmp);} else cmpSet.delete(c.dataset.cmp); cmpBar(); })); }
 function cmpBar(){ const b=$("cmpbar"); b.hidden=cmpSet.size<2; b.textContent=`Compare ${cmpSet.size} homes`; }
 $("cmpbar").onclick=()=>{ const L=[...cmpSet].map(H$);
-  const rows=[["Price",h=>h.p,fmt,"min"],["Type",h=>typeName(h)],["Area",h=>AREA[h.area]],["Beds / baths",h=>`${h.bd} / ${h.ba}`],["Sqft",h=>h.sf,v=>v.toLocaleString(),"max"],["List $/sqft",h=>h.psf,v=>"$"+v,"min"],["Lot",h=>h.lot,v=>v>=43560?(v/43560).toFixed(2)+" ac":v.toLocaleString()+" sf","max"],["Year built",h=>h.yr,v=>v,"max"],["Pool",h=>h.pool],["Garage",h=>h.gar],["Days on market",h=>h.dom,v=>v,"max"],["HOA",h=>h.hoa,v=>v?fmt(v)+"/mo":"None","min"],["Condition",h=>h.cond],
-   ["Rehab",h=>h.f?h.rcost:null,fmt,"min"],["ARV",h=>h.arv,fmt,"max"],["ARV range",h=>h.f?`${k$(h.as.cons)}–${k$(h.as.opt)}`:null],["ARV confidence",h=>h.as.conf],["ARV $/sqft",h=>h.arvpsf,v=>"$"+v,"max"],["Gross spread",h=>h.f?h.f.gross:null,fmt,"max"],["Spread after rehab",h=>h.f?h.f.spread:null,fmt,"max"],["Max offer (your target)",h=>h.maoT,fmt],["Price cut needed",h=>h.f?(h.maoT==null?null:Math.max(0,h.p-h.maoT)):null,fmt,"min"],["70% rule (rule of thumb)",h=>h.mao,fmt],["Est. net profit",h=>h.f?h.f.profit:null,fmt,"max"],["Profit at low ARV",h=>h.fC?h.fC.profit:null,fmt,"max"],["Break-even resale",h=>h.beR,fmt],["Cash needed",h=>h.f?h.f.cash:null,fmt,"min"],["Peak cash",h=>h.f?h.f.peak:null,fmt,"min"],["Return on cash",h=>h.f?h.f.roi:null,v=>pct(v),"max"],["Rent (HUD)",h=>FMR[Math.min(4,h.bd)],v=>fmt(v)+"/mo","max"],["Deal Score",h=>h.sc.v,v=>v+"/10","max"]];
+  const rows=[["§","Investment"],["Asking price",h=>h.p,fmt,"min"],["Max offer (your target)",h=>h.maoT,fmt],["Price cut needed",h=>h.f?(h.maoT==null?null:Math.max(0,h.p-h.maoT)):null,fmt,"min"],["Est. net profit",h=>h.f?h.f.profit:null,fmt,"max"],["Profit at low ARV (downside)",h=>h.fC?h.fC.profit:null,fmt,"max"],["Worst case (ARV −10%, rehab +20%, +3 mo)",h=>h.f?(()=>flip({price:h.p,rehab:h.rcost*1.2,arv:h.arv*0.9,months:A.months+3,hoa:h.hoa,mr:0}).profit)():null,fmt,"max"],["Return on cash",h=>h.f?h.f.roi:null,v=>pct(v),"max"],["Cash needed",h=>h.f?h.f.cash:null,fmt,"min"],["Peak cash",h=>h.f?h.f.peak:null,fmt,"min"],["ARV (in use)",h=>h.arv,fmt],["ARV range",h=>h.f?`${k$(h.as.cons)}–${k$(h.as.opt)}`:null],["ARV confidence",h=>h.as.conf],["Rehab (level)",h=>h.f?`${k$(h.rcost)} (${RL[h.rehab]})`:null],["Deal Score",h=>h.sc.v,v=>v+"/10","max"],["Negotiation room",h=>h.sc.neg],["Key risk",h=>(h.risks||[])[0]||null],
+   ["§","Spreads"],["Gross spread (ARV − price)",h=>h.f?h.f.gross:null,fmt,"max"],["Spread after rehab",h=>h.f?h.f.spread:null,fmt,"max"],["70% rule (rule of thumb)",h=>h.mao,fmt],["Break-even resale",h=>h.beR,fmt,"min"],
+   ["§","Property"],["Type",h=>typeName(h)],["Area",h=>AREA[h.area]],["Beds / baths",h=>`${h.bd} / ${h.ba}`],["Sqft",h=>h.sf,v=>v.toLocaleString()],["List $/sqft",h=>h.psf,v=>"$"+v,"min"],["Lot",h=>h.lot,v=>v>=43560?(v/43560).toFixed(2)+" ac":v.toLocaleString()+" sf"],["Year built",h=>h.yr,v=>v],["Pool",h=>h.pool],["Garage",h=>h.gar],["Days on market",h=>h.dom,v=>v],["HOA",h=>h.hoa,v=>v?fmt(v)+"/mo":"None","min"],["Condition",h=>h.cond],["Rent (HUD reference)",h=>FMR[Math.min(4,h.bd)],v=>fmt(v)+"/mo"]];
   $("cmpdt").textContent=`Compare ${L.length} homes`;
-  $("cmpdb").innerHTML=`<table class="cmpt"><thead><tr><th></th>${L.map(h=>`<th>${esc(h.a)}<br><span class="fine">${esc(h.c)}</span></th>`).join("")}</tr></thead><tbody>${rows.map(([l,g,f,b])=>{ const vals=L.map(g); const nums=vals.filter(v=>typeof v==="number"); const bv=b&&nums.length>1?(b==="max"?Math.max(...nums):Math.min(...nums)):null;
-     return `<tr><td>${l}</td>${vals.map(v=>`<td class="${v!=null&&v===bv?"best":""}">${v==null||v===""?'<span class="fine">Blank</span>':esc(f?f(v):v)}${v!=null&&v===bv?" ★":""}</td>`).join("")}</tr>`; }).join("")}</tbody></table><p class="fine">★ marks the best value in each row. Flip numbers use the calculator's loan terms. Blank means not verified.</p>`;
+  $("cmpdb").innerHTML=`<table class="cmpt"><thead><tr><th></th>${L.map(h=>`<th>${esc(h.a)}<br><span class="fine">${esc(h.c)}</span></th>`).join("")}</tr></thead><tbody>${rows.map(([l,g,f,b])=>{ if(l==="§") return `<tr class="sec"><td colspan="${L.length+1}">${g}</td></tr>`; const vals=L.map(g); const nums=vals.filter(v=>typeof v==="number"); const bv=b&&nums.length>1?(b==="max"?Math.max(...nums):Math.min(...nums)):null;
+     return `<tr><td>${l}</td>${vals.map(v=>`<td class="${v!=null&&v===bv?"best":""}">${v==null||v===""?'<span class="fine">Blank</span>':esc(f?f(v):v)}${v!=null&&v===bv?" ★":""}</td>`).join("")}</tr>`; }).join("")}</tbody></table><p class="fine">★ marks the better value only where better is clear: lower price, cost and cash, higher profit and return. Lot size, year built and days on market aren't starred because bigger or newer isn't always better for a flip. Flip numbers use the calculator's settings. Blank means not verified.</p>`;
   $("cmpd").showModal(); };
 
+document.addEventListener("click",e=>{
+  const fv=e.target.closest("[data-fav]"); if(fv){ const id=fv.dataset.fav; FAV.has(id)?FAV.delete(id):FAV.add(id); saveFav(); toast(FAV.has(id)?"Saved on this device. Use More filters › Saved only to see them.":"Removed from saved."); refresh(); return; }
+  const sh=e.target.closest("[data-share]"); if(sh){ const h=H$(sh.dataset.share), url=location.href.split("#")[0]+"#h="+h.id, t=`${h.a}, ${h.c}: ${fmt(h.p)} on Eric's Fixer & Flip map`;
+    if(navigator.share) navigator.share({title:t,url}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast("Link copied")).catch(()=>toast(url)); else toast(url); return; }
+  const pr=e.target.closest("[data-print]"); if(pr){ printReport(H$(pr.dataset.print)); return; } });
+function printReport(h){ let b=$("printbox"); if(!b){ b=document.createElement("div"); b.id="printbox"; document.body.appendChild(b); }
+  const f=h.f; b.innerHTML=`<div class="pr-hd"><div><div class="pr-k">Fixer &amp; Flip deal analysis</div><h1>${esc(h.a)}</h1><div>${esc(h.c)}, CA ${esc(h.z)} · ${typeName(h)} · ${h.bd} bd · ${h.ba} ba · ${h.sf.toLocaleString()} sqft</div></div><div class="pr-p">${fmt(h.p)}<small>Deal Score ${h.sc.v==null?"not scored":h.sc.v+"/10"}</small></div></div>
+  <p><b>Description:</b> ${esc(h.desc)}</p><p><b>Condition:</b> ${esc(h.cond)}</p>
+  ${factsHTML(h)}
+  ${f?`<h2>Flip math (${f.hm?"hard money":"all cash"}, ${A.months} months)</h2>${brkHTML(f)}${cashHTML(f)}<h2>Offer math</h2>${offerHTML(h)}<h2>ARV scenarios · ${h.as.conf} confidence</h2>${scenHTML(h)}<h2>Stress test</h2>${sensHTML({price:h.p,rehab:h.rcost,arv:h.arv,months:A.months,hoa:h.hoa,mr:0})}<h2>Nearby sales used for ARV</h2>${compsTable(h)}`:"<p>No flip numbers: not enough verified nearby sales.</p>"}
+  <h2>Price history</h2>${tlHTML(h)}
+  <h2>Assumptions</h2><p class="fine">${f&&f.hm?`${A.rate}% interest, ${A.pts} points, ${A.ltc}% of purchase and ${A.rfin}% of rehab financed, loan capped at ${A.arvcap}% of ARV, ${fmt(A.fees)} lender fees, ${A.draws} rehab draws. `:"All cash. "}Rehab ${fmt(h.rcost)} plus ${A.cont}% contingency. Buying costs ${A.bc}%, selling costs ${A.sc}%, property tax ${A.tax}%/yr, insurance and utilities ${fmt(A.util)}/mo. ${ARVS[A.arvs]} ARV. Target profit ${fmt(A.tgt)}.</p>
+  <div class="pr-ft"><b>Eric Cuahuizo</b> · The Obsidian Group · Brokered by eXp Realty · CA DRE #02439244 · 760-766-3369<br>Data as of ${window.ASOF}. Based on public listing pages and records. Estimates are not guarantees. Verify independently. Blank means not verified.</div>`;
+  document.body.classList.add("printing"); const done=()=>{ document.body.classList.remove("printing"); window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done); try{ window.print(); }catch(e){ done(); toast("Printing isn't available here. Open the map in Safari or Chrome to print."); } setTimeout(()=>{ if(!matchMedia("print").matches) done(); },1500); }
 // ---------- chart: list $/sf vs ARV $/sf
 const medS=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;};
 function renderChart(){ const v=H.filter(h=>pass(h)&&h.f&&h.t!=="pend").map(h=>({h,ps:h.arvpsf-h.psf,tot:h.arv-h.p})).sort((a,b)=>b.ps-a.ps);
@@ -540,7 +586,7 @@ function runCalc(){ const g=k=>{ let v=num($(CI[k]).value); if(!isFinite(v)) v=k
   const o={price:g("price"),rehab:g("rehab"),arv:g("arv"),months:g("months"),hoa:g("hoa"),mr:g("mr")}, f=flip(o);
   const mao=maoOf(o), bep=bePrice(o), ber=beResale(o);
   $("r-peak").textContent=fmt(f.peak); $("r-mao").textContent=mao==null?"No price works":fmt(mao); $("r-bep").textContent=bep==null?"None":fmt(bep); $("r-ber").textContent=ber==null?"—":fmt(ber);
-  document.querySelectorAll("#sec-calc .hmonly").forEach(e=>e.hidden=!f.hm);
+  $("r-sens").innerHTML=sensHTML(o);
   $("r-profit").textContent=fmt(f.profit); $("r-profit").style.color=f.profit>=0?"var(--good)":"var(--bad)";
   $("r-cash").textContent=fmt(f.cash); $("r-roi").textContent=pct(f.roi); $("r-ann").textContent=pct(f.ann);
   $("r-brk").innerHTML=brkHTML(f)+`<span style="grid-column:1/-1;font-weight:800;margin-top:8px">Loan and cash</span><span>Loan on purchase</span><span>${fmt(f.lp)}</span><span>Loan for rehab (paid in draws)</span><span>${fmt(f.lr)}</span><span>Total loan${f.capped?` (capped at ${A.arvcap}% of ARV)`:""}</span><span>${fmt(f.loan)}</span><span>Down payment</span><span>${fmt(f.down)}</span><span>Rehab you pay yourself</span><span>${fmt(f.rehabCash)}</span><span>Points + fees + buying closing</span><span>${fmt(f.pts+f.fees+f.buyC)}</span><span>Rehab contingency (${A.cont}%)</span><span>${fmt(f.cont)}</span><span>Interest + holding (paid monthly)</span><span>${fmt(f.interest+f.hold)}</span><span>Cash at closing</span><span>${fmt(f.closeCash)}</span><span class="t">Total cash you need</span><span class="t">${fmt(f.cash)}</span><span>Peak cash${f.hm&&f.lr>0?` (fronting 1 of ${A.draws} draws)`:""}</span><span><b>${fmt(f.peak)}</b></span><span>Total project cost</span><span>${fmt(f.total)}</span><span>Profit margin (of ARV)</span><span>${pct(f.margin)}</span>`;
@@ -555,7 +601,7 @@ $("m-l").textContent=`$${A.rl}`; $("m-m").textContent=`$${A.rm}`; $("m-h").textC
 
 // ---------- text Eric + more + quick nav
 const HI="Hi Eric, I saw your Fixer & Flip map. ";
-const OPTS=[["Set up showings",HI+"I'd like to see a few of these homes. When works for you?"],["Help me make an offer",HI+"I want to talk about making an offer on one of these."],["Send me new deals",HI+"Can you send me new distressed listings like these as they come up?"],["Hard money lender referral",HI+"Can you connect me with a hard money lender for a flip?"],["Something else",HI+"I have a question: "]];
+const OPTS=[["Send you my buying criteria",HI+"My buy box: areas ___, max price ___, rehab level (light / medium / heavy) ___, cash or hard money ___, target profit ___. Please send me deals that fit."],["Get a custom analysis on a home",HI+"Can you run a custom analysis on this address: "],["Set up showings",HI+"I'd like to see a few of these homes. When works for you?"],["Help me make an offer",HI+"I want to talk about making an offer on one of these."],["Send me new deals",HI+"Can you send me new distressed listings like these as they come up?"],["Hard money lender referral",HI+"Can you connect me with a hard money lender for a flip?"],["Something else",HI+"I have a question: "]];
 $("txl").innerHTML=OPTS.map(o=>`<a href="${sms(o[1])}"><b>${o[0]}</b>${esc(o[1])}</a>`).join("")+`<p class="fine">Opens your text app with the message ready. Prefer to talk? <a href="tel:${PH}">Call 760-766-3369</a>.</p>`;
 document.querySelectorAll("[data-txt]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault();
   if(a.dataset.txt==="hm"&&calcH){ location.href=sms(`${HI}I ran ${fullAddr(calcH)} in the calculator at ${$("h-price").value}. Can we talk about it?`); return; }
@@ -567,5 +613,8 @@ $("morg").addEventListener("click",e=>{ const b=e.target.closest("[data-mg]"); i
 $("qmore").onclick=()=>$("mored").showModal();
 
 // ---------- start
+wireAdv();
+document.querySelectorAll("[data-mm]").forEach(b=>b.addEventListener("click",()=>{ MM=b.dataset.mm; document.querySelectorAll("[data-mm]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); drawTags(); }));
 fillAssume(); resize(); fitTo(H); refresh(); loadCalc(null);
+const hm=/^#h=([\w-]+)/.exec(location.hash); if(hm&&H$(hm[1])){ setTimeout(()=>{ $("sec-map").scrollIntoView({block:"start"}); select(hm[1]); },300); }
 })();
