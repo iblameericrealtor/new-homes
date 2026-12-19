@@ -463,7 +463,7 @@ function select(id){ sel=sel===id?null:id; const h=sel?H$(sel):null; const pop=$
   if(!h){ pop.hidden=true; draw(); return; }
   if(view.s<0.05){ view.s=0.05; }
   view.cx=h.x; view.cy=h.y+(Ht*0.18)/view.s;
-  pop.innerHTML=`<div class="ph"><div><div class="pk" style="color:${TCOL[h.t]}">${typeName(h)}${h.t==="pend"?"":" · "+AREA[h.area]}</div><div class="pa">${esc(h.a)}</div><div class="pc">${esc(h.c)}, CA ${h.z}</div></div><button class="x" aria-label="Close details">×</button></div>
+  pop.innerHTML=`<div class="ph"><div><div class="pk" style="color:${TCOL[h.t]}">${typeName(h)}${h.t==="pend"?"":" · "+AREA[h.area]}</div><div class="pa">${esc(h.a)}</div><div class="pc">${esc(h.c)}, CA ${h.z}</div></div><div class="phb"><button type="button" class="psh" data-share="${h.id}" aria-label="Share this home"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button><button class="x" aria-label="Close details">×</button></div></div>
    <div class="pp">${fmt(h.p)}</div>${scoreBtn(h)}
    ${tlStrip(h)}
    ${factsHTML(h)}
@@ -543,8 +543,8 @@ $("cmpbar").onclick=()=>{ const L=[...cmpSet].map(H$);
 
 document.addEventListener("click",e=>{
   const fv=e.target.closest("[data-fav]"); if(fv){ const id=fv.dataset.fav; FAV.has(id)?FAV.delete(id):FAV.add(id); saveFav(); toast(FAV.has(id)?"Saved on this device. Use More filters › Saved only to see them.":"Removed from saved."); refresh(); return; }
-  const sh=e.target.closest("[data-share]"); if(sh){ const h=H$(sh.dataset.share), url=location.href.split("#")[0]+"#h="+h.id, t=`${h.a}, ${h.c}: ${fmt(h.p)} on Eric's Fixer & Flip map`;
-    if(navigator.share) navigator.share({title:t,url}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast("Link copied")).catch(()=>toast(url)); else toast(url); return; }
+  const sh=e.target.closest("[data-share]"); if(sh){ const h=H$(sh.dataset.share), url=location.href.split("#")[0]+"#h="+h.id, t=`Check out this fixer: ${h.a}, ${h.c}, ${fmt(h.p)} on Eric's Fixer & Flip map`;
+    if(navigator.share) navigator.share({title:t,text:t,url}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast("Link copied")).catch(()=>toast(url)); else toast(url); return; }
   const pr=e.target.closest("[data-print]"); if(pr){ printReport(H$(pr.dataset.print)); return; } });
 function printReport(h){ let b=$("printbox"); if(!b){ b=document.createElement("div"); b.id="printbox"; document.body.appendChild(b); }
   const f=h.f; b.innerHTML=`<div class="pr-hd"><div><div class="pr-k">Fixer &amp; Flip deal analysis</div><h1>${esc(h.a)}</h1><div>${esc(h.c)}, CA ${esc(h.z)} · ${typeName(h)} · ${h.bd} bd · ${h.ba} ba · ${h.sf.toLocaleString()} sqft</div></div><div class="pr-p">${fmt(h.p)}<small>Deal Score ${h.sc.v==null?"not scored":h.sc.v+"/10"}</small></div></div>
