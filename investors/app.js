@@ -114,15 +114,17 @@ const F={area:null,type:null,price:null};
 const priceBand=p=>p<300000?"lo":p<500000?"mid":"hi";
 const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem("ff-fav")||"[]");}catch(e){return [];}})());
 const saveFav=()=>{try{localStorage.setItem("ff-fav",JSON.stringify([...FAV]));}catch(e){}};
-const G={mp:"",mc:"",ms:"",ac:"",act:false,cut:false,fav:false,sort:"score"};
-const advOn=()=>!!(G.mp||G.mc||G.ms||G.ac||G.act||G.cut||G.fav);
+const G={nw:false,mp:"",mc:"",ms:"",ac:"",act:false,cut:false,fav:false,sort:"score"};
+const CLN={fix:"Needs work",upd:"Mostly updated",unk:"As-is, condition not described"};
+const clB=h=>h.cl?`<span class="clb cl-${h.cl}">${CLN[h.cl]}</span>`:"";
+const advOn=()=>!!(G.nw||G.mp||G.mc||G.ms||G.ac||G.act||G.cut||G.fav);
 const pass0=h=>(!F.area||h.area===F.area||(F.area==="hd"&&(h.area==="yv"||h.area==="jt")))&&(!F.type||h.t===F.type||(F.type==="reo"&&h.t==="pend"))&&(!F.price||priceBand(h.p)===F.price);
-const pass=h=>pass0(h)&&(!G.mp||(h.f&&h.f.profit>=+G.mp))&&(!G.mc||(h.f&&h.f.cash<=+G.mc))&&(!G.ms||(h.sc.v!=null&&h.sc.v>=+G.ms))&&(!G.ac||(G.ac==="High"?h.as.conf==="High":h.as.conf==="High"||h.as.conf==="Medium"))&&(!G.act||isActive(h))&&(!G.cut||h.op>h.p)&&(!G.fav||FAV.has(h.id));
+const pass=h=>pass0(h)&&(!G.mp||(h.f&&h.f.profit>=+G.mp))&&(!G.mc||(h.f&&h.f.cash<=+G.mc))&&(!G.ms||(h.sc.v!=null&&h.sc.v>=+G.ms))&&(!G.ac||(G.ac==="High"?h.as.conf==="High":h.as.conf==="High"||h.as.conf==="Medium"))&&(!G.act||isActive(h))&&(!G.cut||h.op>h.p)&&(!G.fav||FAV.has(h.id))&&(!G.nw||h.cl==="fix");
 const SORTS={score:(a,b)=>(b.sc.v??-1)-(a.sc.v??-1)||((b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9)),profit:(a,b)=>(b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9),gap:(a,b)=>((a.maoT==null?1e9:a.p-a.maoT)-(b.maoT==null?1e9:b.p-b.maoT)),roi:(a,b)=>(b.f?b.f.roi:-1e9)-(a.f?a.f.roi:-1e9),cash:(a,b)=>(a.f?a.f.cash:1e9)-(b.f?b.f.cash:1e9),plo:(a,b)=>a.p-b.p,dom:(a,b)=>b.dom-a.dom,new:(a,b)=>a.dom-b.dom};
-function wireAdv(){ const m={"f-mp":"mp","f-mc":"mc","f-ms":"ms","f-ac":"ac","f-sort":"sort"}, c={"f-act":"act","f-cut":"cut","f-fav":"fav"};
+function wireAdv(){ const m={"f-mp":"mp","f-mc":"mc","f-ms":"ms","f-ac":"ac","f-sort":"sort"}, c={"f-nw":"nw","f-act":"act","f-cut":"cut","f-fav":"fav"};
   Object.entries(m).forEach(([id,k])=>$(id).addEventListener("change",e=>{G[k]=e.target.value; if(sel&&!pass(H$(sel))) select(null); refresh();}));
   Object.entries(c).forEach(([id,k])=>$(id).addEventListener("change",e=>{G[k]=e.target.checked; if(sel&&!pass(H$(sel))) select(null); refresh();}));
-  $("f-reset").onclick=()=>{ Object.assign(G,{mp:"",mc:"",ms:"",ac:"",act:false,cut:false,fav:false,sort:"score"}); Object.assign(F,{area:null,type:null,price:null});
+  $("f-reset").onclick=()=>{ Object.assign(G,{nw:false,mp:"",mc:"",ms:"",ac:"",act:false,cut:false,fav:false,sort:"score"}); Object.assign(F,{area:null,type:null,price:null});
     Object.keys(m).forEach(id=>$(id).value=G[m[id]]); Object.keys(c).forEach(id=>$(id).checked=false);
     document.querySelectorAll(".chip[data-f]").forEach(x=>x.setAttribute("aria-pressed","false")); select(null); fitTo(H); refresh(); }; }
 document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click",()=>{
@@ -132,14 +134,14 @@ document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click"
   if(sel&&!pass(H.find(h=>h.id===sel))) select(null);
   refresh(); }));
 function refresh(){ const vis=H.filter(pass);
-  const nAdv=[G.mp,G.mc,G.ms,G.ac,G.act,G.cut,G.fav].filter(Boolean).length; const ab=$("advn"); if(ab) ab.textContent=nAdv?` (${nAdv} on)`:"";
+  const nAdv=[G.nw,G.mp,G.mc,G.ms,G.ac,G.act,G.cut,G.fav].filter(Boolean).length; const ab=$("advn"); if(ab) ab.textContent=nAdv?` (${nAdv} on)`:"";
   $("f-reset").hidden=!(F.area||F.type||F.price||nAdv||G.sort!=="score");
   $("fcount").textContent=(F.area||F.type||F.price||advOn())?`Showing ${vis.length} of ${H.length} homes.${vis.length?"":" Try loosening a filter."} Tap Reset all to show everything.`:(H.length-H.filter(isActive).length?`Showing all ${H.length} homes (${H.filter(isActive).length} for sale, ${H.length-H.filter(isActive).length} pending).`:`Showing all ${H.length} homes.`);
   drawTags(); renderList(); renderChart(); renderStats(); }
 // ---------- hero summary
 (()=>{const act=H.filter(isActive), ps=act.map(h=>h.p);
   const n={cv:0,yv:0,jt:0}; act.forEach(h=>n[h.area]++);
-  $("heroSum").textContent=`${act.length} homes · ${k$(Math.min(...ps))}–${k$(Math.max(...ps))}`;
+  $("heroSum").textContent=`${act.length} for sale · ${k$(Math.min(...ps))}–${k$(Math.max(...ps))}`;
   $("hpCv").textContent=`Coachella Valley ${n.cv}`;$("hpHd").textContent=`High Desert ${n.yv+n.jt}`;
   document.querySelectorAll(".hpill").forEach(b=>{b.title="Show only these homes";b.onclick=()=>{const c=document.querySelector(`.chip[data-f="area"][data-v="${b.dataset.hv}"]`);if(c){c.click();c.scrollIntoView({block:"center",behavior:"smooth"});}};});})();
 
@@ -469,7 +471,7 @@ function select(id){ sel=sel===id?null:id; const h=sel?H$(sel):null; const pop=$
   if(!h){ pop.hidden=true; draw(); return; }
   if(view.s<0.05){ view.s=0.05; }
   view.cx=h.x; view.cy=h.y+(Ht*0.18)/view.s;
-  pop.innerHTML=`<div class="ph"><div><div class="pk" style="color:${TCOL[h.t]}">${typeName(h)}${h.t==="pend"?"":" · "+AREA[h.area]}</div><div class="pa">${esc(h.a)}</div><div class="pc">${esc(h.c)}, CA ${h.z}</div></div><div class="phb"><button type="button" class="psh" data-share="${h.id}" aria-label="Share this home"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button><button class="x" aria-label="Close details">×</button></div></div>
+  pop.innerHTML=`<div class="ph"><div><div class="pk" style="color:${TCOL[h.t]}">${typeName(h)}${h.t==="pend"?"":" · "+AREA[h.area]}</div><div class="pa">${esc(h.a)}</div><div class="pc">${esc(h.c)}, CA ${h.z}</div>${clB(h)}</div><div class="phb"><button type="button" class="psh" data-share="${h.id}" aria-label="Share this home"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button><button class="x" aria-label="Close details">×</button></div></div>
    <div class="pp">${fmt(h.p)}</div>${scoreBtn(h)}
    ${tlStrip(h)}
    ${factsHTML(h)}
@@ -510,7 +512,7 @@ const rowsHTML=(list,val)=>`<div style="display:flex;flex-direction:column;gap:4
 const cmpSet=new Set();
 function renderList(){ const v=H.filter(pass); const nA=v.filter(h=>h.t!=="pend").length; const dt=$("dealsT"); if(dt) dt.textContent=`All ${nA} ${nA===1?"property":"properties"}: full deal analysis`; v.sort(SORTS[G.sort]||SORTS.score);
   $("dlist").innerHTML=v.map(h=>`<article class="deal${h.id===sel?" on":""}" data-id="${h.id}" style="--tc:${TCOL[h.t]}">
-   <div class="dh"><div><div class="dt">${typeName(h)} · ${AREA[h.area]}</div><button type="button" class="da" data-map="${h.id}">${esc(h.a)}</button><div class="dc">${esc(h.c)} · ${h.bd} bd · ${h.ba} ba · ${h.sf.toLocaleString()} sqft · $${h.psf}/sf</div></div><div class="dp">${fmt(h.p)}${h.op>h.p?`<small>cut ${k$(h.op-h.p)}</small>`:""}</div></div>
+   <div class="dh"><div><div class="dt">${typeName(h)} · ${AREA[h.area]}</div><button type="button" class="da" data-map="${h.id}">${esc(h.a)}</button>${clB(h)}<div class="dc">${esc(h.c)} · ${h.bd} bd · ${h.ba} ba · ${h.sf.toLocaleString()} sqft · $${h.psf}/sf</div></div><div class="dp">${fmt(h.p)}${h.op>h.p?`<small>cut ${k$(h.op-h.p)}</small>`:""}</div></div>
    ${scoreBtn(h)}
    ${tlStrip(h)}
    ${flipBoxes(h)}
@@ -541,7 +543,7 @@ function cmpBar(){ const b=$("cmpbar"); b.hidden=cmpSet.size<2; b.textContent=`C
 $("cmpbar").onclick=()=>{ const L=[...cmpSet].map(H$);
   const rows=[["§","Investment"],["Asking price",h=>h.p,fmt,"min"],["Max offer / ceiling (your target)",h=>h.maoT,fmt],["Price cut needed",h=>h.f?(h.maoT==null?null:Math.max(0,h.p-h.maoT)):null,fmt,"min"],["Est. net profit",h=>h.f?h.f.profit:null,fmt,"max"],["Profit at low ARV (downside)",h=>h.fC?h.fC.profit:null,fmt,"max"],["Worst case (ARV −10%, rehab +20%, +3 mo)",h=>h.f?(()=>flip({price:h.p,rehab:h.rcost*1.2,arv:h.arv*0.9,months:A.months+3,hoa:h.hoa,mr:0}).profit)():null,fmt,"max"],["Return on cash",h=>h.f?h.f.roi:null,v=>pct(v),"max"],["Cash needed",h=>h.f?h.f.cash:null,fmt,"min"],["Peak cash",h=>h.f?h.f.peak:null,fmt,"min"],["ARV (in use)",h=>h.arv,fmt],["ARV range",h=>h.f?`${k$(h.as.cons)}–${k$(h.as.opt)}`:null],["ARV confidence",h=>h.as.conf],["Rehab (level)",h=>h.f?`${k$(h.rcost)} (${RL[h.rehab]})`:null],["Deal Score",h=>h.sc.v,v=>v+"/10","max"],["Negotiation room",h=>h.sc.neg],["Key risk",h=>(h.risks||[])[0]||null],
    ["§","Spreads"],["Gross spread (ARV − price)",h=>h.f?h.f.gross:null,fmt,"max"],["Spread after rehab",h=>h.f?h.f.spread:null,fmt,"max"],["70% rule (rule of thumb)",h=>h.mao,fmt],["Break-even resale",h=>h.beR,fmt,"min"],
-   ["§","Property"],["Type",h=>typeName(h)],["Area",h=>AREA[h.area]],["Beds / baths",h=>`${h.bd} / ${h.ba}`],["Sqft",h=>h.sf,v=>v.toLocaleString()],["List $/sqft",h=>h.psf,v=>"$"+v,"min"],["Lot",h=>h.lot,v=>v>=43560?(v/43560).toFixed(2)+" ac":v.toLocaleString()+" sf"],["Year built",h=>h.yr,v=>v],["Pool",h=>h.pool],["Garage",h=>h.gar],["Days on market",h=>h.dom,v=>v],["HOA",h=>h.hoa,v=>v?fmt(v)+"/mo":"None","min"],["Condition",h=>h.cond],["Rent (HUD reference)",h=>FMR[Math.min(4,h.bd)],v=>fmt(v)+"/mo"]];
+   ["§","Property"],["Type",h=>typeName(h)],["Area",h=>AREA[h.area]],["Beds / baths",h=>`${h.bd} / ${h.ba}`],["Sqft",h=>h.sf,v=>v.toLocaleString()],["List $/sqft",h=>h.psf,v=>"$"+v,"min"],["Lot",h=>h.lot,v=>v>=43560?(v/43560).toFixed(2)+" ac":v.toLocaleString()+" sf"],["Year built",h=>h.yr,v=>v],["Pool",h=>h.pool],["Garage",h=>h.gar],["Days on market",h=>h.dom,v=>v],["HOA",h=>h.hoa,v=>v?fmt(v)+"/mo":"None","min"],["Condition",h=>CLN[h.cl]+". "+h.cond],["Rent (HUD reference)",h=>FMR[Math.min(4,h.bd)],v=>fmt(v)+"/mo"]];
   $("cmpdt").textContent=`Compare ${L.length} homes`;
   $("cmpdb").innerHTML=`<table class="cmpt"><thead><tr><th></th>${L.map(h=>`<th>${esc(h.a)}<br><span class="fine">${esc(h.c)}</span></th>`).join("")}</tr></thead><tbody>${rows.map(([l,g,f,b])=>{ if(l==="§") return `<tr class="sec"><td colspan="${L.length+1}">${g}</td></tr>`; const vals=L.map(g); const nums=vals.filter(v=>typeof v==="number"); const bv=b&&nums.length>1?(b==="max"?Math.max(...nums):Math.min(...nums)):null;
      return `<tr><td>${l}</td>${vals.map(v=>`<td class="${v!=null&&v===bv?"best":""}">${v==null||v===""?'<span class="fine">Blank</span>':esc(f?f(v):v)}${v!=null&&v===bv?" ★":""}</td>`).join("")}</tr>`; }).join("")}</tbody></table><p class="fine">★ marks the better value only where better is clear: lower price, cost and cash, higher profit and return. Lot size, year built and days on market aren't starred because bigger or newer isn't always better for a flip. Flip numbers use the calculator's settings. Blank means not verified.</p>`;
