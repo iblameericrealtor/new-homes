@@ -139,7 +139,9 @@ function refresh(){ const vis=H.filter(pass);
 // ---------- hero summary
 (()=>{const act=H.filter(isActive), ps=act.map(h=>h.p);
   const n={cv:0,yv:0,jt:0}; act.forEach(h=>n[h.area]++);
-  $("heroSum").textContent=`${act.length} homes · Coachella Valley ${n.cv} · Yucca Valley ${n.yv} · Joshua Tree ${n.jt} · ${k$(Math.min(...ps))} to ${k$(Math.max(...ps))}`;})();
+  $("heroSum").textContent=`${act.length} homes · ${k$(Math.min(...ps))}–${k$(Math.max(...ps))}`;
+  $("hpCv").textContent=`Coachella Valley ${n.cv}`;$("hpHd").textContent=`High Desert ${n.yv+n.jt}`;
+  document.querySelectorAll(".hpill").forEach(b=>{b.title="Show only these homes";b.onclick=()=>{const c=document.querySelector(`.chip[data-f="area"][data-v="${b.dataset.hv}"]`);if(c){c.click();c.scrollIntoView({block:"center",behavior:"smooth"});}};});})();
 
 // =================== MAP ===================
 const LAT0=33.95, LON0=-116.37, KX=111320*Math.cos(LAT0*Math.PI/180), KY=110540;

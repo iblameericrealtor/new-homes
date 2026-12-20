@@ -32,10 +32,16 @@ h2{font:800 1.08rem/1.25 var(--display);margin:0}
 .hero{background:var(--teal);color:#fff;border-radius:12px;padding:11px 13px 12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 8px rgba(47,111,107,.22)}
 .hero .hk{font:700 .62rem/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;color:#cfe6e3}
 .hero h1{margin:0;font:800 1.3rem/1.15 var(--display);letter-spacing:-.005em}
-.hero .st{font:600 .86rem/1.3 var(--body);color:#e8f3f2}
-.hero .sm{font:600 .8rem/1.35 var(--body);font-variant-numeric:tabular-nums;margin-top:4px}
-.hero .asof{display:inline-block;margin-top:5px;align-self:flex-start;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 9px;font:700 .7rem var(--body);letter-spacing:.03em}
-.anote{font-size:.86rem;color:var(--muted);line-height:1.4;margin:-6px 0 -6px}
+.hero .hr1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hero .asof{font:600 .7rem/1.3 var(--body);color:#e8f3f2;white-space:nowrap}
+.hero .st{font:600 .84rem/1.3 var(--body);color:#e8f3f2}
+.hero .hr3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:5px}
+.hero .sm{font:700 .86rem/1.3 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero .hpills{display:flex;gap:6px;align-items:center}
+.hero .hpill{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:999px;padding:3px 10px;font:700 .76rem/1.3 var(--body);font-variant-numeric:tabular-nums;cursor:pointer;min-height:24px}
+.hero .hpill:active{background:rgba(255,255,255,.32)}
+@media (min-width:600px){.hero .hpills{border-left:1px solid rgba(255,255,255,.55);padding-left:10px}.hero h1{font-size:1.6rem}}
+.anote{font-size:.86rem;color:var(--muted);line-height:1.4;margin:-6px 0 -9px}
 .anote b{color:var(--fg)}
 /* chips */
 .legend{display:flex;flex-direction:column;gap:5px}
@@ -328,11 +334,10 @@ table.scb td{padding:6px 8px}table.scb tr.on td{background:#fff6e2;outline:2px s
 <body>
 <div class="wrap">
   <header class="hero" aria-label="About this map">
-    <span class="hk">Eric's Investor CompMap</span>
+    <div class="hr1"><span class="hk">Eric's Investor CompMap</span><span class="asof" id="asof">Updated Dec 20, 2026</span></div>
     <h1>Fixer &amp; Flip Opportunities</h1>
-    <span class="st">Distressed properties for flippers and contractors</span>
-    <span class="sm" id="heroSum"></span>
-    <span class="asof" id="asof">Data as of Dec 20, 2026</span>
+    <span class="st">Distressed properties for contractors and flippers</span>
+    <div class="hr3"><span class="sm" id="heroSum"></span><span class="hpills"><button class="hpill" type="button" data-hv="cv" id="hpCv"></button><button class="hpill" type="button" data-hv="hd" id="hpHd"></button></span></div>
   </header>
   <p class="anote">For <b>investors and contractors</b>: bank-owned, short sale, probate and fixer homes listed on the MLS. Each home shows rehab level, after-repair value from nearby sales, <b>hard money</b> flip math and a <b>Deal Score</b>. Tap any number to see the math. <b>Blank means not verified.</b></p>
 
@@ -502,7 +507,7 @@ table.scb td{padding:6px 8px}table.scb tr.on td{background:#fff6e2;outline:2px s
 <dialog id="mored" aria-labelledby="moret"><div class="ch"><b id="moret">Jump to</b><button type="button" aria-label="Close" data-close>×</button></div><div class="mg" id="morg"></div></dialog>
 <dialog id="cmpd" aria-labelledby="cmpdt" style="width:min(96vw,620px)"><div class="ch"><b id="cmpdt">Compare</b><button type="button" aria-label="Close" data-close>×</button></div><div class="xb" id="cmpdb" style="overflow-x:auto"></div></dialog>
 
-<script>window.VER="20261220c";window.ASOF="Dec 20, 2026";window.HOMES=[
+<script>window.VER="20261220e";window.ASOF="Dec 20, 2026";window.HOMES=[
  {
   "id": "deborah",
   "a": "2285 N Deborah Rd",
@@ -2384,7 +2389,7 @@ table.scb td{padding:6px 8px}table.scb tr.on td{background:#fff6e2;outline:2px s
   ]
  }
 ];</script>
-<script src="mapdata.js?v=20261220c"></script><script src="geo.js?v=20261220c"></script>
-<script src="app.js?v=20261220c"></script>
+<script src="mapdata.js?v=20261220e"></script><script src="geo.js?v=20261220e"></script>
+<script src="app.js?v=20261220e"></script>
 </body>
 </html>
