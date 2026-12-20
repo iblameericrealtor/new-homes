@@ -35,7 +35,7 @@ h2{font:800 1.08rem/1.25 var(--display);margin:0}
 .hero .st{font:600 .86rem/1.3 var(--body);color:#e8f3f2}
 .hero .sm{font:600 .8rem/1.35 var(--body);font-variant-numeric:tabular-nums;margin-top:4px}
 .hero .asof{display:inline-block;margin-top:5px;align-self:flex-start;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 9px;font:700 .7rem var(--body);letter-spacing:.03em}
-.anote{font-size:.86rem;color:var(--muted);line-height:1.45;margin-top:-4px}
+.anote{font-size:.86rem;color:var(--muted);line-height:1.4;margin:-6px 0 -6px}
 .anote b{color:var(--fg)}
 /* chips */
 .legend{display:flex;flex-direction:column;gap:5px}
@@ -334,7 +334,7 @@ table.scb td{padding:6px 8px}table.scb tr.on td{background:#fff6e2;outline:2px s
     <span class="sm" id="heroSum"></span>
     <span class="asof" id="asof">Data as of Dec 20, 2026</span>
   </header>
-  <p class="anote">Bank-owned, short sale, probate and fixer homes listed on the MLS, so your agent can represent you. Every home has flip math with <b>hard money costs</b> and a <b>Deal Score</b>. Tap any number to see how it was figured. <b>Blank means not verified.</b></p>
+  <p class="anote">For <b>investors and contractors</b>: bank-owned, short sale, probate and fixer homes listed on the MLS. Each home shows rehab level, after-repair value from nearby sales, <b>hard money</b> flip math and a <b>Deal Score</b>. Tap any number to see the math. <b>Blank means not verified.</b></p>
 
   <div class="legend" role="group" aria-label="Filter homes">
     <div class="lrow ar"><span class="lab">Area</span>
@@ -502,7 +502,7 @@ table.scb td{padding:6px 8px}table.scb tr.on td{background:#fff6e2;outline:2px s
 <dialog id="mored" aria-labelledby="moret"><div class="ch"><b id="moret">Jump to</b><button type="button" aria-label="Close" data-close>×</button></div><div class="mg" id="morg"></div></dialog>
 <dialog id="cmpd" aria-labelledby="cmpdt" style="width:min(96vw,620px)"><div class="ch"><b id="cmpdt">Compare</b><button type="button" aria-label="Close" data-close>×</button></div><div class="xb" id="cmpdb" style="overflow-x:auto"></div></dialog>
 
-<script>window.VER="20261220b";window.ASOF="Dec 20, 2026";window.HOMES=[
+<script>window.VER="20261220c";window.ASOF="Dec 20, 2026";window.HOMES=[
  {
   "id": "deborah",
   "a": "2285 N Deborah Rd",
@@ -2384,7 +2384,7 @@ table.scb td{padding:6px 8px}table.scb tr.on td{background:#fff6e2;outline:2px s
   ]
  }
 ];</script>
-<script src="mapdata.js?v=20261220b"></script><script src="geo.js?v=20261220b"></script>
-<script src="app.js?v=20261220b"></script>
+<script src="mapdata.js?v=20261220c"></script><script src="geo.js?v=20261220c"></script>
+<script src="app.js?v=20261220c"></script>
 </body>
 </html>
