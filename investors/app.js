@@ -25,7 +25,7 @@ const RL={light:"Light",medium:"Medium",heavy:"Heavy"};
 const RR={light:"$25–40",medium:"$45–65",heavy:"$75–100"};
 const FMR=[1692,1777,2201,2912,3514];
 // ---------- per-home math
-const ASOFD=new Date("2026-12-18T12:00");
+const ASOFD=new Date("2026-12-20T12:00");
 const ARVS={cons:"Conservative",base:"Base",opt:"Optimistic"};
 function arvSet(h){ const C=h.comps||[]; if(C.length<3||!h.sf) return {n:C.length,conf:"Insufficient data",cw:["Fewer than 3 verified nearby sales"]};
   const ps=C.map(c=>c[1]/c[3]), top=ps.slice().sort((a,b)=>b-a).slice(0,3), topAvg=top.reduce((a,b)=>a+b,0)/3;
@@ -116,7 +116,7 @@ const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem("ff-fav")||"[
 const saveFav=()=>{try{localStorage.setItem("ff-fav",JSON.stringify([...FAV]));}catch(e){}};
 const G={mp:"",mc:"",ms:"",ac:"",act:false,cut:false,fav:false,sort:"score"};
 const advOn=()=>!!(G.mp||G.mc||G.ms||G.ac||G.act||G.cut||G.fav);
-const pass0=h=>(!F.area||h.area===F.area)&&(!F.type||h.t===F.type||(F.type==="reo"&&h.t==="pend"))&&(!F.price||priceBand(h.p)===F.price);
+const pass0=h=>(!F.area||h.area===F.area||(F.area==="hd"&&(h.area==="yv"||h.area==="jt")))&&(!F.type||h.t===F.type||(F.type==="reo"&&h.t==="pend"))&&(!F.price||priceBand(h.p)===F.price);
 const pass=h=>pass0(h)&&(!G.mp||(h.f&&h.f.profit>=+G.mp))&&(!G.mc||(h.f&&h.f.cash<=+G.mc))&&(!G.ms||(h.sc.v!=null&&h.sc.v>=+G.ms))&&(!G.ac||(G.ac==="High"?h.as.conf==="High":h.as.conf==="High"||h.as.conf==="Medium"))&&(!G.act||isActive(h))&&(!G.cut||h.op>h.p)&&(!G.fav||FAV.has(h.id));
 const SORTS={score:(a,b)=>(b.sc.v??-1)-(a.sc.v??-1)||((b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9)),profit:(a,b)=>(b.f?b.f.profit:-1e9)-(a.f?a.f.profit:-1e9),gap:(a,b)=>((a.maoT==null?1e9:a.p-a.maoT)-(b.maoT==null?1e9:b.p-b.maoT)),roi:(a,b)=>(b.f?b.f.roi:-1e9)-(a.f?a.f.roi:-1e9),cash:(a,b)=>(a.f?a.f.cash:1e9)-(b.f?b.f.cash:1e9),plo:(a,b)=>a.p-b.p,dom:(a,b)=>b.dom-a.dom,new:(a,b)=>a.dom-b.dom};
 function wireAdv(){ const m={"f-mp":"mp","f-mc":"mc","f-ms":"ms","f-ac":"ac","f-sort":"sort"}, c={"f-act":"act","f-cut":"cut","f-fav":"fav"};
