@@ -14,7 +14,7 @@ const TCOL={reo:"var(--reo)",ss:"var(--ss)",prob:"var(--prob)",fix:"var(--fix)",
 const TCOLHEX={reo:"#0f7a64",ss:"#2463c7",prob:"#7a45b8",fix:"#b4540b",pend:"#6b7280"};
 const TBG={reo:"#e4f3ee",ss:"#e6eefb",prob:"#f1e9fb",fix:"#fdeedd",pend:"#eef0f2"};
 const AREA={cv:"Coachella Valley",yv:"Yucca Valley",jt:"Joshua Tree"};
-const typeName=h=>h.id==="pimlico"?"Court-ordered sale":TYPE[h.t];
+const typeName=h=>(h.id==="pimlico"?"Court-ordered sale":TYPE[h.t])+(h.ot?" · Offer target":"");
 const isActive=h=>h.t!=="pend";
 // ---------- assumptions (editable in calculator, saved on device)
 const DEF={rate:10.9,pts:2,ltc:90,rfin:100,arvcap:70,fees:1500,months:6,tax:1.1,util:400,bc:1.5,sc:7,rl:30,rm:55,rh:85,cont:10,fin:"hm",draws:4,tgt:30000,tgtroc:0,arvs:"base"};
@@ -396,12 +396,12 @@ function maoRow(h){ const m=h.maoT, d=m==null?null:h.p-m;
    <span class="ml">ARV ${confChip(h)} · Low-ARV profit <b style="color:${h.fC.profit>=0?"var(--good)":"var(--bad)"}">${k$(h.fC.profit)}</b> · Break-even resale ${k$(h.beR)}</span><span class="go">›</span></button>`; }
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const dfmt=d=>{ if(!d) return ""; const [y,m,dd]=d.split("-").map(Number); return `${MON[m-1]} ${dd}, ${y}`; };
-function tlSum(h){ const t=h.tl||[], cuts=t.length-1, drop=(t[0]?t[0][0]:h.p)-h.p;
+function tlSum(h){ const t=h.tl||[], cuts=t.filter((e,i)=>i>0&&e[0]<t[i-1][0]).length, drop=(t[0]?t[0][0]:h.p)-h.p;
   return cuts>0?`${cuts} price cut${cuts>1?"s":""}, −${k$(drop)} (${Math.round(drop/t[0][0]*100)}%)`:"No price cuts"; }
-function tlStrip(h){ const t=h.tl||[]; return `<button type="button" class="tlstrip" data-x="tl" data-h="${h.id}"><span>Listed ${dfmt(t[0]&&t[0][1])}</span><span class="${t.length>1?"cut":""}">${tlSum(h)}</span><span>${h.dom} days on market</span><span class="go">Timeline ›</span></button>`; }
+function tlStrip(h){ const t=h.tl||[]; return `<button type="button" class="tlstrip" data-x="tl" data-h="${h.id}"><span>Listed ${dfmt(t[0]&&t[0][1])}</span><span class="${t.some((e,i)=>i>0&&e[0]<t[i-1][0])?"cut":""}">${tlSum(h)}</span><span>${h.dom} days on market</span><span class="go">Timeline ›</span></button>`; }
 function tlHTML(h){ const t=h.tl||[]; let prev=null;
   return `<ol class="tl">${t.map((e,i)=>{ const [p,d,l]=e; const ch=prev!=null?p-prev:0; prev=p;
-    return `<li class="${i?"cut":"lst"}"><span class="td">${d?dfmt(d):"Date not published"}</span><span class="tt"><b>${l==="Listed"?"Listed at":"Price cut to"} ${fmt(p)}</b>${ch?` <span class="neg">−${fmt(-ch)}</span>`:""}</span></li>`; }).join("")}
+    return `<li class="${i&&ch<0?"cut":"lst"}"><span class="td">${d?dfmt(d):"Date not published"}</span><span class="tt"><b>${l==="Listed"?"Listed at":l==="Price cut"?"Price cut to":l+" at"} ${fmt(p)}</b>${ch?` <span class="neg">−${fmt(-ch)}</span>`:""}</span></li>`; }).join("")}
     <li class="now"><span class="td">${window.ASOF}</span><span class="tt"><b>Now ${fmt(h.p)}</b> · ${h.dom} days on market${h.t==="pend"?" · pending":""}</span></li></ol>`; }
 function scoreBtn(h){ const v=h.sc.v; return `<button type="button" class="score" data-x="score" data-h="${h.id}"><span class="sb" style="background:${scoreCol(v)}">${v==null?"—":v+"/10"}</span><span class="sr">${esc(h.sc.why)} ›</span></button>`; }
 document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("ci")){ e.preventDefault(); e.target.click(); } });
