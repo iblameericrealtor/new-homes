@@ -126,7 +126,7 @@ details.inote:not(.snote){margin-top:-8px}
 <meta name="description" content="Comps, prices and a payment calculator for 7634 Warren Vista Ave, Yucca Valley."><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="D&amp;K CompMap"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<style>.pop{box-sizing:border-box}.pop .pl{position:sticky;bottom:-12px;background:var(--panel);padding:6px 0 10px;margin-bottom:-10px}@media(max-width:480px){.sc-main .dot{display:none}.sc-main .pr{display:block}.sc-main .ad{white-space:nowrap}}@media(max-width:370px){.sc-main{font-size:1.05rem!important}}</style><style>.rec{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);margin:0;font-size:.88rem}.rec dt,.rec dd{margin:0;padding:6px 0;border-top:1px solid var(--line)}.rec dt{color:var(--muted);padding-right:10px}#sec-record .fine{margin:0;font-size:.84rem;line-height:1.45}</style></head><body>
+<style>.pop{box-sizing:border-box}.pop .pl{position:sticky;bottom:-12px;background:var(--panel);padding:6px 0 10px;margin-bottom:-10px}@media(max-width:480px){.sc-main .dot{display:none}.sc-main .pr{display:block}.sc-main .ad{white-space:nowrap}}@media(max-width:370px){.sc-main{font-size:1.05rem!important}}</style><style>.rec{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);margin:0;font-size:.88rem}.rec dt,.rec dd{margin:0;padding:6px 0;border-top:1px solid var(--line)}.rec dt{color:var(--muted);padding-right:10px}#sec-record .fine{margin:0;font-size:.84rem;line-height:1.45}</style><style>.mapbox:not(.fs) .pop{max-height:62%;gap:3px;padding:10px 12px}.mapbox.fs .pop{max-height:52%}.pop .pp{line-height:1.1}.pop .pl{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;gap:4px 12px;font-size:.86rem}.pop .pl a,.pop .pl button{font-size:inherit!important}</style></head><body>
 <meta name="claude:search" content="A comp map for a home in Yucca Valley: price-tagged nearby sales and listings on real streets, filters, a price per square foot chart and a payment calculator.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -703,6 +703,7 @@ let view={z:1,x:0,y:0};
 const Pz=m=>{const p=P(m);return [(p[0]-view.x)*view.z,(p[1]-view.y)*view.z];};
 const LLz=(lon,lat)=>Pz(toM({lon,lat}));
 function draw(){
+  clampXY();
   svg.innerHTML="";
   svg.classList.toggle("pan",canPan());
   const C={map:css("--map"),street:css("--street"),hwy:css("--hwy"),stext:css("--stext"),ring:css("--ring"),muted:css("--muted"),sold:css("--sold"),soldfg:css("--sold-fg"),act:css("--active"),actbg:css("--active-bg"),pend:css("--pend"),pendbg:css("--pend-bg"),sub:css("--subject"),subfg:css("--subject-fg"),panel:css("--panel"),hi:css("--hi"),line:css("--line")};
@@ -787,12 +788,14 @@ function draw(){
     const fs=(o.k==="subject"?12.5:11.5)*TS, fs2=fs-2*TS, w=Math.max(o.label.length*fs*0.6,o.l2.length*fs2*0.56)+14*TS, h=fs+fs2+13*TS;
     const cl=o.k==="subject"?"THIS HOME":short(o.p), cfs=12*TS, cw=cl.length*cfs*0.6+12*TS, ch=cfs+9*TS;
     let best=null, compact=false;
+    const pr=isOn&&popRect(); if(pr) placed.push(pr);
     if(forced||!dense) best=spot(x,y,w,h,[14,26,40,56,74,94],false);
     if(!best&&!forced){ best=spot(x,y,cw,ch,[7,14,24,36,50],false); compact=!!best; }
     if(!best&&forced) best=spot(x,y,w,h,[14,26,40,56,74,94,116,140],true);
+    if(pr) placed.splice(placed.indexOf(pr),1);
     const zcl=szOf(o);
     const dotC=o.k==="sold"?C.sold:o.k==="pending"?C.pend:C.act;
-    const pick=e=>{ if(dragged) return; e.stopPropagation(); select(o.a,false); };
+    const pick=e=>{ if(dragged) return; e.stopPropagation(); const p=toSvg(e); let hit=o.a, bd=e.target.closest(".tag")?7*kpx:Infinity; its.forEach((q,j)=>{ const dd=Math.hypot(dots[j][0]-p[0],dots[j][1]-p[1]); if(dd<bd){ bd=dd; hit=q.a; } }); select(hit,false); };
     if(best){
       placed.push(best); if(compact) nShort++;
       const fill=o.k==="subject"?C.sub:o.k==="sold"?C.sold:o.k==="pending"?C.pendbg:C.actbg;
@@ -816,6 +819,7 @@ function draw(){
     if(o.k==="subject"){
       el("circle",{cx:x,cy:y,r:9,fill:C.sub,stroke:C.panel,"stroke-width":2.5},gD);
       el("circle",{cx:x,cy:y,r:3,fill:C.panel},gD);
+      const hz=el("circle",{cx:x,cy:y,r:14,fill:"transparent",class:"dhit"},gD); hz.style.cursor="pointer"; hz.addEventListener("click",pick);
     } else {
       el("circle",{cx:x,cy:y,r:isOn?7:(best?4.5:5.5),fill:dotC,stroke:isOn?C.hi:(zcl?SZC[zcl]:C.panel),"stroke-width":zcl&&!isOn?2.5:2},gD);
       const hz=el("circle",{cx:x,cy:y,r:12,fill:"transparent",class:"dhit"},gD); hz.style.cursor="pointer"; hz.addEventListener("click",pick);
@@ -837,7 +841,7 @@ function select(a,scroll){
   if(o&&filters.top&&!o.best){ filters.top=false; filters.sold=filters.active=filters.pending=true; syncChips(); }
   if(o&&!filters.top&&!filters[o.k]){ filters[o.k]=true; document.getElementById("f-"+o.k).setAttribute("aria-pressed","true"); }
   if(sel&&view.z>1){ const [px,py]=P(toM(o||S)); view.x=px-VW/2/view.z; view.y=py-VH*.62/view.z; clampView(); }
-  draw(); showPop();
+  showPop(); placePop(true); draw();
   document.querySelectorAll(".item").forEach(it=>it.classList.toggle("on",it.dataset.a===sel));
   if(scroll&&sel){ const it=document.querySelector(`.item[data-a="${sel}"]`); it&&it.scrollIntoView({block:"nearest",behavior:"smooth"}); }
 }
@@ -863,6 +867,14 @@ const CXNOTE="Details from public listing pages and records. Blank means not ver
 function popAct(o){ return {label:"Compare", run:()=>openCompare(o)}; }
 const DOMS={"7634 Warren Vista Ave":1,"7469 Warren Vista Ave":49,"7394 Warren Vista Ave":39,"7645 Hilton Ave":24,"56771 Piute Trl":78,"7504 Balsa Ave":279,"6829 Palisade Way":112,"7891 Victor Vista Ave":39,"57361 Saint Marys Dr":73,"6946 Lennox Ave":55,"7348 Palomar Ave":146,"8668 Frontera Ave":289,"7478 Bonita Trl":62,"7082 Avalon Ave":46,"7517 Alaba Ave":79,"7995 Grand Ave":104,"7475 Warren Vista Ave":96,"7322 Lucerne Vista Ave":63,"57526 Onaga Trl":209,"7619 Dumosa Ave":47,"7310 Del Monte Ave":57,"7685 Hilton Ave":153,"7623 Frontera Ave":95,"57510 Pueblo Trl":38,"7540 Elata Ave":48,"8395 Keats Ave":95,"7009 Hanford Ave":12,"58391 Carlyle Dr":157,"58253 Carlyle Dr":73,"7758 Grand Ave":109,"58406 Joshua Ln":121};
 function domTxt(o){ const v=DOMS[o.a]; if(v==null) return "not shown in public records"; const n=v+(v===1?" day":" days"); return o.k==="sold"?n+" (listed to sold)":o.k==="subject"?n+" on this listing (as of Dec 22)":n+" (as of Dec 22)"; }
+// keep the picked home visible: put the card on the side away from it, and slide the map if neither side is clear
+function placePop(move){
+  const pop=document.getElementById("pop"), o=sel===S.a?S:D.find(x=>x.a===sel); if(!o||pop.hidden) return;
+  const u=VH/(svg.clientHeight||VH), h=(pop.offsetHeight+10)*u, gap=20*u; let y=Pz(toM(o))[1];
+  if(move&&y<h+gap&&y>VH-h-gap){ const lo=VH-h-gap-1, hi=h+gap+1, t=hi-y<y-lo?hi:lo; view.y=P(toM(o))[1]-t/view.z; clampXY(); y=Pz(toM(o))[1]; }
+  pop.classList.toggle("top", y>=h+gap||(y>VH-h-gap&&y>VH/2));
+}
+function popRect(){ const pop=document.getElementById("pop"); if(pop.hidden) return null; const w=svg.parentNode.getBoundingClientRect(), r=pop.getBoundingClientRect(), u=VW/(svg.clientWidth||VW); return {x:(r.left-w.left)*u,y:(r.top-w.top)*u,w:r.width*u,h:r.height*u,res:1}; }
 function showPop(){
   const pop=document.getElementById("pop");
   const o = sel===S.a ? {...SUB,lon:S.lon,lat:S.lat} : D.find(x=>x.a===sel);
@@ -881,8 +893,7 @@ function showPop(){
    <div class="pl"><a href="${gmap(o.a)}" target="_blank" rel="noopener">Google Maps</a>${o.k==="subject"?"":'<button type="button" class="pact">'+popAct(o).label+'</button>'}<a href="${zillow(o.a)}" target="_blank" rel="noopener">Zillow</a></div>`;
   pop.querySelector(".x").addEventListener("click",()=>{ select(sel,false); });
   const pa=pop.querySelector(".pact"); if(pa) pa.addEventListener("click",()=>popAct(o).run());
-  const [, py]=Pz(toM(o)); pop.classList.toggle("top", py>VH*0.5);
-  pop.hidden=false;
+  pop.hidden=false; placePop(false);
 }
 const showSms=o=>"sms:+17607663369?&body="+encodeURIComponent("Hi Eric, I saw your CompMap for 7634 Warren Vista Ave. I'd like to see "+o.a+", Yucca Valley (asking "+fmt(o.p)+"). When can I tour it?");
 const gmap=a=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a+", Yucca Valley, CA 92284");
@@ -1013,25 +1024,25 @@ document.querySelectorAll(".chip[data-z]").forEach(c=>c.addEventListener("click"
 // Full screen: one finger moves the map. During a gesture the drawn map is moved with a GPU transform,
 // then redrawn crisp when the fingers pause or lift (no redraw on every finger move).
 let drawnView={...view};
-const zMax=()=>6*Math.max(1,VW/W,VH/H);
+const zMax=()=>10*Math.max(1,VW/W,VH/H);
 function clampZ(){ view.z=Math.max(1,Math.min(zMax(),view.z)); }
 function clampXY(){ const vw=VW/view.z, vh=VH/view.z;
   view.x=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,view.x));
-  view.y=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,view.y)); }
+  const y0=vh>=H?(H-vh)/2:0, y1=vh>=H?y0:H-vh, pad=sel?vh*.6:0; view.y=Math.max(y0-pad,Math.min(y1+pad,view.y)); } // a picked home may slide past the edge to clear its card
 function clampView(){ clampZ(); clampXY(); }
 const canPan=()=>FS||VW/view.z<W-0.5||VH/view.z<H-0.5;
 function liveApply(){ const k=svg.clientWidth/VW, s=view.z/drawnView.z;
   const tx=(drawnView.x-view.x)*view.z*k, ty=(drawnView.y-view.y)*view.z*k;
   svg.style.transform=`translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${s.toFixed(5)})`; }
 let idleT=0;
-function settle(now){ clearTimeout(idleT); if(now){ draw(); if(sel) showPop(); svg.classList.toggle("pan",canPan()); return; } idleT=setTimeout(()=>settle(true),160); }
+function settle(now){ clearTimeout(idleT); if(now){ if(sel) showPop(); draw(); svg.classList.toggle("pan",canPan()); return; } idleT=setTimeout(()=>settle(true),160); }
 function zoomAt(f,cx,cy,live){ // cx,cy in svg viewBox units
   const wx=view.x+cx/view.z, wy=view.y+cy/view.z; view.z*=f; clampZ(); view.x=wx-cx/view.z; view.y=wy-cy/view.z; clampXY();
   if(live){ liveApply(); settle(false); } else settle(true); }
 const wrapEl=svg.parentNode;
 const toSvg=(e)=>{ const r=wrapEl.getBoundingClientRect(), u=VW/(svg.clientWidth||r.width); return [(e.clientX-r.left)*u,(e.clientY-r.top)*u]; };
 const focusPt=()=>{ const o=sel===S.a?S:D.find(x=>x.a===sel); if(!o) return [VW/2,VH/2]; return Pz(toM(o)); };
-document.getElementById("zin").addEventListener("click",()=>{ const [x,y]=focusPt(); zoomAt(1.6,x,y); if(sel){ const [px,py]=P(toM(sel===S.a?S:D.find(q=>q.a===sel))); view.x=px-VW/2/view.z; view.y=py-VH*.62/view.z; clampView(); settle(true); } });
+document.getElementById("zin").addEventListener("click",()=>{ const [x,y]=focusPt(); zoomAt(1.6,x,y); if(sel){ const [px,py]=P(toM(sel===S.a?S:D.find(q=>q.a===sel))); view.x=px-VW/2/view.z; view.y=py-VH*.62/view.z; clampView(); placePop(true); settle(true); } });
 document.getElementById("zout").addEventListener("click",()=>{ const [x,y]=focusPt(); zoomAt(1/1.6,x,y); });
 function resetView(){ view={z:FS?Math.min(Math.max(VW/W,VH/H),1.6):1,x:0,y:0}; clampZ(); const vw=VW/view.z, vh=VH/view.z, [sx0,sy0]=P([0,0]); view.x=FS?sx0-vw/2:0; view.y=FS?sy0-vh/2:0; clampXY(); }
 document.getElementById("zreset").addEventListener("click",()=>{ resetView(); settle(true); });
