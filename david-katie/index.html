@@ -126,7 +126,7 @@ details.inote:not(.snote){margin-top:-8px}
 <meta name="description" content="Comps, prices and a payment calculator for 7634 Warren Vista Ave, Yucca Valley."><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="D&amp;K CompMap"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<style>.pop{box-sizing:border-box}.pop .pl{position:sticky;bottom:-12px;background:var(--panel);padding:6px 0 10px;margin-bottom:-10px}@media(max-width:480px){.sc-main .dot{display:none}.sc-main .pr{display:block}.sc-main .ad{white-space:nowrap}}@media(max-width:370px){.sc-main{font-size:1.05rem!important}}</style></head><body>
+<style>.pop{box-sizing:border-box}.pop .pl{position:sticky;bottom:-12px;background:var(--panel);padding:6px 0 10px;margin-bottom:-10px}@media(max-width:480px){.sc-main .dot{display:none}.sc-main .pr{display:block}.sc-main .ad{white-space:nowrap}}@media(max-width:370px){.sc-main{font-size:1.05rem!important}}</style><style>.rec{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);margin:0;font-size:.88rem}.rec dt,.rec dd{margin:0;padding:6px 0;border-top:1px solid var(--line)}.rec dt{color:var(--muted);padding-right:10px}#sec-record .fine{margin:0;font-size:.84rem;line-height:1.45}</style></head><body>
 <meta name="claude:search" content="A comp map for a home in Yucca Valley: price-tagged nearby sales and listings on real streets, filters, a price per square foot chart and a payment calculator.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -470,6 +470,7 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
   </section>
 
 
+    <section class="xcard" id="sec-record" style="scroll-margin-top:12px"><h2>Property record</h2><p class="sub">County records for this home, compared with the listing. Checked Dec 22, 2026.</p><dl class="rec"><dt>Bedrooms</dt><dd>3 in the listing, <b>2 in county records</b></dd><dt>Bathrooms</dt><dd>2</dd><dt>Living area</dt><dd>1,577 sf, one story</dd><dt>Lot</dt><dd>53,950 sf (1.24 acres), about 130 by 415 ft</dd><dt>Built</dt><dd>1957, masonry</dd><dt>Roof</dt><dd>Built-up</dd><dt>Garage</dt><dd>Attached 2-car, 720 sf</dd><dt>Porch</dt><dd>228 sf</dd><dt>Fireplaces</dt><dd>1</dd><dt>Heating and cooling</dt><dd>County shows a furnace and no cooling. The listing says central air.</dd><dt>Water and sewer</dt><dd>Public. The tax bill includes a sewer service charge.</dd><dt>Parcel number</dt><dd>0587-273-10-0000</dd><dt>2025 tax bill</dt><dd>$2,996, including $1,681 in special assessments</dd></dl><p class="fine"><b>Ask about the third bedroom.</b> The record may just be out of date, or a room may have been added or changed. Ask the seller for permits and confirm with the Town.</p><p class="fine"><b>Taxes will go up after a sale.</b> The old bill used a $113,242 assessed value. At $399,900, expect roughly $6,300 a year: about $4,640 in base tax plus the same $1,681 in special assessments (sewer, water district, trash and fire).</p></section>
     <section class="xcard" id="sec-pulse" aria-labelledby="pulh">
     <h2 id="pulh">Market Pulse</h2>
     <p class="sub">Homes within about 1.7 miles of this one, as of Dec 22, 2026.</p>
@@ -498,14 +499,14 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
       <label>Down payment %<input id="c-down" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="25"></label>
       <label>Interest rate %<input id="c-rate" type="number" inputmode="decimal" step="0.125" min="0" value="7.75"></label>
       <label>Loan term<select id="c-term"><option value="30" selected>30 years</option><option value="15">15 years</option></select></label>
-      <label>Property tax %/yr<input id="c-tax" type="number" inputmode="decimal" step="0.05" min="0" value="1.25"></label>
+      <label>Property tax %/yr<input id="c-tax" type="number" inputmode="decimal" step="0.01" min="0" value="1.58"></label>
       <label>Insurance $/yr<input id="c-ins" type="text" inputmode="numeric" value="$2,800"></label>
       <label>HOA $/mo<input id="c-hoa" type="text" inputmode="numeric" value="$0"></label>
       <label>Mello-Roos $/yr<input id="c-mr" type="text" inputmode="numeric" value="$0"></label>
     </div>
     <div class="tot"><b id="c-total">$0</b><span>per month, estimated</span></div>
     <div class="brk" id="c-brk"></div>
-    <p class="fine">Estimate only, not a loan offer. Starts at 25% down and 7.75%, a typical starting point for a second home or rental loan. The Freddie Mac 30-year average for a main home was 7.21% on Dec 10, 2026. Tax uses about 1.25% of price for San Bernardino County. No HOA per the listing. Insurance is a guess until you get a quote, and short-term rental coverage can cost more. Mortgage insurance is estimated at 0.5% a year when you put down less than 20%. Paying cash? Set the down payment to 100%.</p>
+    <p class="fine">Estimate only, not a loan offer. Starts at 25% down and 7.75%, a typical starting point for a second home or rental loan. The Freddie Mac 30-year average for a main home was 7.21% on Dec 10, 2026. Tax starts at 1.58% of price: the 2025 base rate here (about 1.16%) plus its $1,681 a year in special assessments. Assessments on other homes differ. No HOA per the listing. Insurance is a guess until you get a quote, and short-term rental coverage can cost more. Mortgage insurance is estimated at 0.5% a year when you put down less than 20%. Paying cash? Set the down payment to 100%.</p>
     <a class="cta" href="#" data-txt="pay">Text Eric about financing</a>
   </section>
   <section class="xcard" id="sec-saved" aria-labelledby="savh">
@@ -521,8 +522,8 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
       <div class="lc" id="sec-costs"><h3>Desert costs</h3><ul>
         <li><b>Electric:</b> Southern California Edison (SCE). Ask the seller for 12 months of bills.</li>
         <li><b>Water:</b> Hi-Desert Water District serves Yucca Valley. Check the seller's bill.</li>
-        <li><b>Sewer or septic?</b> The listing says public sewer. Confirm the home is connected and that any hookup charge is paid.</li>
-        <li><b>Heating and cooling:</b> ask the age and type of the system, and whether the ducts were replaced in the remodel.</li>
+        <li><b>Sewer or septic?</b> The listing and county records both say public sewer, and the 2025 tax bill includes a sewer service charge. Confirm that any hookup charge is paid.</li>
+        <li><b>Heating and cooling:</b> ask the age and type of the system, and whether central air was added in the remodel. County records show none.</li>
         <li><b>Remodel permits:</b> ask for the permits and contractor receipts for the work.</li>
       </ul></div>
       <div class="lc" id="sec-str"><h3>Short-term rentals <span class="tag2 ck">Permit + cap</span></h3>
@@ -1139,7 +1140,7 @@ try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",redraw
 window.XCFG={pub:true,link:"https://iblameericrealtor.github.io/new-homes/david-katie/",months:11.7,stl:"99.1%",stlLabel:"Sale-to-list",
  dropSrc:"Asking-price changes from public listing history, checked Dec 22, 2026.",
  drops:{"7634 Warren Vista Ave":[["Dec 21",399900,"list","Listed"]],"7475 Warren Vista Ave":[["Aug 9",380000,"list"],["Sep 24",325000,"cut"],["Oct 8",325000,"off"],["Nov 12",325000,"list","Back on market"],["Nov 13",357000,"up"]],"57526 Onaga Trl":[["May 27",398999,"list"],["Oct 15",388000,"cut"],["Nov 10",398999,"up"],["Dec 1",397900,"cut"],["Dec 4",379000,"cut"]],"7685 Hilton Ave":[["Jul 22",379000,"list"],["Sep 4",355000,"cut"],["Dec 21",353000,"cut"]],"7623 Frontera Ave":[["Sep 18",375000,"list"],["Oct 9",365000,"cut"],["Oct 26",359000,"cut"],["Nov 20",345000,"cut"]],"57510 Pueblo Trl":[["Nov 14",380000,"list"],["Dec 2",370000,"cut"],["Dec 18",360000,"cut"]],"58391 Carlyle Dr":[["Jul 18",425000,"list"],["Sep 3",399999,"cut"],["Oct 26",389999,"cut"],["Dec 7",379999,"cut"]],"58406 Joshua Ln":[["Aug 24",569000,"list"],["Oct 2",549000,"cut"],["Dec 10",529000,"cut"]]},
- more:[["sec-budget","What else does this buy?","Budget slider"],["sec-pulse","Market Pulse","Supply, days, cuts"],["sec-drops","Price drops","Timelines"],["sec-chart","$/sqft chart","Size vs price"],["sec-saved","Saved homes","Your shortlist"],["sec-costs","Desert costs","Power, water, sewer"],["sec-str","Short-term rentals","Town rules"],["sec-drive","Drive times","Park, airport, hospital"],["sec-hazard","Hazard maps","Flood, fire, quake"],["sec-social","Follow Eric","Instagram, TikTok, YouTube"]]};
+ more:[["sec-budget","What else does this buy?","Budget slider"],["sec-record","Property record","County facts, taxes"],["sec-pulse","Market Pulse","Supply, days, cuts"],["sec-drops","Price drops","Timelines"],["sec-chart","$/sqft chart","Size vs price"],["sec-saved","Saved homes","Your shortlist"],["sec-costs","Desert costs","Power, water, sewer"],["sec-str","Short-term rentals","Town rules"],["sec-drive","Drive times","Park, airport, hospital"],["sec-hazard","Hazard maps","Flood, fire, quake"],["sec-social","Follow Eric","Instagram, TikTok, YouTube"]]};
 (()=>{
   const $=id=>document.getElementById(id);
   const C=window.XCFG||{};
