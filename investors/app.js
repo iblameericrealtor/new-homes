@@ -14,8 +14,9 @@ const TCOL={reo:"var(--reo)",ss:"var(--ss)",prob:"var(--prob)",fix:"var(--fix)",
 const TCOLHEX={reo:"#0f7a64",ss:"#2463c7",prob:"#7a45b8",fix:"#b4540b",pend:"#6b7280"};
 const TBG={reo:"#e4f3ee",ss:"#e6eefb",prob:"#f1e9fb",fix:"#fdeedd",pend:"#eef0f2"};
 const AREA={cv:"Coachella Valley",yv:"Yucca Valley",jt:"Joshua Tree"};
-const typeName=h=>(h.id==="pimlico"?"Court-ordered sale":TYPE[h.t])+(h.ot?" · Offer target":"");
-const isActive=h=>h.t!=="pend";
+const typeName=h=>(h.id==="pimlico"?"Court-ordered sale":TYPE[h.t])+(h.hold?" · On hold":h.ot?" · Offer target":"");
+const isOff=h=>h.t==="pend"||!!h.hold;
+const isActive=h=>!isOff(h);
 // ---------- assumptions (editable in calculator, saved on device)
 const DEF={rate:10.9,pts:2,ltc:90,rfin:100,arvcap:70,fees:1500,months:6,tax:1.1,util:400,bc:1.5,sc:7,rl:30,rm:55,rh:85,cont:10,fin:"hm",draws:4,tgt:30000,tgtroc:0,arvs:"base"};
 const A=Object.assign({},DEF);
@@ -80,7 +81,7 @@ function calcHome(h){ const S=arvSet(h), arv=S.base?S[A.arvs]||S.base:null, reha
   else { h.f=null; h.mao=null; h.arvpsf=null; h.maoT=h.beP=h.beR=h.fC=h.fO=null; }
   h.sc=score(h); }
 function score(h){ const pts=[];
-  if(h.t==="pend") return {v:null,pts:[["Pending: shown for reference only",0]],why:"Pending. Shown so you can see what is selling."};
+  if(isOff(h)) return h.hold?{v:null,pts:[["On hold: not scored until it is back on the market",0]],why:"On hold in the MLS. It may come back on the market."}:{v:null,pts:[["Pending: shown for reference only",0]],why:"Pending. Shown so you can see what is selling."};
   const cut=h.op>h.p?(h.op-h.p)/h.op:0, neg=h.dom>=120||cut>=0.05?"High":h.dom>=60||cut>0?"Some":"Low";
   if(!h.f) return {v:null,neg,pts:[["Not enough verified nearby sales to estimate a resale value",0]],why:"Not scored: not enough verified sales to estimate resale value."};
   { const m=h.f.profit/h.arv*100;
@@ -136,7 +137,7 @@ document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click"
 function refresh(){ const vis=H.filter(pass);
   const nAdv=[G.nw,G.mp,G.mc,G.ms,G.ac,G.act,G.cut,G.fav].filter(Boolean).length; const ab=$("advn"); if(ab) ab.textContent=nAdv?` (${nAdv} on)`:"";
   $("f-reset").hidden=!(F.area||F.type||F.price||nAdv||G.sort!=="score");
-  $("fcount").textContent=(F.area||F.type||F.price||advOn())?`Showing ${vis.length} of ${H.length} homes.${vis.length?"":" Try loosening a filter."} Tap Reset all to show everything.`:(H.length-H.filter(isActive).length?`Showing all ${H.length} homes (${H.filter(isActive).length} for sale, ${H.length-H.filter(isActive).length} pending).`:`Showing all ${H.length} homes.`);
+  $("fcount").textContent=(F.area||F.type||F.price||advOn())?`Showing ${vis.length} of ${H.length} homes.${vis.length?"":" Try loosening a filter."} Tap Reset all to show everything.`:(H.length-H.filter(isActive).length?`Showing all ${H.length} homes (${[H.filter(isActive).length+" for sale",H.filter(h=>h.t==="pend").length?H.filter(h=>h.t==="pend").length+" pending":"",H.filter(h=>h.hold).length?H.filter(h=>h.hold).length+" on hold":""].filter(Boolean).join(", ")}).`:`Showing all ${H.length} homes.`);
   drawTags(); renderList(); renderChart(); renderStats(); }
 // ---------- hero summary
 (()=>{const act=H.filter(isActive), ps=act.map(h=>h.p);
@@ -242,8 +243,8 @@ function paint(){
   ctx.save(); ctx.translate(W-24,24); ctx.fillStyle="#5f6b64"; ctx.beginPath(); ctx.moveTo(0,-12); ctx.lineTo(6,6); ctx.lineTo(0,2); ctx.lineTo(-6,6); ctx.closePath(); ctx.fill(); ctx.textAlign="center"; ctx.font="700 10px Inter,sans-serif"; ctx.fillText("N",0,17); ctx.restore();
 }
 let MM="price";
-function tagText(h){ if(MM==="profit") return h.t==="pend"?["Pending",`list ${k$(h.p)}`]:h.f?[`${h.f.profit<0?"−":""}${k$(Math.abs(h.f.profit))}`,`net profit · list ${k$(h.p)}`]:["No comps",`list ${k$(h.p)}`];
-  if(MM==="mao") return h.t==="pend"?["Pending",`list ${k$(h.p)}`]:h.f?[h.maoT==null?"No price":h.maoT>=h.p?"Works at list":k$(h.maoT),h.maoT!=null&&h.maoT>=h.p?`ceiling ${k$(h.maoT)} · list ${k$(h.p)}`:`max offer · list ${k$(h.p)}`]:["No comps",`list ${k$(h.p)}`];
+function tagText(h){ if(MM==="profit") return isOff(h)?[h.hold?"On hold":"Pending",`list ${k$(h.p)}`]:h.f?[`${h.f.profit<0?"−":""}${k$(Math.abs(h.f.profit))}`,`net profit · list ${k$(h.p)}`]:["No comps",`list ${k$(h.p)}`];
+  if(MM==="mao") return isOff(h)?[h.hold?"On hold":"Pending",`list ${k$(h.p)}`]:h.f?[h.maoT==null?"No price":h.maoT>=h.p?"Works at list":k$(h.maoT),h.maoT!=null&&h.maoT>=h.p?`ceiling ${k$(h.maoT)} · list ${k$(h.p)}`:`max offer · list ${k$(h.p)}`]:["No comps",`list ${k$(h.p)}`];
   if(MM==="score") return [h.sc.v==null?"Not scored":`${h.sc.v}/10`,`Deal Score · ${k$(h.p)}`];
   return [k$(h.p),`${h.sf.toLocaleString()} sf · $${h.psf}/sf`]; }
 // ---------- tags (SVG overlay): full tag -> price pill -> dot, never overlapping
@@ -258,7 +259,7 @@ function drawTags(){
   if(!W) return; ov.innerHTML="";
   const vis=H.filter(pass);
   const items=vis.map(h=>{const [x,y]=toS(h.x,h.y);return {h,x,y};}).filter(o=>o.x>-20&&o.x<W+20&&o.y>-20&&o.y<Ht+20);
-  const pri=o=>o.h.id===sel?-100:o.h.t==="pend"?50:-(o.h.sc.v||0);
+  const pri=o=>o.h.id===sel?-100:isOff(o.h)?50:-(o.h.sc.v||0);
   items.sort((a,b)=>pri(a)-pri(b));
   const placed=[];
   const zc=document.querySelector(".zoomctl").getBoundingClientRect(), wr=wrap.getBoundingClientRect();
@@ -287,8 +288,8 @@ function drawTags(){
       const bx=Math.max(r.x,Math.min(o.x,r.x+r.w)), by=Math.max(r.y,Math.min(o.y,r.y+r.h));
       el("line",{x1:o.x,y1:o.y,x2:bx,y2:by,stroke:col,"stroke-width":1.3,opacity:.85},gL);
       const g=el("g",{class:"tag",tabindex:0,role:"button","aria-label":`${h.a}, ${fmt(h.p)}, ${typeName(h)}`},gT);
-      const filled=on||h.t!=="pend";
-      el("rect",{x:r.x,y:r.y,width:r.w,height:r.h,rx:compact?r.h/2:6,fill:on?col:(h.t==="pend"?bg:"#fff"),stroke:on?"#f2b33d":col,"stroke-width":on?3:2,"stroke-dasharray":h.t==="pend"&&!on?"4 3":"",filter:""},g);
+      const filled=on||!isOff(h);
+      el("rect",{x:r.x,y:r.y,width:r.w,height:r.h,rx:compact?r.h/2:6,fill:on?col:(isOff(h)?bg:"#fff"),stroke:on?"#f2b33d":col,"stroke-width":on?3:2,"stroke-dasharray":isOff(h)&&!on?"4 3":"",filter:""},g);
       if(!compact&&!on) el("rect",{x:r.x,y:r.y,width:5,height:r.h,rx:2,fill:col},g);
       const tc=on?"#fff":col;
       if(compact){ const t=el("text",{x:r.x+r.w/2,y:r.y+r.h/2+4.3,"text-anchor":"middle","font-size":12,"font-weight":800,fill:tc},g); t.textContent=l1; }
@@ -298,7 +299,7 @@ function drawTags(){
       g.addEventListener("click",e=>{e.stopPropagation(); if(moved) return; select(h.id);});
       g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(h.id);}});
     } else nDot++;
-    el("circle",{cx:o.x,cy:o.y,r:on?8:r?5:6.5,fill:h.t==="pend"?"#fff":col,stroke:on?"#f2b33d":h.t==="pend"?col:"#fff","stroke-width":on?3:2},gD);
+    el("circle",{cx:o.x,cy:o.y,r:on?8:r?5:6.5,fill:isOff(h)?"#fff":col,stroke:on?"#f2b33d":isOff(h)?col:"#fff","stroke-width":on?3:2},gD);
     const hit=el("circle",{cx:o.x,cy:o.y,r:14,fill:"transparent"},gD); hit.style.cursor="pointer"; hit.addEventListener("click",e=>{e.stopPropagation(); if(moved) return; select(h.id);});
   });
   const shownT=[]; towns.sort((a,b)=>b.maj-a.maj).forEach(t=>{ let r=null;
@@ -406,7 +407,7 @@ function tlStrip(h){ const t=h.tl||[]; return `<button type="button" class="tlst
 function tlHTML(h){ const t=h.tl||[]; let prev=null;
   return `<ol class="tl">${t.map((e,i)=>{ const [p,d,l]=e; const ch=prev!=null?p-prev:0; prev=p;
     return `<li class="${i&&ch<0?"cut":"lst"}"><span class="td">${d?dfmt(d):"Date not published"}</span><span class="tt"><b>${l==="Listed"?"Listed at":l==="Price cut"?"Price cut to":l+" at"} ${fmt(p)}</b>${ch?` <span class="neg">−${fmt(-ch)}</span>`:""}</span></li>`; }).join("")}
-    <li class="now"><span class="td">${window.ASOF}</span><span class="tt"><b>Now ${fmt(h.p)}</b> · ${h.dom} days on market${h.t==="pend"?" · pending":""}</span></li></ol>`; }
+    <li class="now"><span class="td">${window.ASOF}</span><span class="tt"><b>Now ${fmt(h.p)}</b> · ${h.dom} days on market${h.hold?" · on hold":h.t==="pend"?" · pending":""}</span></li></ol>`; }
 function scoreBtn(h){ const v=h.sc.v; return `<button type="button" class="score" data-x="score" data-h="${h.id}"><span class="sb" style="background:${scoreCol(v)}">${v==null?"—":v+"/10"}</span><span class="sr">${esc(h.sc.why)} ›</span></button>`; }
 document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("ci")){ e.preventDefault(); e.target.click(); } });
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-x]"); if(!b) return; e.stopPropagation(); if(b.classList.contains("ci")) e.preventDefault(); const h=b.dataset.h?H$(b.dataset.h):null; EXPL[b.dataset.x]&&EXPL[b.dataset.x](h); });
@@ -471,7 +472,7 @@ function select(id){ sel=sel===id?null:id; const h=sel?H$(sel):null; const pop=$
   if(!h){ pop.hidden=true; draw(); return; }
   if(view.s<0.05){ view.s=0.05; }
   view.cx=h.x; view.cy=h.y+(Ht*0.18)/view.s;
-  pop.innerHTML=`<div class="ph"><div><div class="pk" style="color:${TCOL[h.t]}">${typeName(h)}${h.t==="pend"?"":" · "+AREA[h.area]}</div><div class="pa">${esc(h.a)}</div><div class="pc">${esc(h.c)}, CA ${h.z}</div>${clB(h)}</div><div class="phb"><button type="button" class="psh" data-share="${h.id}" aria-label="Share this home"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button><button class="x" aria-label="Close details">×</button></div></div>
+  pop.innerHTML=`<div class="ph"><div><div class="pk" style="color:${TCOL[h.t]}">${typeName(h)}${isOff(h)?"":" · "+AREA[h.area]}</div><div class="pa">${esc(h.a)}</div><div class="pc">${esc(h.c)}, CA ${h.z}</div>${clB(h)}</div><div class="phb"><button type="button" class="psh" data-share="${h.id}" aria-label="Share this home"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button><button class="x" aria-label="Close details">×</button></div></div>
    <div class="pp">${fmt(h.p)}</div>${scoreBtn(h)}
    ${tlStrip(h)}
    ${factsHTML(h)}
@@ -510,7 +511,7 @@ const rowsHTML=(list,val)=>`<div style="display:flex;flex-direction:column;gap:4
 
 // ---------- deal list
 const cmpSet=new Set();
-function renderList(){ const v=H.filter(pass); const nA=v.filter(h=>h.t!=="pend").length; const dt=$("dealsT"); if(dt) dt.textContent=`All ${nA} ${nA===1?"property":"properties"}: full deal analysis`; v.sort(SORTS[G.sort]||SORTS.score);
+function renderList(){ const v=H.filter(pass); const nA=v.filter(h=>!isOff(h)).length; const dt=$("dealsT"); if(dt) dt.textContent=`All ${nA} ${nA===1?"property":"properties"}: full deal analysis`; v.sort(SORTS[G.sort]||SORTS.score);
   $("dlist").innerHTML=v.map(h=>`<article class="deal${h.id===sel?" on":""}" data-id="${h.id}" style="--tc:${TCOL[h.t]}">
    <div class="dh"><div><div class="dt">${typeName(h)} · ${AREA[h.area]}</div><button type="button" class="da" data-map="${h.id}">${esc(h.a)}</button>${clB(h)}<div class="dc">${esc(h.c)} · ${h.bd} bd · ${h.ba} ba · ${h.sf.toLocaleString()} sqft · $${h.psf}/sf</div></div><div class="dp">${fmt(h.p)}${h.op>h.p?`<small>cut ${k$(h.op-h.p)}</small>`:""}</div></div>
    ${scoreBtn(h)}
@@ -566,7 +567,7 @@ function printReport(h){ let b=$("printbox"); if(!b){ b=document.createElement("
   window.addEventListener("afterprint",done); try{ window.print(); }catch(e){ done(); toast("Printing isn't available here. Open the map in Safari or Chrome to print."); } setTimeout(()=>{ if(!matchMedia("print").matches) done(); },1500); }
 // ---------- chart: list $/sf vs ARV $/sf
 const medS=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;};
-function renderChart(){ const v=H.filter(h=>pass(h)&&h.f&&h.t!=="pend").map(h=>({h,ps:h.arvpsf-h.psf,tot:h.arv-h.p})).sort((a,b)=>b.ps-a.ps);
+function renderChart(){ const v=H.filter(h=>pass(h)&&h.f&&!isOff(h)).map(h=>({h,ps:h.arvpsf-h.psf,tot:h.arv-h.p})).sort((a,b)=>b.ps-a.ps);
   const box=$("spread"); if(!v.length){ box.innerHTML=`<p class="fine">No homes with ARV in this filter.</p>`; $("spTop").innerHTML=""; return; }
   const mx=Math.ceil(Math.max(...v.map(o=>Math.max(o.h.psf,o.h.arvpsf)))/100)*100, P=x=>(x/mx*100).toFixed(2)+"%";
   const b=v[0], neg=v.filter(o=>o.ps<=0).length;
