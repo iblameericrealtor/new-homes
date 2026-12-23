@@ -120,8 +120,8 @@ footer b{color:var(--fg)}
 <footer><b>Eric Cuahuizo</b><br>The Obsidian Group · Brokered by eXp Realty · CA DRE #02439244<br><a href="tel:+17607663369">760-766-3369</a></footer>
 </main>
 <script>
-// Web address of the private receiver (flipper-intake-form/Code.gs). While it is empty, answers go to Eric by text.
-const ENDPOINT = '';
+// Web address of the private receiver. If it can't be reached, the form offers a text to Eric instead.
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycby4wseGnO-2wbHI7dSQofmpX1-uUM6uukKX_o7J4DxsaEJT8IBZa7sY5cPPBDS3srmK9w/exec';
 const form = document.getElementById('form');
 const send = document.getElementById('send');
 const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
