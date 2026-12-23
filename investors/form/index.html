@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>Find My Next Flip · Eric Cuahuizo</title>
+<meta name="description" content="Tell Eric what you're looking for and get the free Fixer &amp; Flip map: bank-owned homes, short sales, probates and fixers from the Coachella Valley to Joshua Tree.">
+<meta name="theme-color" content="#2f6f6b">
+<link rel="icon" href="../icon-flip2-192.png"><link rel="apple-touch-icon" href="../icon-flip2-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f5f6f3;--panel:#fff;--fg:#1d2420;--muted:#5f6b64;--line:#cfd6cf;--teal:#2f6f6b;--teal-bg:#e6f0ef;--bad:#b42318;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--body)}
+[hidden]{display:none!important}
+a{color:var(--teal)}
+header{background:var(--teal);color:#fff;padding:calc(26px + env(safe-area-inset-top,0px)) 20px 24px}
+header>div,main{max-width:520px;margin:0 auto}
+header h1{margin:0;font:800 1.9rem/1.1 var(--display);letter-spacing:-.01em;text-wrap:balance}
+header p{margin:8px 0 0;color:#e8f3f2;text-wrap:pretty}
+main{padding:24px 20px calc(36px + env(safe-area-inset-bottom,0px))}
+form{display:flex;flex-direction:column;gap:22px}
+.f label,legend{display:block;font-weight:600;margin:0 0 7px;padding:0}
+legend small{font-weight:400;color:var(--muted);font-size:.86rem}
+.f input{width:100%;height:50px;padding:0 14px;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.f input:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts label{position:relative;display:block}
+.opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opts span{display:flex;height:100%;align-items:center;justify-content:center;min-height:48px;padding:6px 8px;text-align:center;font-weight:500;font-size:.95rem;line-height:1.25;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.opts input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.opts input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
+.ok{display:grid;grid-template-columns:24px 1fr;gap:12px;font-size:.9rem;cursor:pointer}
+.ok input{width:24px;height:24px;margin:0;accent-color:var(--teal)}
+.err{margin:6px 0 0;color:var(--bad);font-size:.88rem;font-weight:500}
+.bad .f-in,.bad .opts span{border-color:var(--bad)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:8px 16px;border:1px solid var(--teal);border-radius:12px;background:var(--teal);color:#fff;font:700 1.05rem var(--body);text-decoration:none;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.btn[disabled]{opacity:.65;cursor:default}
+.btn.line{background:transparent;color:var(--teal)}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{margin:0;color:var(--muted);font-size:.85rem}
+.done{display:flex;flex-direction:column;gap:14px;padding:8px 0 24px}
+.done h2{margin:0;font:800 1.5rem/1.15 var(--display)}
+.done p{margin:0}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer b{color:var(--fg)}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Find my next flip</h1>
+  <p>Tell me what you buy. You'll get the free Fixer &amp; Flip map as soon as you finish.</p>
+</div></header>
+<main>
+<form id="form" novalidate>
+  <div class="f" data-f="name"><label for="name">Name</label><input class="f-in" id="name" name="name" autocomplete="name" maxlength="100"></div>
+  <div class="f" data-f="phone"><label for="phone">Phone</label><input class="f-in" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></div>
+  <div class="f" data-f="email"><label for="email">Email</label><input class="f-in" id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="150"></div>
+
+  <fieldset data-f="areas"><legend>Where do you want to buy? <small>Pick any</small></legend><div class="opts">
+    <label><input type="checkbox" name="areas" value="Coachella Valley"><span>Coachella Valley</span></label>
+    <label><input type="checkbox" name="areas" value="Yucca Valley"><span>Yucca Valley</span></label>
+    <label><input type="checkbox" name="areas" value="Joshua Tree"><span>Joshua Tree</span></label>
+    <label><input type="checkbox" name="areas" value="Somewhere else"><span>Somewhere else</span></label>
+  </div></fieldset>
+
+  <fieldset data-f="types"><legend>What do you buy? <small>Pick any</small></legend><div class="opts">
+    <label><input type="checkbox" name="types" value="Single-family"><span>Single-family</span></label>
+    <label><input type="checkbox" name="types" value="2 to 4 units"><span>2 to 4 units</span></label>
+  </div></fieldset>
+
+  <fieldset data-f="flips"><legend>How many flips a year?</legend><div class="opts">
+    <label><input type="radio" name="flips" value="First one"><span>This is my first</span></label>
+    <label><input type="radio" name="flips" value="1 to 2"><span>1 to 2</span></label>
+    <label><input type="radio" name="flips" value="3 to 5"><span>3 to 5</span></label>
+    <label><input type="radio" name="flips" value="6 or more"><span>6 or more</span></label>
+  </div></fieldset>
+
+  <fieldset data-f="price"><legend>Purchase price range</legend><div class="opts">
+    <label><input type="radio" name="price" value="Under $300K"><span>Under $300K</span></label>
+    <label><input type="radio" name="price" value="$300K to $500K"><span>$300K to $500K</span></label>
+    <label><input type="radio" name="price" value="$500K to $750K"><span>$500K to $750K</span></label>
+    <label><input type="radio" name="price" value="Over $750K"><span>Over $750K</span></label>
+  </div></fieldset>
+
+  <fieldset data-f="funding"><legend>How will you pay for it?</legend><div class="opts">
+    <label><input type="radio" name="funding" value="Cash"><span>Cash</span></label>
+    <label><input type="radio" name="funding" value="Has a hard money lender"><span>I have a hard money lender</span></label>
+    <label><input type="radio" name="funding" value="Has another lender"><span>I have another lender</span></label>
+    <label><input type="radio" name="funding" value="Needs a lender"><span>I need a lender</span></label>
+  </div></fieldset>
+
+  <div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+  <div data-f="consent"><label class="ok"><input type="checkbox" name="consent" value="Yes"><span>Eric can call, text or email me about properties. Message and data rates may apply. Reply STOP to end texts.</span></label></div>
+
+  <button class="btn" id="send">Get the map</button>
+  <p class="note">Your answers go only to Eric. They are never posted on this site.</p>
+</form>
+
+<section class="done" id="done" tabindex="-1" hidden>
+  <h2>Got it, thank you.</h2>
+  <p>Eric has your answers. Opening the map now.</p>
+  <a class="btn" href="../">Open the map</a>
+</section>
+
+<section class="done" id="fall" tabindex="-1" hidden>
+  <h2>One more tap</h2>
+  <p>Send your answers to Eric as a text. It's already written, just press send.</p>
+  <a class="btn" id="sms" href="#">Text my answers to Eric</a>
+  <a class="btn line" href="../">Open the map</a>
+</section>
+
+<footer><b>Eric Cuahuizo</b><br>The Obsidian Group · Brokered by eXp Realty · CA DRE #02439244<br><a href="tel:+17607663369">760-766-3369</a></footer>
+</main>
+<script>
+// Web address of the private receiver (flipper-intake-form/Code.gs). While it is empty, answers go to Eric by text.
+const ENDPOINT = '';
+const form = document.getElementById('form');
+const send = document.getElementById('send');
+const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+const LABEL = { name: 'Name', phone: 'Phone', email: 'Email', areas: 'Areas', types: 'Buys', flips: 'Flips a year', price: 'Price', funding: 'Funding' };
+const RULES = {
+  name: [v => v, 'Enter your name.'],
+  phone: [v => v.replace(/\D/g, '').length >= 10, 'Enter a 10-digit phone number.'],
+  email: [v => /^\S+@\S+\.\S+$/.test(v), 'Enter an email like name@example.com.'],
+  areas: [v => v, 'Pick at least one area.'],
+  types: [v => v, 'Pick at least one.'],
+  flips: [v => v, 'Pick one.'],
+  price: [v => v, 'Pick one.'],
+  funding: [v => v, 'Pick one.'],
+  consent: [v => v, 'Check this box so Eric can reach you.']
+};
+const box = k => form.querySelector('[data-f="' + k + '"]');
+
+function answers() {
+  const fd = new FormData(form), d = {};
+  Object.keys(RULES).forEach(k => { d[k] = fd.getAll(k).join(', ').trim(); });
+  d.website = fd.get('website');
+  d.id = id;
+  const q = new URLSearchParams(location.search);
+  d.source = (q.get('s') || q.get('utm_source') || '').slice(0, 60);
+  return d;
+}
+
+function check(k, d) {
+  const b = box(k), ok = !!RULES[k][0](d[k]);
+  let e = b.querySelector('.err');
+  if (ok) { if (e) e.remove(); }
+  else if (!e) {
+    e = document.createElement('p');
+    e.className = 'err'; e.id = 'err-' + k; e.textContent = RULES[k][1];
+    b.append(e);
+  }
+  b.classList.toggle('bad', !ok);
+  b.querySelectorAll('input').forEach(i => {
+    if (ok) { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); }
+    else { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'err-' + k); }
+  });
+  return ok;
+}
+
+form.addEventListener('input', e => {
+  const b = e.target.closest('[data-f]');
+  if (b && b.classList.contains('bad')) check(b.dataset.f, answers());
+});
+
+async function post(d) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+  try {
+    // A plain-text body avoids a preflight request, which Apps Script does not answer.
+    const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(d), signal: c.signal });
+    return (await r.json()).ok === true;
+  } catch (err) { return false; } finally { clearTimeout(t); }
+}
+
+function show(el) { form.hidden = true; el.hidden = false; scrollTo(0, 0); el.focus({ preventScroll: true }); }
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (send.disabled) return;
+  const d = answers();
+  const bad = Object.keys(RULES).filter(k => !check(k, d));
+  if (bad.length) {
+    const b = box(bad[0]);
+    b.querySelector('input').focus({ preventScroll: true });
+    b.scrollIntoView({ block: 'center' });
+    return;
+  }
+  send.disabled = true; send.textContent = 'Sending…';
+  if (ENDPOINT && (await post(d) || await post(d))) {
+    show(document.getElementById('done'));
+    setTimeout(() => { location.href = '../'; }, 2500);
+    return;
+  }
+  const text = "Hi Eric, I'm looking for my next flip.\n" + Object.keys(LABEL).map(k => LABEL[k] + ': ' + d[k]).join('\n');
+  document.getElementById('sms').href = 'sms:+17607663369?&body=' + encodeURIComponent(text);
+  show(document.getElementById('fall'));
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+</script>
+</body>
+</html>
