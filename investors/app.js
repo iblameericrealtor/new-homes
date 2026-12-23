@@ -488,8 +488,8 @@ function select(id){ sel=sel===id?null:id; const h=sel?H$(sel):null; const pop=$
     const wr=wrap.getBoundingClientRect(), top=Math.max(0,wr.top), vis=Math.min(wr.bottom,pop.getBoundingClientRect().top)-top;
     if(vis>80){ const ty=(top-wr.top)+vis/2; view.cx=h.x; view.cy=h.y-(ty-Ht/2)/view.s; } }
   draw(); }
-document.addEventListener("click",e=>{ const g=e.target.closest("[data-goto]"); if(g){ if(isFS()) setFS(false); const d=document.querySelector(`.deal[data-id="${g.dataset.goto}"]`); if(d){ d.querySelector("details.more").open=true; d.scrollIntoView({behavior:"smooth",block:"start"}); } }
-  const c=e.target.closest("[data-calc]"); if(c){ if(isFS()) setFS(false); $("xd").open&&$("xd").close(); loadCalc(c.dataset.calc); $("sec-calc").scrollIntoView({behavior:"smooth",block:"start"}); }
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-goto]"); if(g){ if(isFS()) setFS(false); if(sel&&g.closest("#pop")) select(null); const d=document.querySelector(`.deal[data-id="${g.dataset.goto}"]`); if(d){ d.querySelector("details.more").open=true; d.scrollIntoView({behavior:"smooth",block:"start"}); } }
+  const c=e.target.closest("[data-calc]"); if(c){ if(isFS()) setFS(false); $("xd").open&&$("xd").close(); if(sel) select(null); loadCalc(c.dataset.calc); $("sec-calc").scrollIntoView({behavior:"smooth",block:"start"}); }
   const m=e.target.closest("[data-map]"); if(m){ $("sec-map").scrollIntoView({behavior:"smooth",block:"start"}); sel=null; select(m.dataset.map); } });
 
 // ---------- stats
