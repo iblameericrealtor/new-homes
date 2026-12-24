@@ -107,14 +107,14 @@ footer b{color:var(--fg)}
 <section class="done" id="done" tabindex="-1" hidden>
   <h2>Got it, thank you.</h2>
   <p>Eric has your answers. Opening the map now.</p>
-  <a class="btn" href="../">Open the map</a>
+  <a class="btn" data-map href="../">Open the map</a>
 </section>
 
 <section class="done" id="fall" tabindex="-1" hidden>
   <h2>One more tap</h2>
   <p>Send your answers to Eric as a text. It's already written, just press send.</p>
   <a class="btn" id="sms" href="#">Text my answers to Eric</a>
-  <a class="btn line" href="../">Open the map</a>
+  <a class="btn line" data-map href="../">Open the map</a>
 </section>
 
 <footer><b>Eric Cuahuizo</b><br>The Obsidian Group · Brokered by eXp Realty · CA DRE #02439244<br><a href="tel:+17607663369">760-766-3369</a></footer>
@@ -138,6 +138,11 @@ const RULES = {
   consent: [v => v, 'Check this box so Eric can reach you.']
 };
 const box = k => form.querySelector('[data-f="' + k + '"]');
+
+// The map opens without its sneak peek card once this is set. ?ok=1 does the same when storage is blocked.
+const home = /^[\w-]+$/.exec(new URLSearchParams(location.search).get('h') || '');
+const MAP = '../?ok=1' + (home ? '#h=' + home[0] : '');
+document.querySelectorAll('[data-map]').forEach(a => { a.href = MAP; });
 
 function answers() {
   const fd = new FormData(form), d = {};
@@ -196,7 +201,7 @@ form.addEventListener('submit', async e => {
   send.disabled = true; send.textContent = 'Sending…';
   if (ENDPOINT && (await post(d) || await post(d))) {
     show(document.getElementById('done'));
-    setTimeout(() => { location.href = '../'; }, 2500);
+    setTimeout(() => { location.href = MAP; }, 2500);
     return;
   }
   const text = "Hi Eric, I'm looking for my next flip.\n" + Object.keys(LABEL).map(k => LABEL[k] + ': ' + d[k]).join('\n');
