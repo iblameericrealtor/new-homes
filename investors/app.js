@@ -26,7 +26,7 @@ const RL={light:"Light",medium:"Medium",heavy:"Heavy"};
 const RR={light:"$25–40",medium:"$45–65",heavy:"$75–100"};
 const FMR=[1692,1777,2201,2912,3514];
 // ---------- per-home math
-const ASOFD=new Date("2026-12-24T12:00");
+const ASOFD=new Date("2026-12-25T12:00");
 const ARVS={cons:"Conservative",base:"Base",opt:"Optimistic"};
 function arvSet(h){ const C=h.comps||[]; if(C.length<3||!h.sf) return {n:C.length,conf:"Insufficient data",cw:["Fewer than 3 verified nearby sales"]};
   const ps=C.map(c=>c[1]/c[3]), top=ps.slice().sort((a,b)=>b-a).slice(0,3), topAvg=top.reduce((a,b)=>a+b,0)/3;
