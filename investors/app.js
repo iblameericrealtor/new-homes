@@ -65,7 +65,7 @@ function flip(o){ // o: price, rehab, arv, months, hoa, mr
   const gross=arv-price, spread=arv-price-rehab;
   const profit=spread-cont-buyC-sellC-pts-fees-interest-hold;
   const total=price+rehab+cont+buyC+pts+fees+interest+hold+sellC;
-  return {price,rehab,cont,arv,m,hm,lp,lr,loan,cap,capped,pts,fees,intP,intR,interest,buyC,sellC,hold,down,rehabCash,cash,closeCash,peak,gross,spread,total,profit,margin:arv>0?profit/arv*100:0,roi:cash>0?profit/cash*100:0,ann:cash>0?profit/cash*100*12/m:0};
+  return {hoaM:o.hoa||0,mrY:o.mr||0,price,rehab,cont,arv,m,hm,lp,lr,loan,cap,capped,pts,fees,intP,intR,interest,buyC,sellC,hold,down,rehabCash,cash,closeCash,peak,gross,spread,total,profit,margin:arv>0?profit/arv*100:0,roi:cash>0?profit/cash*100:0,ann:cash>0?profit/cash*100*12/m:0};
 }
 // reverse math: bisection (profit rises with ARV and falls with price)
 function solve(fn,lo,hi){ if(!(fn(hi)>=0)) return null; if(fn(lo)>=0) return lo; for(let i=0;i<50;i++){ const md=(lo+hi)/2; fn(md)>=0?hi=md:lo=md; } return hi; }
@@ -416,7 +416,7 @@ const topIdx=h=>h.comps.map((c,i)=>[c[1]/c[3],i]).sort((a,b)=>b[0]-a[0]).slice(0
 const EXPL={
  oprofit:h=>{ const p=OFF[h.id]||h.p, f=offerCalc(h,p); openX("Net profit at your offer",`<div class="bigv">${fmt(f.profit)}</div><p><b>What it means:</b> what you'd keep after the flip sells, once every cost is paid: purchase, rehab, contingency, loan costs, holding and selling.</p><p><b>Example:</b> buy ${esc(h.a)} at ${fmt(p)}, sell at ${fmt(f.arv)}, and you'd net about ${fmt(f.profit)}.</p>${brkHTML(f)}<p class="mut">Uses the calculator's loan terms, ${A.months} months and the ${ARVS[A.arvs].toLowerCase()} ARV. An estimate, not a guarantee.</p>`); },
  oroi:h=>{ const p=OFF[h.id]||h.p, f=offerCalc(h,p); openX("Return on your cash",`<div class="bigv">${pct(f.roi)}</div><p><b>What it means:</b> net profit divided by the cash you put in. It shows how hard your own money works.</p><p><b>Example:</b> ${fmt(f.profit)} profit ÷ ${fmt(f.cash)} cash = ${pct(f.roi)} in about ${A.months} months.</p><p class="mut">With hard money you put in less cash, so the return looks higher than an all-cash buy of the same home.</p>`); },
- ocash:h=>{ const p=OFF[h.id]||h.p, f=offerCalc(h,p); openX("Cash needed",`<div class="bigv">${fmt(f.cash)}</div><p><b>What it means:</b> the money that comes out of your own pocket from closing to sale. The lender covers the rest.</p><p><b>Example at ${fmt(p)}:</b></p>${cashHTML(f)}<p class="mut">It includes the down payment, points and fees, closing costs, the rehab contingency, any rehab the loan doesn't cover, and monthly interest and holding costs. Peak cash is the most you have in at one time, because you front a rehab draw before the lender pays it back.</p>`); },
+ ocash:h=>{ const p=OFF[h.id]||h.p, f=offerCalc(h,p); openX("Cash needed",`<div class="bigv">${fmt(f.cash)}</div><p><b>What it means:</b> the money that comes out of your own pocket from closing to sale. The lender covers the rest.</p><p><b>How it adds up at ${fmt(p)}:</b></p>${cashItems(f)}`); },
  arv:h=>{ const S=h.as;
   openX("ARV (after-repair value)",`<div class="bigv">${k$(S.cons)} to ${k$(S.opt)}</div><p><b>What it means:</b> what ${esc(h.a)} could sell for once it's fixed up. Every number on this page uses the <b>${ARVS[A.arvs].toLowerCase()}</b> ARV (${fmt(h.arv)}). Switch it in the calculator.</p>${scenHTML(h)}
   <p><b>Base:</b> a weighted average of all ${S.n} nearby sales, <b>$${S.wavg}/sqft</b> × ${h.sf.toLocaleString()} sqft. Closer, newer and similar-size sales count more.<br><b>Conservative:</b> the lower of base minus 8% or the median sale ($${S.med}/sqft).<br><b>Optimistic:</b> the top 3 sales ($${S.topAvg}/sqft, in bold below), for a flip finished as well as the best homes nearby.</p>
@@ -448,6 +448,25 @@ tl:h=>openX("Price history and timeline",`<div class="bigv">${tlSum(h)}</div>${t
  dom:h=>openX("Days on market",`<div class="bigv">${h.dom} days</div><p>From the public listing page as of ${window.ASOF}. ${h.dom>=120?"A long run usually means the seller is more flexible on price.":h.dom<=10?"Brand new, so expect other offers.":""}</p>`),
 };
 const DEFS=`<ul class="risks defs"><li><b>Gross spread</b> = ARV − purchase price</li><li><b>Spread after rehab</b> = ARV − purchase price − rehab</li><li><b>Est. net profit</b> = ARV − every estimated cost (rehab, contingency, loan, holding, buying and selling)</li></ul>`;
+function cashItems(f){ const r=[];
+  r.push(["§","Paid at closing"]);
+  r.push([f.hm?`Down payment (${fmt(f.price)} price − ${fmt(f.lp)} purchase loan${f.capped?`, loan capped at ${A.arvcap}% of ARV`:` at ${A.ltc}% of price`})`:`Purchase price (all cash)`,f.down]);
+  if(f.hm) r.push([`Loan points (${A.pts}% of the ${fmt(f.loan)} loan: ${fmt(f.lp)} purchase + ${fmt(f.lr)} rehab)`,f.pts]);
+  if(f.hm&&f.fees) r.push([`Lender fees`,f.fees]);
+  r.push([`Buyer closing costs (${A.bc}% of price)`,f.buyC]);
+  r.push(["=","At closing",f.closeCash]);
+  r.push(["§","Paid during the project"]);
+  if(f.rehabCash>0) r.push([f.hm?`Rehab the loan doesn't cover (${100-A.rfin}% of ${fmt(f.rehab)})`:`Rehab (${fmt(f.rehab)})`,f.rehabCash]);
+  r.push([`Rehab contingency (${A.cont}% of ${fmt(f.rehab)} rehab)`,f.cont]);
+  if(f.hm) r.push([`Loan interest (${A.rate}% for ${f.m} mo; rehab draws counted half the time)`,f.interest]);
+  r.push([`Holding costs (tax ${A.tax}%/yr, utilities ${fmt(A.util)}/mo${f.hoaM?`, HOA ${fmt(f.hoaM)}/mo`:""}${f.mrY?`, Mello-Roos ${fmt(f.mrY)}/yr`:""}, ${f.m} mo)`,f.hold]);
+  r.push(["=","During the project",f.cash-f.closeCash]);
+  // make the shown lines add up exactly: the last line of each group absorbs rounding
+  const R=Math.round, cut=[r.findIndex(x=>x[0]==="="&&x[1]==="At closing"), r.findIndex(x=>x[0]==="="&&x[1]==="During the project")];
+  r[cut[0]][2]=R(f.closeCash); r[cut[1]][2]=R(f.cash)-R(f.closeCash);
+  [[1,cut[0]],[cut[0]+2,cut[1]]].forEach(([a,b])=>{ let t=0; for(let i=a;i<b-1;i++) t+=R(r[i][1]); r[b-1][1]=r[b][2]-t; });
+  return `<div class="brk">${r.map(x=>x[0]==="§"?`<span style="grid-column:1/-1;font-weight:800;margin-top:6px">${x[1]}</span>`:x[0]==="="?`<span><b>${x[1]}</b></span><span><b>${fmt(x[2])}</b></span>`:`<span>${x[0]}</span><span>${fmt(x[1])}</span>`).join("")}<span style="border-top:1.5px solid currentColor;padding-top:4px"><b>Total cash needed</b></span><span style="border-top:1.5px solid currentColor;padding-top:4px"><b>${fmt(f.cash)}</b></span></div>
+  <p class="mut">Not in cash needed: the lender's money (${fmt(f.loan)}) and selling costs (${fmt(f.sellC)}), which come out of the sale. ${f.hm&&f.lr>0?`Peak cash is ${fmt(f.peak)}: you front 1 of ${A.draws} rehab draws (${fmt(f.lr/Math.max(1,A.draws))}) before the lender pays it back.`:""}</p>`; }
 function cashHTML(f){ return `<div class="brk"><span>Cash at closing</span><span>${fmt(f.closeCash)}</span><span>Total cash in the deal</span><span><b>${fmt(f.cash)}</b></span><span>Peak cash${f.hm&&f.lr>0?` (fronting 1 of ${A.draws} rehab draws before the lender pays it back)`:""}</span><span><b>${fmt(f.peak)}</b></span><span>Total project cost</span><span>${fmt(f.total)}</span><span>Profit margin (of ARV)</span><span>${pct(f.margin)}</span><span>Return on cash</span><span>${pct(f.roi)}</span></div>`; }
 function offerHTML(h){ const d=h.maoT==null?null:h.p-h.maoT;
   return `<div class="brk"><span>Asking price</span><span>${fmt(h.p)}</span><span>Max offer for ${fmt(A.tgt)} profit${A.tgtroc>0?` and ${A.tgtroc}% return`:""}</span><span><b>${h.maoT==null?"No price works":fmt(h.maoT)}</b></span>${d==null?"":`<span>${d>0?"Price cut needed":"Ceiling is above asking (not a suggested offer)"}</span><span>${d>0?"":"+"}${fmt(Math.abs(d))} (${Math.round(Math.abs(d)/h.p*100)}%)</span>`}<span>Break-even purchase price (profit $0)</span><span>${h.beP==null?"None":fmt(h.beP)}</span><span>Break-even resale price</span><span>${h.beR==null?"—":fmt(h.beR)}</span><span>70% rule (rule of thumb)</span><span>${fmt(h.mao)}</span></div>`; }
@@ -621,7 +640,7 @@ const CIX={
  tgt:["Target profit","The least profit you'd accept. It sets the max offer on every home.",c=>`Target ${fmt(A.tgt)}: the max offer on this home is ${c.mao==null?"none (no price works)":fmt(c.mao)}.`],
  tgtroc:["Target return on cash","Optional. The least return on the cash you put in. Leave at 0 to ignore it.",c=>A.tgtroc>0?`Max offer must also return ${A.tgtroc}% on cash.`:"Off right now."],
  "r-profit":["Est. net profit","Resale value minus every cost: purchase, rehab, contingency, loan costs, holding, buying and selling.",c=>`${fmt(c.o.arv)} − ${fmt(c.f.total)} total cost = ${fmt(c.f.profit)}.`],
- "r-cash":["Cash you need","All the cash you put in over the whole project: down payment, closing, points and fees, contingency, interest and holding.",c=>`${fmt(c.f.cash)} total, ${fmt(c.f.closeCash)} of it at closing.`],
+ "r-cash":["Cash you need","All the cash you put in over the whole project: down payment, closing, points and fees, contingency, interest and holding.",c=>`${fmt(c.f.cash)} total. How it adds up:${cashItems(c.f)}`],
  "r-roi":["Return on cash","Profit ÷ cash you put in. Shows how hard your money works.",c=>`${fmt(c.f.profit)} ÷ ${fmt(c.f.cash)} = ${pct(c.f.roi)}.`],
  "r-ann":["Annualized","Return on cash × 12 ÷ months, a simple way to compare deals of different lengths. Not a promised yearly return.",c=>`${pct(c.f.roi)} × 12 ÷ ${c.o.months} = ${pct(c.f.ann)}.`],
  "r-peak":["Peak cash","The most cash you'll have in at one time, including a rehab draw you pay before the lender pays you back.",c=>`${fmt(c.f.cash)} + one draw ${c.f.hm?fmt(c.f.peak-c.f.cash):"$0"} = ${fmt(c.f.peak)}. Have at least this much ready.`],
