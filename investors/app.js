@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const H=window.HOMES, MD=window.MAPDATA;
 const PH="+17607663369";
 const fmt=n=>(n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-US");
-const k$=n=>{const a=Math.abs(n),s=n<0?"-":"";return a>=1e6?s+"$"+(a/1e6).toFixed(2).replace(/0$/,"")+"M":s+"$"+Math.round(a/1000)+"K";};
+const k$=n=>{const a=Math.abs(n),s=n<0?"-":"";return a>=999500?s+"$"+(a/1e6).toFixed(2).replace(/\.?0+$/,"")+"M":s+"$"+Math.round(a/1000)+"K";};
 const pct=(n,d=0)=>(isFinite(n)?n.toFixed(d):"0")+"%";
 const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isFinite(n)?n:0;};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -26,7 +26,7 @@ const RL={light:"Light",medium:"Medium",heavy:"Heavy"};
 const RR={light:"$25–40",medium:"$45–65",heavy:"$75–100"};
 const FMR=[1692,1777,2201,2912,3514];
 // ---------- per-home math
-const ASOFD=new Date("2026-12-26T12:00");
+const ASOFD=new Date("2026-12-27T12:00");
 const ARVS={cons:"Conservative",base:"Base",opt:"Optimistic"};
 function arvSet(h){ const C=h.comps||[]; if(C.length<3||!h.sf) return {n:C.length,conf:"Insufficient data",cw:["Fewer than 3 verified nearby sales"]};
   const ps=C.map(c=>c[1]/c[3]), top=ps.slice().sort((a,b)=>b-a).slice(0,3), topAvg=top.reduce((a,b)=>a+b,0)/3;
@@ -112,7 +112,7 @@ const discSms=h=>sms(`Hi Eric, I'm looking at ${fullAddr(h)} on your Fixer & Fli
 const showSms=h=>sms(`Hi Eric, I saw your Fixer & Flip map. I'd like to see ${fullAddr(h)} (asking ${fmt(h.p)}). When can I tour it?`);
 // ---------- filters
 const F={area:null,type:null,price:null};
-const priceBand=p=>p<300000?"lo":p<500000?"mid":"hi";
+const priceBand=p=>p<350000?"lo":p<700000?"mid":"hi";
 const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem("ff-fav")||"[]");}catch(e){return [];}})());
 const saveFav=()=>{try{localStorage.setItem("ff-fav",JSON.stringify([...FAV]));}catch(e){}};
 const G={nw:false,mp:"",mc:"",ms:"",ac:"",act:false,cut:false,fav:false,sort:"score"};
