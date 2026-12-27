@@ -696,5 +696,6 @@ $("qmore").onclick=()=>$("mored").showModal();
 wireAdv();
 document.querySelectorAll("[data-mm]").forEach(b=>b.addEventListener("click",()=>{ MM=b.dataset.mm; document.querySelectorAll("[data-mm]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); drawTags(); }));
 fillAssume(); resize(); fitTo(H); refresh(); loadCalc(null);
-const hm=/^#h=([\w-]+)/.exec(location.hash); if(hm&&H$(hm[1])&&!document.body.classList.contains("gated")){ setTimeout(()=>{ $("sec-map").scrollIntoView({block:"start"}); select(hm[1]); },300); }
+const openHash=()=>{ const hm=/^#h=([\w-]+)/.exec(location.hash); if(hm&&H$(hm[1])) setTimeout(()=>{ $("sec-map").scrollIntoView({block:"start"}); select(hm[1]); },300); };
+if(document.body.classList.contains("gated")) addEventListener("ff-open",openHash,{once:true}); else openHash();
 })();
