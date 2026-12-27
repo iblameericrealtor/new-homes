@@ -349,6 +349,7 @@ body.gated>.wrap{height:100vh;overflow:hidden}body.gated>.wrap>*{flex-shrink:0}
 .gtop b{display:block;font:800 .9rem/1.2 var(--display)}.gtop span{display:block;font-size:.75rem;color:var(--muted)}
 .gcard h2{margin:0;font:800 clamp(1.5rem,6vw,1.875rem)/1.1 var(--display);text-wrap:balance}.gcard h2:focus,.gdone:focus{outline:none}
 .glead{margin:8px 0 18px;color:var(--muted);font-size:.9rem;text-wrap:pretty}
+.gpitch{margin:8px 0 18px;text-wrap:pretty}#gland .gnote{margin-top:12px;font-size:.875rem}
 .gform{display:flex;flex-direction:column;gap:16px}
 .gf label,.gform legend{display:block;font-size:.875rem;font-weight:600;margin:0 0 6px;padding:0}
 .gform legend small{font-weight:400;color:var(--muted);font-size:.78rem}
@@ -369,11 +370,16 @@ body.gated>.wrap{height:100vh;overflow:hidden}body.gated>.wrap>*{flex-shrink:0}
 .gfoot{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem}.gfoot b{color:var(--fg)}
 .gtoast{position:fixed;z-index:200;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:#1d2420;color:#fff;border-radius:999px;padding:9px 16px;font:600 .88rem/1.3 var(--body);white-space:nowrap;box-shadow:0 6px 20px rgb(0 0 0/.25)}
 </style>
-<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gh" hidden><div class="gcard">
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="glh" hidden><div class="gcard">
 <div class="gtop"><img src="icon-flip2-192.png" alt="" width="40" height="40"><div><b>Fixer &amp; Flip Opportunities</b><span>with Eric Cuahuizo</span></div></div>
-<div id="gintro"><h2 id="gh" tabindex="-1">Find my next flip</h2>
+<div id="gland"><h2 id="glh" tabindex="-1">Know your max offer before you fall in love with the house</h2>
+<p class="gpitch">Bank-owned homes, short sales, probates and fixers from the Coachella Valley to Joshua Tree, on one map with estimated resale value, rehab and hard money costs. Sign in once, free, and the map opens right after.</p>
+<button type="button" class="gbtn" id="gstart">Sign in to open the map</button>
+<p class="gnote">Takes about a minute. This device will remember you.</p>
+<p class="gnote">Questions? <a href="sms:+17607663369?&amp;body=Hi%20Eric%2C%20I%20have%20a%20question%20about%20your%20Fixer%20%26%20Flip%20map.">Text Eric</a> at 760-766-3369</p></div>
+<div id="gintro" hidden><h2 id="gh" tabindex="-1">Find my next flip</h2>
 <p class="glead">Tell me what you buy. You'll get the free Fixer &amp; Flip map as soon as you finish.</p></div>
-<form id="gform" class="gform" novalidate>
+<form id="gform" class="gform" novalidate hidden>
   <div class="gf" data-f="name"><label for="g-name">Name</label><input class="f-in" id="g-name" name="name" autocomplete="name" maxlength="100"></div>
   <div class="gf" data-f="phone"><label for="g-phone">Phone</label><input class="f-in" id="g-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></div>
   <div class="gf" data-f="email"><label for="g-email">Email</label><input class="f-in" id="g-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="150"></div>
@@ -450,7 +456,17 @@ if (known || (location.hostname === 'localhost' && !page.has('gate'))) return;
 const rest = v => [...document.body.children].forEach(n => { if (n !== G) n.inert = v; });
 G.hidden = false;
 document.body.classList.add('gated');
-addEventListener('DOMContentLoaded', () => { rest(true); document.getElementById('gh').focus({ preventScroll: true }); });
+addEventListener('DOMContentLoaded', () => { rest(true); document.getElementById('glh').focus({ preventScroll: true }); if (location.hash === '#signin') signIn(); });
+
+// The card opens on a short introduction; its button (or a link ending in #signin) shows the questions.
+function signIn() {
+  document.getElementById('gland').hidden = true;
+  form.hidden = document.getElementById('gintro').hidden = false;
+  G.setAttribute('aria-labelledby', 'gh');
+  G.scrollTop = 0;
+  document.getElementById('gh').focus({ preventScroll: true });
+}
+document.getElementById('gstart').onclick = signIn;
 
 function openMap(msg) {
   try { localStorage.setItem('ff-in', '1'); } catch (e) {}
@@ -484,10 +500,15 @@ const form = document.getElementById('gform');
 const send = document.getElementById('gsend');
 const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 const LABEL = { name: 'Name', phone: 'Phone', email: 'Email', areas: 'Areas', types: 'Buys', flips: 'Flips a year', price: 'Price', funding: 'Funding' };
+// Phone and email checks, the same on all three sign-in forms (this map, the new construction map and the open house Google Form).
+// They turn away numbers that can't exist and common typos. They can't prove the number or inbox belongs to the person.
+const PHONE = /^ *(?:\+?1[-. ]*)?\(?(?:2(?:[03-8]\d|1[02-9]|2[013-9])|3(?:[024-8]\d|1[02-9]|3[0-24-9])|4(?:[0235-8]\d|1[02-9]|4[0-35-9])|5(?:[02-46-8]\d|1[02-9]|5[0-46-9])|6(?:[02-578]\d|1[02-9]|6[0-57-9])|7(?:[02-68]\d|1[02-9]|7[0-689])|8(?:[02-7]\d|1[02-9]|8[0-79])|9(?:[02-8]\d|1[02-9]))\)?[-. ]*(?:(?:2(?:[03-9]\d|1[02-9]|2[013-9])|3(?:[024-9]\d|1[02-9]|3[0-24-9])|4(?:[0235-9]\d|1[02-9]|4[0-35-9])|5(?:[02-46-9]\d|1[02-9]|5[0-46-9])|6(?:[02-57-9]\d|1[02-9]|6[0-57-9])|7(?:[02-689]\d|1[02-9]|7[0-689])|8(?:[02-79]\d|1[02-9]|8[0-79])|9(?:[02-8]\d|1[02-9]|9[0-8]))[-. ]?\d\d\d\d|222[-. ]?(?:[013-9]\d\d\d|2[013-9]\d\d|22[013-9]\d|222[013-9])|333[-. ]?(?:[0-24-9]\d\d\d|3[0-24-9]\d\d|33[0-24-9]\d|333[0-24-9])|444[-. ]?(?:[0-35-9]\d\d\d|4[0-35-9]\d\d|44[0-35-9]\d|444[0-35-9])|666[-. ]?(?:[0-57-9]\d\d\d|6[0-57-9]\d\d|66[0-57-9]\d|666[0-57-9])|777[-. ]?(?:[0-689]\d\d\d|7[0-689]\d\d|77[0-689]\d|777[0-689])|888[-. ]?(?:[0-79]\d\d\d|8[0-79]\d\d|88[0-79]\d|888[0-79])|999[-. ]?(?:[0-8]\d\d\d|9[0-8]\d\d|99[0-8]\d|999[0-8])) *$/;
+const BAD_EMAIL = /^[^@]*$|@.*@|[^A-Za-z0-9._%+'@-]|^[.@]|\.\.|\.@|@[.-]|-\.|@[^.]*$|\.[^.@]?$|\.[^.@]*[^A-Za-z.@][^.@]*$|@([Gg](mial|mai|amil|nail|mal|mil|mali|maill|mailo|ail)|[Yy](aho|ahooo|aboo|hoo|ahho)|[Hh]ot(mial|mai|mal|mil)|[Ii](clod|coud|cloude|loud)|[Oo]ut(lok|look?s|loo))\.|@[Gg]mail\.(co|cm|om|cpm|net|org)$|\.(con|cmo|comm|vom|cim|ocm|xom|coom)$|@(example|mailinator|guerrillamail|yopmail|10minutemail|tempmail|fake|asdf|none|noemail)\.|@test\./;
+const cleanPhone = v => { const n = v.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return n.length === 10 ? n.replace(/(...)(...)(....)/, '$1-$2-$3') : v.trim(); };
 const RULES = {
   name: [v => v, 'Enter your name.'],
-  phone: [v => v.replace(/\D/g, '').length >= 10, 'Enter a 10-digit phone number.'],
-  email: [v => /^\S+@\S+\.\S+$/.test(v), 'Enter an email like name@example.com.'],
+  phone: [v => PHONE.test(v), 'Enter a real 10-digit US or Canada phone number.'],
+  email: [v => !BAD_EMAIL.test(v), 'Check your email. It should look like name@gmail.com.'],
   areas: [v => v, 'Pick at least one area.'],
   types: [v => v, 'Pick at least one.'],
   flips: [v => v, 'Pick one.'],
@@ -500,6 +521,7 @@ const box = k => form.querySelector('[data-f="' + k + '"]');
 function answers() {
   const fd = new FormData(form), d = {};
   Object.keys(RULES).forEach(k => { d[k] = fd.getAll(k).join(', ').trim(); });
+  d.phone = cleanPhone(d.phone);
   d.website = fd.get('website');
   d.id = id;
   const q = new URLSearchParams(location.search);
@@ -737,7 +759,7 @@ form.addEventListener('submit', async e => {
 <dialog id="mored" aria-labelledby="moret"><div class="ch"><b id="moret">Jump to</b><button type="button" aria-label="Close" data-close>×</button></div><div class="mg" id="morg"></div></dialog>
 <dialog id="cmpd" aria-labelledby="cmpdt" style="width:min(96vw,620px)"><div class="ch"><b id="cmpdt">Compare</b><button type="button" aria-label="Close" data-close>×</button></div><div class="xb" id="cmpdb" style="overflow-x:auto"></div></dialog>
 
-<script>window.VER="20261227c";window.ASOF="Dec 27, 2026";window.HOMES=[
+<script>window.VER="20261227d";window.ASOF="Dec 27, 2026";window.HOMES=[
  {
   "id": "deborah",
   "a": "2285 N Deborah Rd",
@@ -4297,7 +4319,7 @@ form.addEventListener('submit', async e => {
   ]
  }
 ];</script>
-<script src="mapdata.js?v=20261227c"></script><script src="geo.js?v=20261227c"></script>
-<script src="app.js?v=20261227c"></script>
+<script src="mapdata.js?v=20261227d"></script><script src="geo.js?v=20261227d"></script>
+<script src="app.js?v=20261227d"></script>
 </body>
 </html>
