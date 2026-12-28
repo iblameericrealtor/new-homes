@@ -33,7 +33,7 @@ function arvSet(h){ const C=h.comps||[]; if(C.length<3||!h.sf) return {n:C.lengt
   // weighted average of every comp: closer, newer and similar-size sales count more
   let sw=0,sv=0; C.forEach((c,i)=>{ const mo=(ASOFD-new Date(c[2]+"T12:00"))/2.63e9, w=1/(0.5+c[4])*1/(1+mo/6)*1/(1+3*Math.abs(c[3]-h.sf)/h.sf); sw+=w; sv+=w*ps[i]; });
   const wavg=sv/sw, r=v=>Math.round(v/1000)*1000;
-  const medv=ps.slice().sort((a,b)=>a-b)[ps.length>>1];
+  const srt=ps.slice().sort((a,b)=>a-b), hm2=srt.length>>1, medv=srt.length%2?srt[hm2]:(srt[hm2-1]+srt[hm2])/2;
   const base=r(wavg*h.sf), cons=r(Math.min(base*0.92,medv*h.sf)), opt=r(Math.max(base*1.03,topAvg*h.sf));
   const mean=ps.reduce((a,b)=>a+b,0)/ps.length, cv=Math.sqrt(ps.reduce((a,b)=>a+(b-mean)**2,0)/ps.length)/mean;
   const mi=C.reduce((a,c)=>a+c[4],0)/C.length, oldest=Math.max(...C.map(c=>(ASOFD-new Date(c[2]+"T12:00"))/2.63e9)), sz=C.reduce((a,c)=>a+Math.abs(c[3]-h.sf)/h.sf,0)/C.length;
@@ -44,7 +44,7 @@ function arvSet(h){ const C=h.comps||[]; if(C.length<3||!h.sf) return {n:C.lengt
   const d=oldest<=6.5?1:0; p+=d; cw.push([d?"All sold in the last 6 months":`Oldest sale ${Math.round(oldest)} months ago`,d]);
   const e=sz<=0.2?1:0; p+=e; cw.push([`Size within ${Math.round(sz*100)}% of this home on average`,e]);
   const conf=p>=6?"High":p>=4?"Medium":"Low";
-  return {n:C.length,base,cons,opt,wavg:Math.round(wavg),topAvg:Math.round(topAvg),mean:Math.round(mean),med:Math.round(ps.slice().sort((a,b)=>a-b)[ps.length>>1]),mi,conf,cp:p,cw}; }
+  return {n:C.length,base,cons,opt,wavg:Math.round(wavg),topAvg:Math.round(topAvg),mean:Math.round(mean),med:Math.round(medv),mi,conf,cp:p,cw}; }
 const CONFC={High:"#0f7a64",Medium:"#b7791f",Low:"#b42318","Insufficient data":"#6b7280"};
 function rehabOf(h){ return Math.round(h.sf*A[{light:"rl",medium:"rm",heavy:"rh"}[h.rehab]]/1000)*1000; }
 function flip(o){ // o: price, rehab, arv, months, hoa, mr
@@ -411,7 +411,8 @@ function tlHTML(h){ const t=h.tl||[]; let prev=null;
 function scoreBtn(h){ const v=h.sc.v; return `<button type="button" class="score" data-x="score" data-h="${h.id}"><span class="sb" style="background:${scoreCol(v)}">${v==null?"—":v+"/10"}</span><span class="sr">${esc(h.sc.why)} ›</span></button>`; }
 document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("ci")){ e.preventDefault(); e.target.click(); } });
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-x]"); if(!b) return; e.stopPropagation(); if(b.classList.contains("ci")) e.preventDefault(); const h=b.dataset.h?H$(b.dataset.h):null; EXPL[b.dataset.x]&&EXPL[b.dataset.x](h); });
-const compsTable=h=>`<table class="mini"><tr><th>Sold nearby</th><th class="r">Price</th><th class="r">Sqft</th><th class="r">$/sf</th><th class="r">Mi</th></tr>${h.comps.map((c,i)=>{const top=topIdx(h).includes(i);return `<tr><td>${esc(c[0])}<br><span class="fine">${new Date(c[2]+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</span></td><td class="r">${k$(c[1])}</td><td class="r">${c[3].toLocaleString()}</td><td class="r">${top?"<b>":""}$${Math.round(c[1]/c[3])}${top?"</b>":""}</td><td class="r">${c[4]}</td></tr>`;}).join("")}</table>`;
+const compZ=(c,h)=>"https://www.zillow.com/homes/"+(c[0]+" "+(c[5]||h.c+" CA "+h.z)).replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"-")+"_rb/";
+const compsTable=h=>`<table class="mini"><tr><th>Sold nearby</th><th class="r">Price</th><th class="r">Sqft</th><th class="r">$/sf</th><th class="r">Mi</th></tr>${h.comps.map((c,i)=>{const top=topIdx(h).includes(i);return `<tr><td><a class="clink" href="${compZ(c,h)}" target="_blank" rel="noopener" aria-label="See ${esc(c[0])} on Zillow">${esc(c[0])}<br><span class="cdt">${new Date(c[2]+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</span></a></td><td class="r">${k$(c[1])}</td><td class="r">${c[3].toLocaleString()}</td><td class="r">${top?"<b>":""}$${Math.round(c[1]/c[3])}${top?"</b>":""}</td><td class="r">${c[4]}</td></tr>`;}).join("")}</table>`;
 const topIdx=h=>h.comps.map((c,i)=>[c[1]/c[3],i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
 const EXPL={
  oprofit:h=>{ const p=OFF[h.id]||h.p, f=offerCalc(h,p); openX("Net profit at your offer",`<div class="bigv">${fmt(f.profit)}</div><p><b>What it means:</b> what you'd keep after the flip sells, once every cost is paid: purchase, rehab, contingency, loan costs, holding and selling.</p><p><b>Example:</b> buy ${esc(h.a)} at ${fmt(p)}, sell at ${fmt(f.arv)}, and you'd net about ${fmt(f.profit)}.</p>${brkHTML(f)}<p class="mut">Uses the calculator's loan terms, ${A.months} months and the ${ARVS[A.arvs].toLowerCase()} ARV. An estimate, not a guarantee.</p>`); },
@@ -421,7 +422,7 @@ const EXPL={
   openX("ARV (after-repair value)",`<div class="bigv">${k$(S.cons)} to ${k$(S.opt)}</div><p><b>What it means:</b> what ${esc(h.a)} could sell for once it's fixed up. Every number on this page uses the <b>${ARVS[A.arvs].toLowerCase()}</b> ARV (${fmt(h.arv)}). Switch it in the calculator.</p>${scenHTML(h)}
   <p><b>Base:</b> a weighted average of all ${S.n} nearby sales, <b>$${S.wavg}/sqft</b> × ${h.sf.toLocaleString()} sqft. Closer, newer and similar-size sales count more.<br><b>Conservative:</b> the lower of base minus 8% or the median sale ($${S.med}/sqft).<br><b>Optimistic:</b> the top 3 sales ($${S.topAvg}/sqft, in bold below), for a flip finished as well as the best homes nearby.</p>
   <p><b>Confidence: ${S.conf}</b></p><table class="mini">${S.cw.map(c=>`<tr><td>${esc(c[0])}</td><td class="r"><b>+${c[1]}</b></td></tr>`).join("")}<tr><th>Points (6+ High, 4–5 Medium, 0–3 Low)</th><th class="r">${S.cp}/7</th></tr></table>
-  <p class="mut">All ${S.n} sales average $${S.mean}/sqft (median $${S.med}). We can't verify each sale's condition, style or renovation quality, so no adjustments are made for them. Check photos before you trust any one sale.</p>${compsTable(h)}`); },
+  <p class="mut">All ${S.n} sales average $${S.mean}/sqft (median $${S.med}). We can't verify each sale's condition, style or renovation quality, so no adjustments are made for them. Check photos before you trust any one sale.</p>${compsTable(h)}<p class="fine">Tap a blue address to see that sale on Zillow, with photos.</p>`); },
  mao:h=>{ const f=h.f; openX("Max offer and break-even",`<div class="bigv">${h.maoT==null?"No price works":fmt(h.maoT)}</div>
   <p><b>The highest price you can pay and still clear ${fmt(A.tgt)} profit${A.tgtroc>0?` and a ${A.tgtroc}% return on cash`:""}</b>, with the calculator's loan terms, ${A.months} months, a ${A.cont}% rehab contingency and the ${ARVS[A.arvs].toLowerCase()} ARV (${fmt(h.arv)}). Financing costs and the loan cap are recalculated at each price.</p>
   ${offerHTML(h)}
