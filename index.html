@@ -582,7 +582,10 @@ b+=`<polygon points="${poly(SEA)}" fill="var(--water)" stroke="color-mix(in srgb
 b+=`<polygon points="${poly(JTNP)}" fill="var(--park)" fill-opacity=".22" stroke="var(--park)" stroke-width="1.2" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`;
 for(const[n,pg]of MTS)b+=`<polygon points="${poly(pg)}" fill="url(#mtg)" opacity=".6"/><polygon points="${poly(pg)}" fill="url(#ridge)"/>`;
 const NAT=[...MTS.map(m=>[m[0],m[2],m[3]]),['Joshua Tree Natl Park',34.05,-116.26],['San Gorgonio Pass',33.935,-116.76]].map(([n,la,lo])=>[n,...P(la,lo)]);
-const LM=[['Palm Springs Aerial Tramway',33.8372,-116.6140],['Wind farms',33.915,-116.585],['Keys View',33.9273,-116.1872],['Thermal Airport',33.6267,-116.1597],['Palm Springs Airport',33.8297,-116.5067],['El Paseo shopping',33.7215,-116.3770],['Coachella fest grounds',33.6820,-116.2375],['Indian Wells Tennis Garden',33.7238,-116.3053],['The Living Desert',33.7000,-116.3720]].map(([n,la,lo])=>[n,...P(la,lo)]);
+/* landmarks: [name, lat, lon, zoom it appears at]. Dec 29 set checked against OpenStreetMap and Overture places */
+const LM=[['Acrisure Arena',33.7798,-116.3405,1.8],['Palm Springs Aerial Tramway',33.8372,-116.6140,1.8],['Wind farms',33.915,-116.585,1.8],['Keys View',33.9273,-116.1872,1.8],['Palm Springs Airport',33.8297,-116.5067,1.8],['Coachella fest grounds',33.6820,-116.2375,1.8],['Indian Wells Tennis Garden',33.7238,-116.3053,1.8],['El Paseo shopping',33.7206,-116.3846,1.8],['Joshua Tree Visitor Center',34.1338,-116.3156,1.8],['Marine Corps base (MCAGCC)',34.2314,-116.0610,1.8],['Desert Hills Premium Outlets',33.9288,-116.8155,1.8],
+ ['Eisenhower Medical Center',33.7624,-116.4034,2.6],['Desert Regional Medical Center',33.8392,-116.5424,2.6],['JFK Memorial Hospital',33.7061,-116.2361,2.6],['Hi-Desert Medical Center',34.1321,-116.2751,2.6],['CSUSB & UCR Palm Desert',33.7738,-116.3542,2.6],['College of the Desert',33.7325,-116.3868,2.6],['Copper Mountain College',34.1396,-116.2131,2.6],['The Living Desert',33.7000,-116.3735,2.6],['Old Town La Quinta',33.6778,-116.3023,2.6],['Agua Caliente Casino',33.8144,-116.4085,2.6],['Fantasy Springs Casino',33.7211,-116.1940,2.6],["Pappy & Harriet's",34.1564,-116.4931,2.6],['Thousand Palms Oasis',33.8375,-116.3090,2.6],['Thermal Airport',33.6309,-116.1610,2.6],
+ ['The Shops at Palm Desert',33.7235,-116.3952,4],['The River at Rancho Mirage',33.7402,-116.4097,4],['PS Convention Center',33.8259,-116.5380,4],['SilverRock Resort',33.6654,-116.2801,4],['PGA West',33.6421,-116.2619,4]].map(([n,la,lo,z])=>[n,...P(la,lo),z]);
 const ring=a=>'M'+a.map(([la,lo])=>P(la,lo).map(n=>n.toFixed(2)).join(' ')).join('L')+'Z';
 for(const[n,c,r,hs]of CITIES)b+=`<path class="cpoly" data-city="${esc(n)}" d="${ring(r)+(hs||[]).map(ring).join('')}" fill-rule="evenodd" fill="${c}" stroke="${c}" stroke-width="1.4" stroke-dasharray="5 3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
 const CC=Object.fromEntries(CITIES.map(([n,c])=>[n,c]));
@@ -664,8 +667,14 @@ function streetSync(ox,oy,k){const e=i=>document.getElementById(i),W=MR().width*
 function streetLabels(ox,oy,k,boxes){const band=Math.round(Math.log2(k));const W=MR().width,H=MR().height,x0=ox+8*k,y0=oy+8*k,x1=ox+(W-8)*k,y1=oy+(H-8)*k;let o='';
  const clip=([ax,ay,bx,by])=>{let t0=0,t1=1;const dx=bx-ax,dy=by-ay;for(const[p,q]of[[-dx,ax-x0],[dx,x1-ax],[-dy,ay-y0],[dy,y1-ay]]){if(!p){if(q<0)return null;continue}const r=q/p;if(p<0){if(r>t1)return null;if(r>t0)t0=r}else{if(r<t0)return null;if(r<t1)t1=r}}return[ax+t0*dx,ay+t0*dy,ax+t1*dx,ay+t1*dy]};
  const spots=(r,need)=>{const c=[];const rb=r.runs||(r.runs={});for(const q of rb[band]||(rb[band]=runsOf(r.ls,2.5*2**band))){if(Math.hypot(q[2]-q[0],q[3]-q[1])/k<need)continue;const v=clip(q);if(!v)continue;const L=Math.hypot(v[2]-v[0],v[3]-v[1])/k;if(L>=need)c.push([L,v])}return c.sort((a,b)=>b[0]-a[0]).slice(0,4)};
+ /* highways on screen, so a frontage road's name never lands on the freeway line */
+ const HV=[];for(const r of RD3)if(r.l>1){r.runs||(r.runs={});for(const q of r.runs[band]||(r.runs[band]=runsOf(r.ls,2.5*2**band))){const v=clip(q);if(v)HV.push(v.map((c,i)=>(c-(i%2?oy:ox))/k))}}
+ const nearHw=(x,y,g)=>HV.some(([a,b,c,d])=>{const dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a-t*dx,y-b-t*dy)<g});
+ const hwG=8+pxw(zoom,[1,3.4],[5,4],[14,6],[24,7.5])/2;
  const put=(r,font,cls,fs,dy)=>{const w=tw(r.n,font)+4;for(const[L,v]of spots(r,w+6)){let a=Math.atan2(v[3]-v[1],v[2]-v[0]);if(a>Math.PI/2)a-=Math.PI;if(a<=-Math.PI/2)a+=Math.PI;const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),hw=(w*ca+13*sa)/2,hh=(w*sa+13*ca)/2,m=(w/2+3)/L;
-   for(const t of[.5,.3,.7,.15,.85]){if(t<m||t>1-m)continue;const x=v[0]+(v[2]-v[0])*t,y=v[1]+(v[3]-v[1])*t,sx=(x-ox)/k,sy=(y-oy)/k;
+   for(const off of r.l===-1?[0]:[0,13,-13])for(const t of[.5,.3,.7,.15,.85]){if(t<m||t>1-m)continue;const x=v[0]+(v[2]-v[0])*t-Math.sin(a)*off*k,y=v[1]+(v[3]-v[1])*t+Math.cos(a)*off*k,sx=(x-ox)/k,sy=(y-oy)/k;
+    if(r.l!==-1&&[-.5,-.25,0,.25,.5].some(u=>nearHw(sx+Math.cos(a)*w*u,sy+Math.sin(a)*w*u,hwG)))continue;
+    if(off&&![-.4,0,.4].some(u=>nearHw(sx+Math.cos(a)*w*u,sy+Math.sin(a)*w*u,hwG+16)))continue;/* only step aside next to a freeway */
     /* long slanted labels are tested as a chain of small boxes, so they do not block a big square */
     const N=ca>.97||sa>.97?1:Math.ceil(w/14),bs=[];if(N===1)bs.push([sx-hw,sy-hh,sx+hw,sy+hh]);else for(let i=0;i<N;i++){const u=(i+.5)/N-.5;const px=sx+Math.cos(a)*w*u,py=sy+Math.sin(a)*w*u;bs.push([px-8,py-8,px+8,py+8])}
     if(bs.some(b=>hit(b,boxes)))continue;boxes.push(...bs);o+=`<text class="rd ${cls}" x="${x.toFixed(3)}" y="${(y+dy*k).toFixed(3)}" text-anchor="middle" style="font-size:${fs*k}px;stroke-width:${3*k}px" transform="rotate(${(a*180/Math.PI).toFixed(1)} ${x.toFixed(3)} ${y.toFixed(3)})">${esc(r.n)}</text>`;return true}}return false};
@@ -712,8 +721,9 @@ function drawOverlay(on){on=on||D.filter(pass);const k=kpx();K1=k;const vbx=map.
   const t=short(l.d.n),w=Math.ceil(tw(t,F_LAB))+6,p=place(l,w,16);if(!p)continue;
   lt+=`<text class="plab${l.s?' on':''}" x="${ox+(p[0]+1)*k}" y="${oy+(p[1]+12)*k}" style="font-size:${12*k}px;stroke-width:${3.5*k}px">${esc(t)}</text>`}}
  /* town and landmark names go in after the pins; a landmark name that would run under a pin or tag flips sides or is left off */
- if(zoom>=1.8)for(const[n,x,y]of LM){const[a,c]=S(x,y),w=tw(n,'600 10.5px Inter,sans-serif')+4;o+=`<g class="lm"><rect x="${x-4*k}" y="${y-4*k}" width="${8*k}" height="${8*k}" transform="rotate(45 ${x} ${y})" fill="var(--lm)" stroke="var(--panel)" stroke-width="${1.5*k}"/>`;boxes.push([a-6,c-6,a+6,c+6]);
-  for(const[px,an]of[[7,'start'],[-7,'end']]){const q=px>0?[a+6.5,c-7,a+7+w,c+7]:[a-7-w,c-7,a-6.5,c+7];if(hit(q,boxes))continue;boxes.push(q);o+=`<text x="${x+px*k}" y="${y+3.5*k}" text-anchor="${an}" style="font-size:${10.5*k}px;stroke-width:${3*k}px">${n}</text>`;break}o+='</g>'}
+ for(const[n,x,y,mz]of LM){if(zoom<mz)continue;const[a,c]=S(x,y);if(a<0||c<0||a>MR().width||c>MR().height)continue;const w=tw(n,'600 10.5px Inter,sans-serif')+6,dot=[a-6,c-6,a+6,c+6];if(hit(dot,boxes))continue;
+  /* no room for the name = no marker, so there are never mystery diamonds */
+  for(const[px,an,py]of[[7,'start',3.5],[-7,'end',3.5],[0,'middle',17],[0,'middle',-9]]){const q=!px?[a-w/2,c+py-10,a+w/2,c+py+3]:px>0?[a+6.5,c-7,a+7+w,c+7]:[a-7-w,c-7,a-6.5,c+7];if(q[0]<2||q[2]>MR().width-2||hit(q,boxes))continue;boxes.push(dot,q);o+=`<g class="lm"><rect x="${x-4*k}" y="${y-4*k}" width="${8*k}" height="${8*k}" transform="rotate(45 ${x} ${y})" fill="var(--lm)" stroke="var(--panel)" stroke-width="${1.5*k}"/><text x="${x+px*k}" y="${y+py*k}" text-anchor="${an}" style="font-size:${10.5*k}px;stroke-width:${3*k}px">${esc(n)}</text></g>`;break}}
  o+=`<text class="sea" x="${SEAL[0]}" y="${SEAL[1]}" text-anchor="middle" style="font-size:${12*k}px;stroke-width:${3*k}px;letter-spacing:${2*k}px">SALTON SEA</text>`;
  if(zoom<.6&&MR().width>700)for(const[n,x,y]of RG.slice(0,2))o+=`<text class="rgn" x="${x}" y="${y}" text-anchor="middle" style="font-size:${17*k}px;stroke-width:${4*k}px;letter-spacing:${3*k}px">${n.toUpperCase()}</text>`;
  {const fits=r=>{if(hit(r,boxes))return false;boxes.push(r);return true};
@@ -808,8 +818,8 @@ function planCalc(d,pl){if(!pl.price)return `<div class="calc"><b>${esc(pl.name)
  <div class="sub${armOf(d,r)?' armn':''}" id="pcn" style="font-size:12px;margin:4px 0 0">${noteH(d,r)}</div>${PRO?'':`<a class="btn pri finx" href="${smsHref((ES()?'Hola Eric, estoy viendo el plan ':'Hi Eric, I am looking at the ')+pl.name+(ES()?' en ':' plan at ')+d.n+(ES()?'. ¿Me ayudas con mi pago real y el incentivo del constructor? Me llamo ':'. Can you help me figure out my real payment and the builder incentive? My name is '))}">${ES()?'Escríbele a Eric sobre el financiamiento':'Text Eric about financing'}</a>`}</div>`}
 /* ---- Living here (borrowed from CompMap, Dec 15 2026): power company, hazard maps, drive links ---- */
 const PWR={'Indio':'iid','Bermuda Dunes':'iid','Coachella':'iid','La Quinta':'iid','Palm Desert':'mix','Indian Wells':'mix'};
-const DEST_CV=[['Palm Springs Airport (PSP)','Aeropuerto de Palm Springs (PSP)',33.8297,-116.5067,'Palm Springs International Airport'],['El Paseo, Palm Desert','El Paseo, Palm Desert',33.7206,-116.3846,'El Paseo, Palm Desert, CA'],['Eisenhower Health, Rancho Mirage','Eisenhower Health, Rancho Mirage',33.7627,-116.4085,'Eisenhower Health, 39000 Bob Hope Dr, Rancho Mirage, CA'],['JFK Memorial Hospital, Indio','Hospital JFK Memorial, Indio',33.7177,-116.2273,'JFK Memorial Hospital, Indio, CA']];
-const DEST_HD=[['Palm Springs Airport (PSP)','Aeropuerto de Palm Springs (PSP)',33.8297,-116.5067,'Palm Springs International Airport'],['Hi-Desert Medical Center, Joshua Tree','Hi-Desert Medical Center, Joshua Tree',34.129,-116.3138,'Hi-Desert Medical Center, Joshua Tree, CA'],['Joshua Tree National Park (west entrance)','Parque Nacional Joshua Tree (entrada oeste)',34.0947,-116.266,'Joshua Tree National Park West Entrance']];
+const DEST_CV=[['Palm Springs Airport (PSP)','Aeropuerto de Palm Springs (PSP)',33.8297,-116.5067,'Palm Springs International Airport'],['El Paseo, Palm Desert','El Paseo, Palm Desert',33.7206,-116.3846,'El Paseo, Palm Desert, CA'],['Eisenhower Health, Rancho Mirage','Eisenhower Health, Rancho Mirage',33.7624,-116.4034,'Eisenhower Health, 39000 Bob Hope Dr, Rancho Mirage, CA'],['JFK Memorial Hospital, Indio','Hospital JFK Memorial, Indio',33.7061,-116.2361,'JFK Memorial Hospital, Indio, CA']];
+const DEST_HD=[['Palm Springs Airport (PSP)','Aeropuerto de Palm Springs (PSP)',33.8297,-116.5067,'Palm Springs International Airport'],['Hi-Desert Medical Center, Joshua Tree','Hi-Desert Medical Center, Joshua Tree',34.1321,-116.2751,'Hi-Desert Medical Center, Joshua Tree, CA'],['Joshua Tree National Park (west entrance)','Parque Nacional Joshua Tree (entrada oeste)',34.0947,-116.266,'Joshua Tree National Park West Entrance']];
 const miTo=(a,b,c,e)=>{const R=3958.8,r=Math.PI/180,dl=(c-a)*r,dn=(e-b)*r,h=Math.sin(dl/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 function living(d){const es=ES(),city=String(d.City||'').split(' / ')[0],pw=d.hd?'sce':(PWR[city]||'sce');
  const addr=/^\d/.test(d.addr||'')?d.addr:(d.City+', CA');
@@ -1044,9 +1054,9 @@ const fvb=()=>{gBegin();const W=G.r.width||1,H=G.r.height,w=VW/zoom,h=w*(H/W);cx
  const gap=Math.max(tx,ty*W/H,W-(tx+W*s),(H-(ty+H*s))*W/H);if(gap>W*.12&&now-(G.rb||0)>250){map.style.transform='';vb();cancelAnimationFrame(raf);raf=0;drawOverlay();G.z=zoom;G.cx=cx;G.cy=cy;G.rb=performance.now();return}
  map.style.transform=`translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${s.toFixed(5)})`};
 const gEnd=()=>{clearTimeout(gT);if(!G)return;G=null;map.style.transform='';map.style.willChange='';vb();cancelAnimationFrame(raf);raf=0;drawOverlay()};
-new ResizeObserver(()=>vb()).observe(map);
+new ResizeObserver(()=>{if(G)gEnd();else vb()}).observe(map);
 const ZMAX=24;/* Eric, Dec 29: zoom in closer (was 10) */
-let anim=0;const stopAnim=()=>{if(anim){cancelAnimationFrame(anim);anim=0}};
+let anim=0,glide=0;const stopAnim=()=>{if(anim){cancelAnimationFrame(anim);anim=0}if(glide){cancelAnimationFrame(glide);glide=0}};/* also stops a glide, so buttons pressed mid-glide land where they should */
 const ZMIN=.45,clampZ=v=>Math.min(Math.max(v,ZMIN),ZMAX);
 function animTo(nz,ncx,ncy,ms=280){stopAnim();nz=clampZ(nz);const z0=zoom,x0=cx,y0=cy,t0=performance.now();const lz0=Math.log(z0),lz1=Math.log(nz);
  const step=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms)),e=1-Math.pow(1-u,3);zoom=Math.exp(lz0+(lz1-lz0)*e);cx=x0+(ncx-x0)*e;cy=y0+(ncy-y0)*e;fvb();anim=u<1?requestAnimationFrame(step):0;if(!anim)gEnd()};anim=requestAnimationFrame(step)}
@@ -1062,8 +1072,8 @@ map.addEventListener('wheel',e=>{e.preventDefault();const dy=e.deltaMode===1?e.d
 const openClus=c=>animTo(Math.min(Math.max(zoom*2.5,5.5),ZMAX),+c.dataset.x,+c.dataset.y,380);
 map.addEventListener('click',e=>{const c=e.target.closest('.clus');if(!c)return;if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>6)return;openClus(c)});
 map.addEventListener('keydown',e=>{const c=e.target.closest('.clus');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openClus(c)}});
-const pts=new Map();let drag=null,pinch=null,lastTap=null,vel=null,glide=0;
-map.addEventListener('pointerdown',e=>{if(pts.size===0)map.dataset.g='';stopAnim();cancelAnimationFrame(glide);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+const pts=new Map();let drag=null,pinch=null,lastTap=null,vel=null;
+map.addEventListener('pointerdown',e=>{if(pts.size===0)map.dataset.g='';stopAnim();cancelAnimationFrame(glide);if(G&&!pts.size)gEnd();/* a tap that stops a glide or zoom must finish the redraw, or the map stays stretched */pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pts.size===2){const[a,c]=[...pts.values()];const mx=(a.x+c.x)/2,my=(a.y+c.y)/2;pinch={d:Math.hypot(a.x-c.x,a.y-c.y),z:zoom,t:performance.now(),p:toVB(mx,my)};drag=null;try{map.setPointerCapture(e.pointerId)}catch(x){}}
  else drag={x:e.clientX,y:e.clientY,cx,cy,id:e.pointerId,moved:false,t:performance.now()};vel={x:e.clientX,y:e.clientY,t:performance.now(),vx:0,vy:0}});
 map.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1075,7 +1085,7 @@ map.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e
 let pageTouch=false;const up=e=>{const wasDrag=drag&&drag.moved,wasPinch=!!pinch;pts.delete(e.pointerId);if(pageTouch&&!pts.size){pageTouch=false;drag=null;return}
  if(pinch&&pts.size<2){const tap2=!pinch.moved&&performance.now()-pinch.t<300;pinch=null;if(tap2){z(1/2);drag=null;return}const rest=[...pts.entries()][0];drag=rest?{x:rest[1].x,y:rest[1].y,cx,cy,id:rest[0],moved:true}:null;return}
  if(pts.size)return;drag=null;map.classList.remove('dragging');
- if(wasDrag&&vel&&performance.now()-vel.t<60){let vx=vel.vx,vy=vel.vy;if(Math.hypot(vx,vy)>.25){let t0=performance.now();const g=t=>{const dt=Math.max(0,t-t0);t0=Math.max(t0,t);const r=MR(),sc=(VW/zoom)/r.width;cx-=vx*dt*sc;cy-=vy*dt*sc;fvb();vx*=Math.pow(.992,dt);vy*=Math.pow(.992,dt);if(Math.hypot(vx,vy)>.02)glide=requestAnimationFrame(g);else gEnd()};glide=requestAnimationFrame(g)}else gEnd();return}
+ if(wasDrag&&vel&&performance.now()-vel.t<60){let vx=vel.vx,vy=vel.vy;if(Math.hypot(vx,vy)>.25){let t0=performance.now();const g=t=>{const dt=Math.max(0,t-t0);t0=Math.max(t0,t);const r=MR(),sc=(VW/zoom)/r.width;cx-=vx*dt*sc;cy-=vy*dt*sc;fvb();vx*=Math.pow(.992,dt);vy*=Math.pow(.992,dt);if(Math.hypot(vx,vy)>.02)glide=requestAnimationFrame(g);else{glide=0;gEnd()}};glide=requestAnimationFrame(g)}else gEnd();return}
  if(wasDrag||wasPinch)gEnd();
  if(!wasDrag&&!wasPinch&&e.pointerType!=='mouse'&&!e.target.closest('.pin,.clus,.ptag')){const now=performance.now();if(lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap=null;zAt(zoom*2,e.clientX,e.clientY,true)}else lastTap={t:now,x:e.clientX,y:e.clientY}}};
 map.addEventListener('pointerup',up);map.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null;if(!pts.size){drag=null;map.classList.remove('dragging');if(!anim)gEnd()}});
