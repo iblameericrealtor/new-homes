@@ -474,8 +474,8 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
     <section class="summary sumb" aria-label="Summary">
     <div class="stats">
       <button type="button" data-x="top5" class="tapx stat"><span class="k">Top 5 comps avg</span><span class="v">$269<small>/sqft</small></span></button>
-      <button type="button" data-x="all" class="tapx stat"><span class="k">All 12 sales avg</span><span class="v">$329<small>/sqft</small></span></button>
-      <button type="button" data-x="stl" class="tapx stat"><span class="k">Median sale-to-list</span><span class="v">99.0%</span></button>
+      <button type="button" data-x="all" class="tapx stat"><span class="k">All 11 sales avg</span><span class="v">$334<small>/sqft</small></span></button>
+      <button type="button" data-x="stl" class="tapx stat"><span class="k">Median sale-to-list</span><span class="v">100.0%</span></button>
       
     </div>
     <details class="inote snote"><summary><span class="ni">i</span>What's new<span class="nc">checked Dec 30</span></summary><div class="nb"><b>Dec 30:</b> first version of this page. The home is for sale at $390,000, with no price change since Dec 15. Homes are spread out here, so this map reaches almost 3 miles. Three sales closed at $610,000 or more. Those pull the all-sales average up, so the top 5 is the better guide here.</div></details>
@@ -492,7 +492,7 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
   <div class="chartbox" id="sec-chart" style="position:relative;scroll-margin-top:12px">
     <h2>Price per sqft vs size</h2>
     <p>Sold Jan to Dec 2026. The dashed line is this home at $259/sqft (list price). Tap a dot for details.</p>
-    <svg id="ppsf" role="img" aria-label="Scatter chart of price per square foot against home size for 12 recent sales, with 63443 4th St S marked"></svg>
+    <svg id="ppsf" role="img" aria-label="Scatter chart of price per square foot against home size for 11 recent sales, with 63443 4th St S marked"></svg>
     <div class="ckey"><span><i style="background:var(--hi)"></i>Top 5 comp</span><span><i style="background:var(--sold)"></i>Other sale</span><span><i style="background:var(--subject)"></i>63443 4th St S (list)</span></div>
     <div class="tip" id="tip" hidden></div>
   </div>
@@ -638,7 +638,6 @@ const D = [
  {"a":"63434 Two Mile Rd","k":"sold","p":379000,"d":"May 15","m":5,"bb":"3/2","sf":1388,"lon":-116.28004,"lat":34.1498,"best":1},
  {"a":"62111 Crestview Dr","k":"sold","p":385000,"d":"May 19","m":5,"bb":"3/2","sf":1483,"lon":-116.308351,"lat":34.148367,"best":1},
  {"a":"63555 Walpi Dr","k":"sold","p":377000,"d":"Mar 16","m":3,"bb":"2/2","sf":1048,"lon":-116.276493,"lat":34.158747},
- {"a":"4884 Avenida Del Sol","k":"sold","p":360000,"d":"Jul 15","m":7,"bb":"4/3","sf":1289,"lon":-116.31678,"lat":34.16428},
  {"a":"4634 Avenida La Manana","k":"sold","p":303250,"d":"Oct 20","m":10,"bb":"3/2","sf":1920,"lon":-116.311141,"lat":34.168805},
  {"a":"62471 Crestview Dr","k":"sold","p":610000,"d":"Jun 1","m":6,"bb":"2/2","sf":1200,"lon":-116.300673,"lat":34.148127},
  {"a":"61869 Grand View Cir","k":"sold","p":352500,"d":"Aug 18","m":8,"bb":"3/2","sf":1261,"lon":-116.313926,"lat":34.129624},
@@ -833,7 +832,7 @@ function select(a,scroll){
 }
 const SUB={a:"63443 4th St S",k:"subject",p:390000,bb:"4/2",sf:1508,n:"Two-story, spa, pickleball court, 0.43 acre"};
 // ---------- Verified comp details (Dec 22 2026): only verified fields, blank = not verified
-const CX={"5322 Flamingo Ave":{"yr":2006,"lot":"0.43 acre","gar":"2-car garage","cond":"Updated kitchen","why":"Around the corner with the same lot size. Newer (2006) and bigger, with one less bedroom."},"4883 Avenida La Candela":{"yr":1978,"lot":"0.45 acre","gar":"2-car garage","cond":"Remodeled, bank-owned","why":"Built the same year on the same size lot, remodeled, and sold last month. About 2 miles west."},"4728 Avenida Del Sol":{"yr":1957,"lot":"0.45 acre","pool":"No pool, spa","gar":"2-car garage","cond":"Remodeled, move-in ready","why":"Same lot size, remodeled, with a spa. Smaller and older. About 2 miles west."},"63434 Two Mile Rd":{"yr":1955,"lot":"2.5 acres","gar":"No garage","cond":"Move-in ready","why":"One of the closest sales, half a mile south. Smaller, but on 2.5 acres."},"62111 Crestview Dr":{"why":"Almost the same size, about 1.8 miles west."},"63555 Walpi Dr":{"yr":1983,"gar":"2-car garage"},"4884 Avenida Del Sol":{"yr":2022,"gar":"No garage"},"4634 Avenida La Manana":{"yr":2005,"gar":"2-car garage"},"62471 Crestview Dr":{"yr":2022},"61869 Grand View Cir":{"yr":2007,"gar":"2-car garage"},"63324 Gold Nugget Rd":{"yr":1966},"4999 Sungold Ave":{"yr":1983,"lot":"2.28 acres","gar":"2-car garage"},"4914 Flamingo Ave":{"yr":1986},"6427 Valley View St":{"yr":1952},"64177 Sullivan Rd":{"yr":2019,"lot":"2.19 acres","cond":"Bank-owned"}};
+const CX={"5322 Flamingo Ave":{"yr":2006,"lot":"0.43 acre","gar":"2-car garage","cond":"Updated kitchen","why":"Around the corner with the same lot size. Newer (2006) and bigger, with one less bedroom."},"4883 Avenida La Candela":{"yr":1978,"lot":"0.45 acre","gar":"2-car garage","cond":"Remodeled, bank-owned","why":"Built the same year on the same size lot, remodeled, and sold last month. About 2 miles west."},"4728 Avenida Del Sol":{"yr":1957,"lot":"0.45 acre","pool":"No pool, spa","gar":"2-car garage","cond":"Remodeled, move-in ready","why":"Same lot size, remodeled, with a spa. Smaller and older. About 2 miles west."},"63434 Two Mile Rd":{"yr":1955,"lot":"2.5 acres","gar":"No garage","cond":"Move-in ready","why":"One of the closest sales, half a mile south. Smaller, but on 2.5 acres."},"62111 Crestview Dr":{"why":"Almost the same size, about 1.8 miles west."},"63555 Walpi Dr":{"yr":1983,"gar":"2-car garage"},"4634 Avenida La Manana":{"yr":2005,"gar":"2-car garage"},"62471 Crestview Dr":{"yr":2022},"61869 Grand View Cir":{"yr":2007,"gar":"2-car garage"},"63324 Gold Nugget Rd":{"yr":1966},"4999 Sungold Ave":{"yr":1983,"lot":"2.28 acres","gar":"2-car garage"},"4914 Flamingo Ave":{"yr":1986},"6427 Valley View St":{"yr":1952},"64177 Sullivan Rd":{"yr":2019,"lot":"2.19 acres","cond":"Bank-owned"}};
 const CXS={"yr":1978,"lot":"0.43 acre","pool":"No pool, above-ground spa","gar":"2-car garage, used as a game room","view":"Desert, mountain","cond":"Two-story, move-in ready"};
 function cxOf(o){ return o.k==="subject"?CXS:CX[o.a]; }
 function cxFacts(c){ const f=[]; if(c.yr) f.push("Built "+c.yr); if(c.lot) f.push("Lot "+c.lot); if(c.pool) f.push(c.pool); if(c.gar) f.push(c.gar); if(c.view) f.push("View: "+c.view.toLowerCase()); return f; }
@@ -851,7 +850,7 @@ function cxRows(o){ const a=CXS, b=CX[o.a]||{}, r=[], v=x=>x==null?'<span class=
   return r; }
 const CXNOTE="Details from public listing pages and records. Blank means not verified.";
 function popAct(o){ return {label:"Compare", run:()=>openCompare(o)}; }
-const DOMS={"63443 4th St S":15,"5322 Flamingo Ave":24,"4883 Avenida La Candela":47,"4728 Avenida Del Sol":40,"63434 Two Mile Rd":57,"63555 Walpi Dr":62,"4884 Avenida Del Sol":126,"4634 Avenida La Manana":109,"62471 Crestview Dr":136,"61869 Grand View Cir":88,"4999 Sungold Ave":119,"4914 Flamingo Ave":69,"62382 Crestview Dr":272,"62556 Golden St":43,"62929 Golden St":71,"6427 Valley View St":49,"5176 Sunfair Rd":153,"64177 Sullivan Rd":8};
+const DOMS={"63443 4th St S":15,"5322 Flamingo Ave":24,"4883 Avenida La Candela":47,"4728 Avenida Del Sol":40,"63434 Two Mile Rd":57,"63555 Walpi Dr":62,"4634 Avenida La Manana":109,"62471 Crestview Dr":136,"61869 Grand View Cir":88,"4999 Sungold Ave":119,"4914 Flamingo Ave":69,"62382 Crestview Dr":272,"62556 Golden St":43,"62929 Golden St":71,"6427 Valley View St":49,"5176 Sunfair Rd":153,"64177 Sullivan Rd":8};
 function domTxt(o){ const v=DOMS[o.a]; if(v==null) return "not shown in public records"; const n=v+(v===1?" day":" days"); return o.k==="sold"?n+" (listed to sold)":o.k==="subject"?n+" on this listing (as of Dec 30)":n+" (as of Dec 30)"; }
 // keep the picked home visible: put the card on the side away from it, and slide the map if neither side is clear
 function placePop(move){
@@ -924,8 +923,8 @@ function explainAll(){
 }
 
 function explainSTL(){
-  openX("Median sale-to-list",`<div class="big">99.0%</div>
-   <p><b>What it means:</b> homes on this map sold for a median of about <b>99.0% of their final list price</b>. Half sold for more than that and half for less. This uses the 8 of 12 sales where the final list price is public.</p>
+  openX("Median sale-to-list",`<div class="big">100.0%</div>
+   <p><b>What it means:</b> homes on this map sold for a median of about <b>100.0% of their final list price</b>. Half sold for more than that and half for less. This uses the 7 of 11 sales where the final list price is public.</p>
    <p><b>What it means for buyers:</b> most homes sell close to their final asking price, but many cut that price first. Homes that are priced well and in great shape can sell at or near asking.</p>
    <p class="mut">From public listing sites. Every home is different, so talk to your agent about a specific offer.</p>`,"From public listing sites, checked Dec 30, 2026.");
 }
@@ -1136,7 +1135,7 @@ const redraw=()=>{draw();chart();};
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",redraw); new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
 </script>
 <script>
-window.XCFG={pub:true,link:"https://iblameericrealtor.github.io/new-homes/david-katie/4th-st.html",months:11.9,stl:"99.0%",stlLabel:"Sale-to-list",
+window.XCFG={pub:true,link:"https://iblameericrealtor.github.io/new-homes/david-katie/4th-st.html",months:11.9,stl:"100.0%",stlLabel:"Sale-to-list",
  dropSrc:"Asking-price changes from public listing history, checked Dec 30, 2026.",
  drops:{"63443 4th St S":[["Dec 15",390000,"list"]],"63700 29 Palms Hwy":[["Before",345000,"list","Earlier price"],["Dec 22",299000,"cut"]],"3961 Avenida Del Sol":[["Before",359000,"list","Earlier price"],["Dec 18",344000,"cut"]]},
  more:[["sec-budget","What else does this buy?","Budget slider"],["sec-four","All 4 homes","Side by side"],["sec-record","Property facts","Facts and taxes"],["sec-pulse","Market Pulse","Supply, days, cuts"],["sec-drops","Price drops","Timelines"],["sec-chart","$/sqft chart","Size vs price"],["sec-saved","Saved homes","Your shortlist"],["sec-costs","Desert costs","Power, water, sewer"],["sec-str","Short-term rentals","Town rules"],["sec-drive","Drive times","Park, airport, hospital"],["sec-hazard","Hazard maps","Flood, fire, quake"],["sec-social","Follow Eric","Instagram, TikTok, YouTube"]]};
