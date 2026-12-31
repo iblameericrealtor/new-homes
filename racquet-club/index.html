@@ -417,7 +417,7 @@ dialog.mored::backdrop{background:rgba(0,0,0,.45)}
 <div class="wrap">
   <header class="hero" aria-label="Neighborhood">
     <span class="hk">Neighborhood market update · data as of Dec 31, 2026</span>
-    <div class="sc-top"><h1 class="sc-main">How your neighborhood is doing</h1></div>
+    <div class="sc-top"><h1 class="sc-main">How your neighborhood is doing</h1><a class="sc-z" href="https://www.zillow.com/homes/1187-E-Racquet-Club-Rd-Palm-Springs-CA-92262_rb/" target="_blank" rel="noopener" aria-label="See your home on Zillow">Zillow ↗</a></div>
     <div class="sc-facts">Racquet Club area · Palm Springs</div>
   </header>
   <div class="anote" id="aboutnote"><span class="ab">Homes about 1,200 to 1,700 sqft within about ¾ mile of you, on owned land: 32 sold in 2026, 15 for sale and 3 pending. The map opens on 5 sales close by. Tap Sold, Asking or Pending to see the rest. Just for your information, no action needed.</span><button type="button" class="atog" aria-expanded="true" onclick="var a=document.getElementById('aboutnote'),c=a.classList.toggle('closed');this.setAttribute('aria-expanded',!c)"><span class="ni">i</span><span class="al">Hide</span><span class="ao">About this map</span></button></div>
@@ -847,7 +847,7 @@ function showPop(){
   const pop=document.getElementById("pop");
   const o = sel===S.a ? {...SUB,lon:S.lon,lat:S.lat} : D.find(x=>x.a===sel);
   if(!o){ pop.hidden=true; return; }
-  if(o.k==="subject"){ pop.innerHTML='<div class="ph"><div><div class="pa">Your home</div></div><button class="x" aria-label="Close details">×</button></div><div class="pm">Estimated range: $800,000 to $875,000. Distances on this map are measured from here.</div>'; pop.querySelector(".x").addEventListener("click",()=>select(sel,false)); pop.hidden=false; placePop(false); return; }
+  if(o.k==="subject"){ pop.innerHTML='<div class="ph"><div><div class="pa">Your home</div></div><button class="x" aria-label="Close details">×</button></div><div class="pm">Estimated range: $800,000 to $875,000. Distances on this map are measured from here.</div><div class="pl"><a href="https://www.zillow.com/homes/1187-E-Racquet-Club-Rd-Palm-Springs-CA-92262_rb/" target="_blank" rel="noopener">Your home on Zillow</a></div>'; pop.querySelector(".x").addEventListener("click",()=>select(sel,false)); pop.hidden=false; placePop(false); return; }
   const ppsf=Math.round(o.p/o.sf);
   const kind=o.k==="sold"?"Sold "+o.d+", 2026":o.k==="active"?"Active listing · asking":o.k==="pending"?(o.n||"Pending")+" · asking":"";
   pop.innerHTML=`<div class="ph"><div><div class="pk">${kind}${o.best?" · Top 5":""}</div><div class="pa">${o.a}</div></div><button class="x" aria-label="Close details">×</button></div>
