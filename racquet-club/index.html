@@ -121,6 +121,7 @@ details.inote:not(.snote){margin-top:-8px}
 .anote.closed .ab,.anote.closed .al{display:none}
 .anote.closed .ao{display:inline}
 .anote.closed .atog{float:none;margin:0;padding:2px 0}
+@media(max-width:359px){#cmpb td,#cmpb th{padding-left:6px;padding-right:6px;font-size:.8rem;overflow-wrap:anywhere}#cmpb td:first-child{font-size:.64rem;letter-spacing:0}}
 </style><style>.pop{box-sizing:border-box}.pop .pl{position:sticky;bottom:-12px;background:var(--panel);padding:6px 0 10px;margin-bottom:-10px}</style><style>.mapbox:not(.fs) .pop{max-height:62%;gap:3px;padding:10px 12px}.mapbox.fs .pop{max-height:52%}.pop .pp{line-height:1.1}.pop .pl{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;gap:4px 12px;font-size:.86rem}.pop .pl a,.pop .pl button{font-size:inherit!important}</style></head><body>
 
 
@@ -861,8 +862,9 @@ function showPop(){
    <div class="pm"><b>Days on market:</b> ${domTxt(o)}</div>
    ${cxHtml(o)}
    
-   <div class="pl"><a href="${gmap(o.a)}" target="_blank" rel="noopener">Google Maps</a><a href="${zillow(o.a)}" target="_blank" rel="noopener">Zillow</a></div>`;
+   <div class="pl"><a href="${gmap(o.a)}" target="_blank" rel="noopener">Google Maps</a>${o.k==="subject"?"":'<button type="button" class="pact">'+'Compare'+'</button>'}<a href="${zillow(o.a)}" target="_blank" rel="noopener">Zillow</a></div>`;
   pop.querySelector(".x").addEventListener("click",()=>{ select(sel,false); });
+  const pa=pop.querySelector(".pact"); if(pa) pa.addEventListener("click",()=>openCompare(o));
   pop.hidden=false; placePop(false);
 }
 const CT={};
@@ -909,6 +911,25 @@ function explainSTL(){
 const XP={mid:explainMid,all:explainAll,stl:explainSTL};
 document.querySelectorAll(".tapx[data-x]").forEach(b=>b.addEventListener("click",()=>XP[b.dataset.x]()));
 
+function openCompare(o){
+  const c=CX[o.a]||{}, cp=Math.round(o.p/o.sf), dz=o.sf-1232, none='<span class="d">not listed</span>';
+  const st=o.k==="sold"?"Sold "+o.d+", 2026":o.k==="pending"?"Pending":"For sale";
+  const rows=[
+    ["Price",'$800,000 – $875,000<span class="d">Estimated range</span>',fmt(o.p)+'<span class="d">'+(o.k==="sold"?"Sold price":"Asking")+'</span>'],
+    ["Size","1,232 sqft",o.sf.toLocaleString()+' sqft<span class="d">'+(dz===0?"same":(dz>0?"+":"−")+Math.abs(dz)+" sqft")+'</span>'],
+    ["$/sqft",'$649 – $710<span class="d">From the range</span>',"$"+cp],
+    ["Beds/baths","3/2",o.bb],
+    ["Year built","1962",c.yr||none],
+    ["Pool","Pool + spa",c.pool||none],
+    ["Lot size","9,583 sf",c.lot?c.lot.toLocaleString()+" sf":none]];
+  if(c.gar) rows.push(["Garage","—",c.gar]);
+  if(c.cond) rows.push(["Condition","—",c.cond]);
+  rows.push(["Status","Not for sale",st],["Days on market","—",domTxt(o)],["Distance","—",miles(o).toFixed(2)+" mi away"]);
+  document.getElementById("cmpt").textContent="Your home vs "+o.a;
+  document.getElementById("cmpb").innerHTML='<table><thead><tr><th></th><th class="sj">Your home</th><th>'+o.a+'</th></tr></thead><tbody>'+rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>").join("")+"</tbody></table>";
+  document.getElementById("cmpf").textContent="Side by side from the MLS and public records. The range is an estimate, not an appraisal.";
+  document.getElementById("cmpd").showModal();
+}
 document.getElementById("cmpx").addEventListener("click",()=>document.getElementById("cmpd").close());
 document.getElementById("cmpd").addEventListener("click",e=>{ if(e.target.id==="cmpd") e.target.close(); });
 function list(){
@@ -925,7 +946,8 @@ function list(){
       ln.href=gmap(o.a);
       const zl=document.createElement("a"); zl.className="gm zl"; zl.target="_blank"; zl.rel="noopener"; zl.textContent="Zillow";
       zl.href=zillow(o.a);
-      lk.appendChild(ln); lk.appendChild(zl);
+      const cv=document.createElement("button"); cv.type="button"; cv.className="gm cmpb"; cv.textContent="Compare"; cv.addEventListener("click",()=>openCompare(o));
+      lk.appendChild(cv); lk.appendChild(ln); lk.appendChild(zl);
       row.appendChild(b); row.appendChild(lk); box.appendChild(row);
     });
   });
