@@ -39,6 +39,11 @@ h2{font:800 1.08rem/1.25 var(--display);margin:0}
 .hero .sm{font:700 .86rem/1.3 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hero .hpills{display:flex;gap:6px;align-items:center}
 .hero .hpill{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:999px;padding:3px 10px;font:700 .76rem/1.3 var(--body);font-variant-numeric:tabular-nums;cursor:pointer;min-height:24px}
+.hero details.chg{border-top:1px solid rgba(255,255,255,.22);margin:7px 0 0;padding:6px 2px 0;color:#e8f3f2;font:500 .8rem/1.45 var(--body)}
+.hero details.chg summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px}
+.hero details.chg summary::-webkit-details-marker{display:none}
+.hero details.chg summary::after{content:'+';font:700 1.1rem/1 var(--body)}.hero details.chg[open] summary::after{content:'\2212'}
+.hero details.chg ul{margin:5px 0 2px;padding-left:18px}.hero details.chg li{margin:2px 0}.hero details.chg b{color:#fff}.hero details.chg .cd{font-weight:500;color:#cfe6e3;margin-right:auto}
 .hero .hpill:active{background:rgba(255,255,255,.32)}
 @media (min-width:600px){.hero .hpills{border-left:1px solid rgba(255,255,255,.55);padding-left:10px}.hero h1{font-size:1.6rem}}
 .anote{font-size:.86rem;color:var(--muted);line-height:1.4;margin:-6px 0 -9px}
@@ -589,6 +594,7 @@ form.addEventListener('submit', async e => {
     <h1>Fixer &amp; Flip Opportunities</h1>
     <span class="st">Distressed properties for contractors and flippers</span>
     <div class="hr3"><span class="sm" id="heroSum"></span><span class="hpills"><button class="hpill" type="button" data-hv="cv" id="hpCv"></button><button class="hpill" type="button" data-hv="hd" id="hpHd"></button></span></div>
+    <details class="chg" id="chg"><summary>What changed <span class="cd">· Jan 1, 2027</span></summary><ul><li><b>Price cut:</b> 47801 Pansy St, Indio (fixer), $520K to $490K.</li><li><b>Removed:</b> 3 short sales whose listings expired (3530 N Eastgate and 386 W Rosa Parks Rd, Palm Springs; 80181 Camino San Mateo, Indio).</li></ul></details>
   </header>
   <p class="anote">For <b>investors and contractors</b>: bank-owned, short sale, probate and fixer homes listed on the MLS. Each home shows rehab level, after-repair value from nearby sales, <b>hard money</b> flip math and a <b>Deal Score</b>. Tap any number to see the math. <b>Blank means not verified.</b></p>
 
@@ -760,7 +766,7 @@ form.addEventListener('submit', async e => {
 <dialog id="mored" aria-labelledby="moret"><div class="ch"><b id="moret">Jump to</b><button type="button" aria-label="Close" data-close>×</button></div><div class="mg" id="morg"></div></dialog>
 <dialog id="cmpd" aria-labelledby="cmpdt" style="width:min(96vw,620px)"><div class="ch"><b id="cmpdt">Compare</b><button type="button" aria-label="Close" data-close>×</button></div><div class="xb" id="cmpdb" style="overflow-x:auto"></div></dialog>
 
-<script>window.VER="20270101a";window.ASOF="Jan 1, 2027";window.HOMES=[
+<script>window.VER="20270102a";window.ASOF="Jan 1, 2027";window.HOMES=[
  {
   "id": "deborah",
   "a": "2285 N Deborah Rd",
@@ -4333,7 +4339,7 @@ form.addEventListener('submit', async e => {
   ]
  }
 ];</script>
-<script src="mapdata.js?v=20270101a"></script><script src="geo.js?v=20270101a"></script>
-<script src="app.js?v=20270101a"></script>
+<script src="mapdata.js?v=20270102a"></script><script src="geo.js?v=20270102a"></script>
+<script src="app.js?v=20270102a"></script>
 </body>
 </html>
